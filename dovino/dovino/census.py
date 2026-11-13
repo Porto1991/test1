@@ -46,6 +46,8 @@ def _get(url: str) -> requests.Response | None:
         if not allowed_by_robots(url):
             return None
         r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
+        if r.encoding is None or r.encoding.lower() == "iso-8859-1":
+            r.encoding = "utf-8"      # no charset header: assume UTF-8, not Latin-1 ("€" broke)
         return r if r.status_code == 200 else None
     except requests.RequestException:
         return None
@@ -57,7 +59,7 @@ def score_text(text: str) -> tuple[int, int]:
     winey = [l for l in lines if WINE_WORDS.search(l)]
     priced = 0
     for i, l in enumerate(lines):
-        if WINE_WORDS.search(l) and (PRICE.search(l) or any(PRICE.search(x) for x in lines[i + 1:i + 4])):
+        if WINE_WORDS.search(l) and (PRICE.search(l) or any(PRICE.search(x) for x in lines[i + 1:i + 7])):
             priced += 1
     return priced, len(winey)
 
@@ -108,7 +110,8 @@ def check_venue(v: dict) -> dict:
         res["verdict"] = "suspicious_site"
         return res
     best = ("no_list", None, 0, 0)
-    for link in [home.url] + candidate_links(home.url, home.text):
+    hints = [v["list_hint"]] if v.get("list_hint") else []
+    for link in hints + [home.url] + candidate_links(home.url, home.text):
         plat = next((n for k, n in PLATFORMS.items() if k in link), None)
         if plat and link != home.url:
             if best[0] == "no_list":
@@ -163,8 +166,20 @@ def load_osm(path: Path) -> list[dict]:
     return out
 
 
+def load_list(path: Path) -> list[dict]:
+    """Hand-made list: [{"name", "website", "wine_list_url"}]."""
+    out = []
+    for e in json.loads(path.read_text()):
+        if e.get("website") or e.get("wine_list_url"):
+            out.append({"name": e["name"], "website": e.get("website") or e["wine_list_url"],
+                        "list_hint": e.get("wine_list_url")})
+    return out
+
+
 def main() -> None:
-    venues = load_osm(Path(sys.argv[1]))
+    src = Path(sys.argv[1])
+    data = json.loads(src.read_text())
+    venues = load_osm(src) if isinstance(data, dict) else load_list(src)
     with ThreadPoolExecutor(max_workers=6) as ex:     # different hosts, so still polite per site
         results = list(ex.map(check_venue, venues))
     OUT.mkdir(exist_ok=True)
