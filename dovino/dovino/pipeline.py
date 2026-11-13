@@ -39,7 +39,7 @@ def run(offline: Path | None = None) -> dict:
         if not src.get("importer"):
             v.update(status="skipped", reason=src.get("notes"))
             continue
-        is_pdf = src["list_url"].lower().endswith(".pdf")
+        is_pdf = src.get("is_pdf") or src["list_url"].lower().endswith(".pdf")
         prev_state = store.load(vid, "state") or {}
         prev_rows = store.load(vid, "rows") or []
 
@@ -49,7 +49,14 @@ def run(offline: Path | None = None) -> dict:
             body = p.read_bytes()
             status, fr = "new", None
         else:
-            fr = fetch(src["list_url"], prev_state)
+            url = src["list_url"]
+            if src.get("pdf_link_pattern"):
+                # follow the link on the venue's page every day: a new upload
+                # (new file name, new Drive id) is picked up automatically
+                url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"]) or url
+                if url != src["list_url"]:
+                    v["list_url_now"] = url
+            fr = fetch(url, prev_state if prev_state.get("url") == url else None)
             if fr.status == "error" and is_pdf and src.get("pdf_link_pattern"):
                 new_url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"])
                 if new_url and new_url != src["list_url"]:

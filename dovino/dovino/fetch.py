@@ -80,8 +80,13 @@ def rediscover_pdf(page_url: str, pattern: str) -> str | None:
     except requests.RequestException:
         return None
     rx = re.compile(pattern, re.I)
-    for href in re.findall(r'href="([^"]+\.pdf[^"]*)"', r.text, re.I):
-        if rx.search(href):
+    for href in re.findall(r'href="([^"]+)"', r.text, re.I):
+        if not rx.search(href):
+            continue
+        m = re.search(r"drive\.google\.com/file/d/([-\w]{20,})", href)
+        if m:   # Google Drive viewer link -> direct download
+            return f"https://drive.google.com/uc?export=download&id={m.group(1)}"
+        if ".pdf" in href.lower():
             return urljoin(page_url, href)
     return None
 

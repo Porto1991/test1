@@ -44,7 +44,13 @@ def find_vintage(s: str) -> int | None:
     return None
 
 
+LITRES_RE = re.compile(r"\b(\d{1,2}(?:[.,]\d)?)\s*(?:lt|l|litri)\b\.?", re.I)
+
+
 def find_format(s: str, default: int = 750) -> int:
+    m = LITRES_RE.search(s or "")
+    if m:
+        return int(float(m.group(1).replace(",", ".")) * 1000)
     for rx, ml in FORMATS:
         if rx.search(s or ""):
             return ml

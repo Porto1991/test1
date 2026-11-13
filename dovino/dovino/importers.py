@@ -221,7 +221,65 @@ def bistrot66(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+# --------------------------------------------------------------------------
+# N'Ombra de Vin: text PDF on Google Drive ("Print to PDF"), one wine per line:
+#   <wine + producer in one column>   <year|s.a.|18/19>   <price> €
+# Producer is not a separate column: taken after the quoted label when present.
+# --------------------------------------------------------------------------
+NOMBRA_LINE = re.compile(
+    r"^\s*(?P<name>\S.*?\S)?\s+(?P<year>(?:19|20)\d{2}|s\.a\.|\d{2}/\d{2})\s+(?P<price>\d{1,3}(?:\.\d{3})*(?:,\d{2})?)\s*€\s*$"
+)
+
+
+def nombra_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    text = pdf_to_text(raw)
+    rows: list[WineRow] = []
+    section, sub = "?", None
+    pending = None                     # wine name wrapped onto the line above
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        m = NOMBRA_LINE.match(line)
+        if m and not m.group("name") and pending:
+            line = pending + "  " + s
+            m = NOMBRA_LINE.match(line)
+        if not m:
+            pending = s
+            head = re.sub(r"\s+Anno$", "", s)
+            if head.isupper() and len(head) < 50 and not head.startswith(("N'OMBRA", "WINE MERCHANT")):
+                if s.endswith("Anno"):
+                    sub = head
+                else:
+                    section, sub = head, None
+            continue
+        pending = None
+        if not m.group("name"):
+            continue
+        name = clean_space(m.group("name"))
+        flags = []
+        producer = None
+        q = re.match(r"^.*['‘’](?P<after>[^'‘’]+)$", name)
+        if q and q.group("after").strip(" ,"):
+            producer = q.group("after").strip(" ,")
+        else:
+            flags.append("producer_in_name")
+        y = m.group("year")
+        vintage = int(y) if y.isdigit() else None
+        if "/" in y:
+            flags.append(f"vintage_text:{y}")
+        rows.append(WineRow(
+            venue_id=venue_id, section=section if section != "?" else (sub or "?"), region=sub,
+            wine=name, producer=producer,
+            vintage=vintage, format_ml=find_format(name + " " + (sub or "")),
+            price_bottle=float(m.group("price").replace(".", "").replace(",", ".")),
+            raw=clean_space(line), flags=flags,
+        ))
+    return rows
+
+
 IMPORTERS = {
+    "nombra_pdf": nombra_pdf,
     "squarespace_menu": squarespace_menu,
     "veritas": veritas,
     "vinodromo_pdf": vinodromo_pdf,

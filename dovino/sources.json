@@ -33,6 +33,16 @@
     "notes": "Only the by-the-glass list is online (#cantina). The menu PDF is image-only and is the food menu."
   },
   {
+    "id": "nombra",
+    "name": "N'Ombra de Vin",
+    "page_url": "https://www.nombradevin.it/winelist",
+    "list_url": "https://drive.google.com/uc?export=download&id=1sslhOKbv3qDBT9WUhZ5zKHGyerfaTlxd",
+    "importer": "nombra_pdf",
+    "is_pdf": true,
+    "pdf_link_pattern": "drive\\.google\\.com/file/d/",
+    "notes": "Wine list is a 26-page text PDF on Google Drive linked from /winelist (the Drive link on /foods-drinks is the food menu)."
+  },
+  {
     "id": "luca_andrea",
     "name": "Luca & Andrea",
     "page_url": null,
