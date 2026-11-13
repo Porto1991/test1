@@ -1,0 +1,142 @@
+"""Daily run: fetch -> import -> diff/guard -> index -> matching -> report.
+
+Usage:  python -m dovino.pipeline [--offline DIR]
+  --offline DIR  read raw sources from DIR/<venue_id>.(html|pdf) instead of the web
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .audit import coverage, grounding, source_text
+from .diffguard import diff_rows, suspicious
+from .fetch import StateStore, fetch, polite_sleep, rediscover_pdf
+from .importers import IMPORTERS
+from .match import build_catalog
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OUT = ROOT / "out"
+
+
+def run(offline: Path | None = None) -> dict:
+    sources = json.loads((ROOT / "sources.json").read_text())
+    store = StateStore(DATA / "state")
+    raw_dir = DATA / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(exist_ok=True)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    report: dict = {"run_at": now, "venues": []}
+    all_rows: list[dict] = []
+
+    for src in sources:
+        vid = src["id"]
+        v = {"id": vid, "name": src["name"]}
+        report["venues"].append(v)
+        if not src.get("importer"):
+            v.update(status="skipped", reason=src.get("notes"))
+            continue
+        is_pdf = src["list_url"].lower().endswith(".pdf")
+        prev_state = store.load(vid, "state") or {}
+        prev_rows = store.load(vid, "rows") or []
+
+        # ---- 1-2: fetch (conditional) --------------------------------------
+        if offline:
+            p = offline / f"{vid}.{'pdf' if is_pdf else 'html'}"
+            body = p.read_bytes()
+            status, fr = "new", None
+        else:
+            fr = fetch(src["list_url"], prev_state)
+            if fr.status == "error" and is_pdf and src.get("pdf_link_pattern"):
+                new_url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"])
+                if new_url and new_url != src["list_url"]:
+                    v["pdf_rediscovered"] = new_url
+                    fr = fetch(new_url, None)
+            status, body = fr.status, fr.body
+            polite_sleep()
+        v["fetch"] = status
+        if status in ("error", "blocked_robots"):
+            v["error"] = fr.error if fr else None
+            all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
+            continue
+        if status == "unchanged" and prev_rows:
+            prev_state["checked_at"] = now
+            store.save(vid, "state", prev_state)
+            all_rows += [dict(r, checked_at=now) for r in prev_rows]
+            v.update(rows=len(prev_rows), change="nessuna")
+            continue
+
+        (raw_dir / f"{vid}.{'pdf' if is_pdf else 'html'}").write_bytes(body)
+
+        # ---- 3: import + diff ---------------------------------------------
+        rows = [r.to_dict() for r in IMPORTERS[src["importer"]](vid, body)]
+        d = diff_rows(prev_rows, rows)
+        v["rows"] = len(rows)
+        v["change"] = "nessuna" if d.empty else d.summary()
+
+        # ---- 4: guard -----------------------------------------------------
+        reason = suspicious(prev_rows, rows, d)
+        if reason:
+            v["blocked"] = reason          # keep last valid version, flag for a human
+            all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
+            continue
+
+        # ---- quality metrics ----------------------------------------------
+        text = source_text(body, is_pdf, "cantina" if vid == "bistrot66" else None)
+        g = grounding(rows, text)
+        v["grounded_pct"] = round(100 * g["grounded"] / max(1, g["rows"]), 1)
+        v["ungrounded_examples"] = g["ungrounded"][:5]
+        v["coverage"] = coverage(rows, text, is_pdf)
+        v["with_vintage_pct"] = round(100 * sum(r["vintage"] is not None for r in rows) / max(1, len(rows)), 1)
+        v["flags"] = dict(collections.Counter(f.split(":")[0] for r in rows for f in r["flags"]))
+
+        store.save(vid, "rows", rows)
+        store.save(vid, "state", {
+            "url": fr.url if fr else src["list_url"],
+            "etag": fr.etag if fr else None,
+            "last_modified": fr.last_modified if fr else None,
+            "sha256": fr.sha256 if fr else None,
+            "checked_at": now,
+        })
+        all_rows += [dict(r, checked_at=now) for r in rows]
+
+    # ---- 5: index + matching ----------------------------------------------
+    catalog, review = build_catalog(all_rows)
+    multi = [c for c in catalog if len(c.venues) > 1]
+    report["catalog"] = {
+        "listings": len(all_rows),
+        "canonical_wines": len(catalog),
+        "wines_in_2plus_venues": len(multi),
+        "cross_venue_examples": [
+            {"wine": c.name, "producer": c.producer,
+             "listings": [f'{r["venue_id"]}: {r["wine"]} {r["vintage"] or ""} €{r["price_bottle"] or r["price_glass"]}'
+                          for r in c.listings]}
+            for c in multi[:15]
+        ],
+        "review_queue": len(review),
+    }
+    index = [dict(r, wine_id=c.id) for c in catalog for r in c.listings]
+    (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1))
+    (OUT / "review_queue.json").write_text(json.dumps(review, ensure_ascii=False, indent=1))
+    (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    return report
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--offline", type=Path)
+    a = ap.parse_args()
+    rep = run(a.offline)
+    for v in rep["venues"]:
+        print({k: v.get(k) for k in ("id", "fetch", "rows", "change", "blocked", "grounded_pct",
+                                      "with_vintage_pct", "flags", "reason") if k in v})
+    c = rep["catalog"]
+    print(f'\nlistings {c["listings"]} -> {c["canonical_wines"]} vini canonici; '
+          f'{c["wines_in_2plus_venues"]} in 2+ locali; {c["review_queue"]} in revisione')
+
+
+if __name__ == "__main__":
+    main()

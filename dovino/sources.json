@@ -1,0 +1,43 @@
+[
+  {
+    "id": "cuvee",
+    "name": "Cuvée",
+    "page_url": "https://www.cuveemilano.com/carta-vini",
+    "list_url": "https://www.cuveemilano.com/carta-vini",
+    "importer": "squarespace_menu",
+    "notes": "Squarespace menu block: generic importer, reusable for every Squarespace site."
+  },
+  {
+    "id": "veritas",
+    "name": "Veritas Bistrot",
+    "page_url": "https://veritasmilano.com/vini",
+    "list_url": "https://veritasmilano.com/vini",
+    "importer": "veritas",
+    "notes": "Custom HTML (Next.js). By-the-glass section skipped, as in the brief."
+  },
+  {
+    "id": "vinodromo",
+    "name": "Il Vinodromo",
+    "page_url": "https://www.ilvinodromo.it/menu-vini/",
+    "list_url": "https://ilvinodromo.it/menu/cartavini.pdf",
+    "importer": "vinodromo_pdf",
+    "pdf_link_pattern": "cartavini\\.pdf",
+    "notes": "20-page text PDF exported from Excel; columns region/grape/label/producer/vintage/price."
+  },
+  {
+    "id": "bistrot66",
+    "name": "Bistrot66",
+    "page_url": "https://bistrot66.it/menu/",
+    "list_url": "https://bistrot66.it/menu/",
+    "importer": "bistrot66",
+    "notes": "Only the by-the-glass list is online (#cantina). The menu PDF is image-only and is the food menu."
+  },
+  {
+    "id": "luca_andrea",
+    "name": "Luca & Andrea",
+    "page_url": null,
+    "list_url": null,
+    "importer": null,
+    "notes": "Not found: lucaeandreanavigli.it now serves a casino site. Needs the correct URL."
+  }
+]
