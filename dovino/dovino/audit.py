@@ -30,6 +30,8 @@ def _fmt_prices(p: float) -> list[str]:
     out = [f"{p:.2f}".replace(".", ","), f"{p:.2f}", f"{p:g}"]
     if p == i:
         out.append(str(i))
+        if i >= 1000:                       # "1.245 €" (Italian thousands separator)
+            out.append(f"{i:,}".replace(",", "."))
     return out
 
 

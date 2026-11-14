@@ -56,12 +56,15 @@ def run(offline: Path | None = None) -> dict:
                 url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"]) or url
                 if url != src["list_url"]:
                     v["list_url_now"] = url
-            fr = fetch(url, prev_state if prev_state.get("url") == url else None)
+            skip_robots = bool(src.get("ignore_robots"))
+            if skip_robots:
+                v["robots_exception"] = True
+            fr = fetch(url, prev_state if prev_state.get("url") == url else None, skip_robots)
             if fr.status == "error" and is_pdf and src.get("pdf_link_pattern"):
                 new_url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"])
                 if new_url and new_url != src["list_url"]:
                     v["pdf_rediscovered"] = new_url
-                    fr = fetch(new_url, None)
+                    fr = fetch(new_url, None, skip_robots)
             status, body = fr.status, fr.body
             polite_sleep()
         v["fetch"] = status

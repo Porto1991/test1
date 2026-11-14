@@ -40,7 +40,8 @@
     "importer": "nombra_pdf",
     "is_pdf": true,
     "pdf_link_pattern": "drive\\.google\\.com/file/d/",
-    "notes": "Wine list is a 26-page text PDF on Google Drive linked from /winelist (the Drive link on /foods-drinks is the food menu)."
+    "notes": "Wine list is a 26-page text PDF on Google Drive linked from /winelist (the Drive link on /foods-drinks is the food menu). EXCEPTION: drive.google.com robots.txt disallows the download path; fetched anyway by explicit owner decision (one request a day, file publicly linked by the venue). Replace with a direct link from the venue when available.",
+    "ignore_robots": true
   },
   {
     "id": "luca_andrea",

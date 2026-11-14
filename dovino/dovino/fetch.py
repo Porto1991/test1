@@ -50,8 +50,10 @@ def allowed_by_robots(url: str) -> bool:
     return rp.can_fetch(UA, url)
 
 
-def fetch(url: str, prev: dict | None) -> FetchResult:
-    if not allowed_by_robots(url):
+def fetch(url: str, prev: dict | None, ignore_robots: bool = False) -> FetchResult:
+    # ignore_robots is a per-source exception set explicitly in sources.json,
+    # never a global switch: every other source still obeys robots.txt.
+    if not ignore_robots and not allowed_by_robots(url):
         return FetchResult("blocked_robots", url)
     headers = {"User-Agent": UA}
     if prev:
