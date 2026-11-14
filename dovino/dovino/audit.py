@@ -14,9 +14,11 @@ from .importers import pdf_to_text
 from .textutil import norm_tokens, strip_accents
 
 
-def source_text(raw: bytes, is_pdf: bool, scope_id: str | None = None) -> str:
+def source_text(raw: bytes, is_pdf: bool, scope_id: str | None = None, keep_scripts: bool = False) -> str:
     if is_pdf:
         return pdf_to_text(raw)
+    if keep_scripts:            # data embedded in a <script> (EnoWeb, Minerale)
+        return raw.decode("utf-8", errors="replace")
     s = BeautifulSoup(raw.decode("utf-8", errors="replace"), "lxml")
     for t in s(["script", "style", "noscript"]):
         t.decompose()

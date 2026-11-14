@@ -278,7 +278,234 @@ def nombra_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+# --------------------------------------------------------------------------
+# Minerale: the page embeds the whole catalogue as JSON (structured fields:
+# producer, vintage, zone, grapes, bottle/glass price). No HTML parsing needed.
+# --------------------------------------------------------------------------
+def minerale_json(venue_id: str, raw: bytes) -> list[WineRow]:
+    import json
+
+    s = _soup(raw)
+    items = None
+    for sc in s.find_all("script", type="application/json"):
+        try:
+            data = json.loads(sc.string or "")
+        except ValueError:
+            continue
+        if isinstance(data, list) and data and isinstance(data[0], dict) and "prices" in data[0]:
+            items = data
+            break
+    rows: list[WineRow] = []
+    for it in items or []:
+        a = {k: v.get("value") for k, v in (it.get("attributes") or {}).items()}
+        prices = {p["key"]: p["amountMinor"] / 100 for p in it.get("prices", []) if p.get("currency") == "EUR"}
+        anno = str(a.get("anno") or "")
+        flags = []
+        if not prices:
+            flags.append("price_missing")
+        if "bottle" not in prices and "glass" in prices:
+            flags.append("glass_only")
+        rows.append(WineRow(
+            venue_id=venue_id, section=(a.get("tipo") or "?").capitalize(),
+            region=a.get("zona") or a.get("paese"),
+            wine=clean_space(it["name"]), producer=clean_space(a.get("produttore") or "") or None,
+            vintage=find_vintage(anno), format_ml=find_format(it["name"]),
+            price_bottle=prices.get("bottle"), price_glass=prices.get("glass"),
+            grapes=a.get("uve") or None,
+            raw=f'{it["name"]} | {a.get("produttore")} | {anno} | {prices}', flags=flags,
+        ))
+    return rows
+
+
+# --------------------------------------------------------------------------
+# Taverna Guyot: one HTML table, 8 columns:
+# type | region | wine | grape | producer | vintage | abv | price
+# (the food menu is another table with fewer columns: skipped)
+# --------------------------------------------------------------------------
+def guyot_table(venue_id: str, raw: bytes) -> list[WineRow]:
+    s = _soup(raw)
+    rows: list[WineRow] = []
+    for tr in s.select("table.wine-table tbody tr"):
+        td = [clean_space(x.get_text()) for x in tr.find_all("td")]
+        if len(td) != 8:
+            continue
+        typ, region, name, grape, producer, year, _abv, price = td
+        flags = []
+        vintage = int(year) if re.fullmatch(r"(19|20)\d{2}", year) else None
+        if vintage is None and year and year not in ("-", "S.A.", "s.a."):
+            flags.append(f"vintage_text:{year}")      # e.g. "2023 / 2024"
+        rows.append(WineRow(
+            venue_id=venue_id, section=typ.capitalize(), region=region.title(),
+            wine=name, producer=producer or None, vintage=vintage,
+            format_ml=find_format(name), price_bottle=parse_price(price),
+            grapes=grape or None, raw=" | ".join(td), flags=flags,
+        ))
+    return rows
+
+
+# --------------------------------------------------------------------------
+# Luca & Andrea: WordPress/Elementor text blocks.
+# <h3>section</h3>, <p><strong>REGION</strong></p>, <p>WINE – Producer € 24.00</p>
+# --------------------------------------------------------------------------
+LUCA_LINE = re.compile(r"^(?P<body>.+?)\s*€\s*(?P<price>\d+(?:[.,]\d{2})?)\s*$")
+
+
+def luca_andrea(venue_id: str, raw: bytes) -> list[WineRow]:
+    s = _soup(raw)
+    rows: list[WineRow] = []
+    section, region = "?", None
+    for el in s.find_all(["h3", "p"]):
+        text = clean_space(el.get_text(" "))
+        if not text:
+            continue
+        if el.name == "h3":
+            if "elementor-cta__title" in (el.get("class") or []):
+                section, region = text, None
+            continue
+        m = LUCA_LINE.match(text)
+        if not m:
+            if el.find("strong") and text.isupper() and len(text) < 40:
+                region = text.title()
+            continue
+        parts = [x.strip() for x in re.split(r"\s+[–-]\s+", m.group("body"))]
+        parts = [x for x in parts if x]
+        if not parts:
+            continue
+        note = None
+        if len(parts) >= 3 and "/" in parts[-1]:          # "– frizzante/sparkling"
+            note = parts.pop()
+        wine = " - ".join(parts[:-1]) if len(parts) > 1 else parts[0]
+        producer = parts[-1] if len(parts) > 1 else None
+        rows.append(WineRow(
+            venue_id=venue_id, section=section, region=region,
+            wine=wine + (f" ({note})" if note else ""), producer=producer,
+            vintage=find_vintage(wine), format_ml=find_format(wine),
+            price_bottle=parse_price(m.group("price")), raw=text,
+            flags=[] if producer else ["producer_missing"],
+        ))
+    return rows
+
+
+# --------------------------------------------------------------------------
+# EnoWeb (platform): the page carries the whole list as a JS array passed to
+# `_articoli.insert([...])`, with structured fields. One importer serves every
+# venue on app.enoweb.com.
+# --------------------------------------------------------------------------
+ENOWEB_COLOUR = {"b": "Bianchi", "r": "Rossi", "s": "Rosati", "o": "Orange"}
+
+
+def _enoweb_array(html: str, name: str) -> list:
+    import json
+
+    i = html.find(name + ".insert(")
+    if i < 0:
+        return []
+    t = html[html.find("[", i):]
+    t = re.sub(r"^\s*//.*$", "", t, flags=re.M)                 # JS comments
+    t = re.sub(r",\s*([\]\}])", r"\1", t)                       # trailing commas
+    t = re.sub(r'([\}\]"\d]),([A-Za-z_]\w*):(?=[\d"\[\{])', r'\1,"\2":', t)   # unquoted keys
+    return json.JSONDecoder().raw_decode(t)[0]
+
+
+def enoweb(venue_id: str, raw: bytes) -> list[WineRow]:
+    html = raw.decode("utf-8", errors="replace")
+    rows: list[WineRow] = []
+
+    def val(a: dict, k: str) -> str:
+        v = a.get(k)
+        return clean_space(v[0].get("v", "")) if isinstance(v, list) and v else ""
+
+    for a in _enoweb_array(html, "_articoli"):
+        if not str(a.get("_id", "")).startswith("v."):          # v = wines, d = spirits
+            continue
+        name = clean_space(" ".join(x for x in (
+            val(a, "Descr3"), val(a, "Descrizione"), val(a, "CRUBreve"),
+            val(a, "ClasSupRiservaBreve"), val(a, "TipoSpumante")) if x))
+        price = parse_price(val(a, "Prezzo"))
+        glass = val(a, "formato").lower() == "calice"
+        ml = val(a, "quantita")
+        category = val(a, "DesCategoria")
+        section = ENOWEB_COLOUR.get(val(a, "idColore"), "?")
+        if category and category.lower() != "tranquillo":
+            section = category                                   # Spumante, Frizzante, Dolce...
+        flags = []
+        if glass:
+            flags.append("glass_only")
+        if price is None:
+            flags.append("price_missing")
+        if not name:
+            name = val(a, "StringaVitigni") or "?"
+            flags.append("name_from_grapes")
+        rows.append(WineRow(
+            venue_id=venue_id, section=section,
+            region=val(a, "Regione") or val(a, "Provenienza") or None,
+            wine=name, producer=val(a, "Produttore") or None,
+            vintage=find_vintage(val(a, "Annata")),
+            format_ml=750 if glass or not ml.isdigit() else int(ml),
+            price_bottle=None if glass else price, price_glass=price if glass else None,
+            grapes=val(a, "StringaVitigni") or None,
+            raw=f'{a["_id"]} | {name} | {val(a, "Produttore")} | {val(a, "Annata")} | {val(a, "formato")} | {val(a, "Prezzo")}',
+            flags=flags,
+        ))
+    return rows
+
+
+# --------------------------------------------------------------------------
+# TAAC (platform): the app POSTs {"params": {"db": "<venue>"}} to
+# https://<venue>.taac-app.com/web_services/web_menu and gets JSON with
+# producer, name, year, seated / take-away price and quantity in stock.
+# NOTE: <venue>.taac-app.com/robots.txt is "Disallow: /". The importer is
+# ready, but no TAAC source is enabled until TAAC or the venue agrees.
+# --------------------------------------------------------------------------
+def taac_json(venue_id: str, raw: bytes) -> list[WineRow]:
+    import json
+
+    data = json.loads(raw)
+    wine_list = (data.get("result") or {}).get("wine_list") or {}
+    rows: list[WineRow] = []
+
+    def label(k: str) -> str:
+        return clean_space(re.sub(r"^\(\d+\)", "", k)) if k != "false" else ""
+
+    def walk(node, path):
+        if isinstance(node, list):
+            for w in node:
+                if not isinstance(w, dict) or "wine_name" not in w:
+                    continue
+                names = [label(x) for x in path if label(x)]
+                section = names[0].title() if names else "?"
+                if re.search(r"distillati|cocktail|birra", section, re.I):
+                    continue
+                year = str(w.get("wine_year") or "")
+                name = clean_space(w["wine_name"])
+                flags = []
+                qty = w.get("qty_available")
+                if qty is not None:
+                    flags.append(f"stock:{int(qty)}")
+                rows.append(WineRow(
+                    venue_id=venue_id, section=section, region=" / ".join(names[1:]) or None,
+                    wine=name, producer=clean_space(w.get("wine_producer") or "") or None,
+                    vintage=find_vintage(year),
+                    format_ml=1500 if "magnum" in section.lower() else find_format(name),
+                    price_bottle=w.get("wine_price_seated") or w.get("price"),
+                    raw=f'{w.get("wine_producer")} | {name} | {year} | seated {w.get("wine_price_seated")} '
+                        f'| takeaway {w.get("wine_price_takeaway")} | qty {qty}',
+                    flags=flags,
+                ))
+        elif isinstance(node, dict):
+            for k, v in node.items():
+                walk(v, path + [k])
+
+    walk(wine_list, [])
+    return rows
+
+
 IMPORTERS = {
+    "taac_json": taac_json,
+    "enoweb": enoweb,
+    "minerale_json": minerale_json,
+    "guyot_table": guyot_table,
+    "luca_andrea": luca_andrea,
     "nombra_pdf": nombra_pdf,
     "squarespace_menu": squarespace_menu,
     "veritas": veritas,

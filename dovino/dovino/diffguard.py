@@ -36,7 +36,7 @@ def diff_rows(old: list[dict], new: list[dict]) -> Diff:
     return d
 
 
-def suspicious(old: list[dict], new: list[dict], diff: Diff) -> str | None:
+def suspicious(old: list[dict], new: list[dict], diff: Diff, labels_only: bool = False) -> str | None:
     """Returns a reason to block the update, or None if it looks sane."""
     if not old:
         return None if new else "prima importazione vuota"
@@ -47,6 +47,6 @@ def suspicious(old: list[dict], new: list[dict], diff: Diff) -> str | None:
     if len(diff.removed) > 0.6 * len(old):
         return f"rimosso il {len(diff.removed) * 100 // len(old)}% della carta"
     priced = [r for r in new if r["price_bottle"] or r["price_glass"]]
-    if len(priced) < 0.5 * len(new):
+    if not labels_only and len(priced) < 0.5 * len(new):
         return "più di metà delle righe senza prezzo"
     return None

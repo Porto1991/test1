@@ -24,36 +24,57 @@ python -m pytest -q
 | 5. Índice + búsqueda | `out/index.json`, `dovino/search.py` | Primero la añada pedida y después las demás en un grupo aparte. Coincidencia en el nombre del vino antes que en el productor. Siempre con la fecha del último control. |
 | Calidad | `dovino/audit.py` | Grounding: nombre, productor y precio de cada fila deben aparecer en el texto de la fuente. Cobertura: tokens de precio en la fuente frente a filas extraídas. |
 
-## Resultados (ejecución del 13/11/2026)
+## Resultados (ejecución del 14/11/2026)
 
-| Local | Formato real | Filas | Grounding | Con añada | Notas |
-|---|---|---|---|---|---|
-| Cuvée | HTML Squarespace (bloque Menu) | 210 | 100 % | 2 % | El importador es **genérico para Squarespace**: sirve para cualquier local con ese CMS. |
-| Veritas | HTML a medida (Next.js) | 87 | 100 % | **0 %** | La carta no indica la añada en ningún vino. Mescita excluida, como en el brief. |
-| Il Vinodromo | PDF de texto, 20 páginas (exportado de Excel) | 710 / 710 líneas con € | 100 % | 82 % | 10 filas con añadas múltiples ("21/22") o edad ("12yo"), marcadas. La denominación suele estar en la columna de la uva. |
-| Bistrot66 | HTML, solo copas | 6 | 100 % | 0 % | **No hay carta de botellas online**. El PDF de 2 páginas es el menú de comida y es **solo imagen** (necesitaría OCR). |
-| Luca & Andrea | — | 0 | — | — | **Fuente no encontrada.** `lucaeandreanavigli.it` hoy es un sitio de casino (dominio caducado y reutilizado). |
+| Local | Fuente | Vinos | Con precio | Con añada |
+|---|---|---|---|---|
+| Il Vinodromo | PDF de texto en su web | 710 | sí | 82 % |
+| N'Ombra de Vin | PDF en Google Drive (excepción de robots.txt, decisión nuestra) | 597 | sí | 96 % |
+| Onest | plataforma EnoWeb | 528 | sí | 89 % |
+| Minerale | JSON dentro de su web | 478 | sí | 92 % |
+| Enocentrico | plataforma EnoWeb | 352 | sí | 89 % |
+| Taverna Guyot | tabla HTML | 285 | sí | 70 % (76 con dos añadas) |
+| Cuvée | HTML Squarespace | 210 | sí | 2 % |
+| Veritas | HTML a medida | 87 | sí | 0 % |
+| Luca & Andrea | HTML WordPress | 50 | sí | 0 % |
+| Remedy | plataforma EnoWeb | 6.899 | **no** (solo etiquetas) | 96 % |
 
-- Revisión manual de 45 filas aleatorias (15 por Cuvée, Veritas y Vinodromo): 45/45 con vino, productor, añada, formato y precio correctos.
-- Una ejecución completa tarda ~20 s con las pausas de cortesía. Una ejecución sin cambios no descarga nada nuevo.
-- Catálogo: 1.013 entradas → 944 vinos canónicos. **Ningún vino coincide con certeza entre dos locales.** Cinco productores aparecen en 2+ locales, pero con vinos distintos. El único caso dudoso (Monzio Compagnoni, "Franciacorta brut Rosè" de Veritas frente a "Rosé alla Moda" o "Brut alla Moda" de Cuvée) termina correctamente en la cola de revisión.
+- **10.196 entradas de 10 locales; 3.297 con precio.** 6.958 vinos distintos; **284 aparecen en 2 o más locales** y 193 casos dudosos están en la cola de revisión.
+- Grounding automático: 100 % en todas las fuentes (99,7 % en Enocentrico). Revisión manual: 45/45 filas y 22/22 coincidencias entre locales correctas.
+- Búsqueda con distancia: `python -m dovino.search "barolo 2019" --near 45.4642,9.19 --sort distance`.
+- Una ejecución completa tarda ~1 minuto; sin cambios en las fuentes no descarga nada nuevo.
+
+### Fuentes no activas
+
+| Local | Motivo |
+|---|---|
+| CIZ, Enoteca Vino (TAAC) | El importador está hecho y probado (CIZ: 1.585 etiquetas, con precio para llevar y **unidades en stock**), pero el servidor de datos de TAAC prohíbe el acceso automático (robots.txt `Disallow: /`). Hace falta permiso de TAAC o del local. |
+| La Vineria (Leggimenu) | Cloudflare responde 403 a peticiones automáticas. |
+| The Odd Wine (Menumal) | En Menumal solo está el menú de comida; no encontramos la carta de vinos. |
+| Bistrot66 | Solo vinos por copa: excluido por la regla de Paolo (`publish: false`). |
+| Pane e Vino | Etiquetas sin precios en su web. |
+
+### Censo automático (`dovino/census.py`)
+
+Revisa la web de cada local y decide si publica una carta con precios. Sobre los 31 locales de Paolo y 54 de OpenStreetMap: la mayoría no publica carta online; unos 10 no tienen web propia (solo Instagram o Facebook); 5 son tiendas online (Flor, Vinoir, Signorvino, Vino45, Hic), pendientes de decidir si entran.
 
 ## Lo que aprendimos (para la respuesta a Paolo)
 
-1. **Hay 3 fuentes listas, no 5.** Bistrot66 no publica las botellas y la web de Luca & Andrea ya no existe. La lista de fuentes se queda vieja enseguida: el censimento tiene que volver a verificar las fuentes cada vez.
+1. **La lista de fuentes se queda vieja enseguida.** Bistrot66 no publica las botellas y Luca & Andrea cambió de dominio (el antiguo es hoy un casino). El censimento tiene que volver a verificar las fuentes cada vez.
 2. **El agente de descubrimiento tiene que reconocer los dominios secuestrados.** Una web de restaurante que hoy aloja un casino respondería "200 OK". La verificación automática (paso 2 del censimento) tiene que comprobar que la página contiene realmente vinos y precios.
 3. **La añada falta a menudo.** Veritas no la indica en ningún vino y Cuvée en el 98 %. Buscar "Barolo 2019" en esas cartas nunca da un resultado exacto, así que el grupo "otras añadas / añada no indicada" es el caso normal, no la excepción.
 4. **Para formatos estructurados no hace falta un LLM.** Los parsers deterministas dan el 100 % de grounding a coste cero y son reproducibles. El LLM conviene reservarlo para PDF libres y desordenados, o como respaldo cuando falla un importador. Así el coste de extracción queda casi en cero.
 5. **Las plataformas valen el doble, y los CMS también.** El importador de Squarespace ya es reutilizable. Hay que mapear qué CMS usan los locales (Squarespace, Wix, WordPress + plugins de menú), no solo las plataformas de menú.
-6. **Con poca densidad, el matching entre locales es raro.** Con 4 locales de estilos distintos (natural, clásico) hay cero solapamientos. El valor de Dovino depende de la densidad de locales por zona, y la búsqueda por denominación ("barolo") funciona aunque no haya matching.
+6. **El matching entre locales crece con la densidad.** Con 4 locales había cero solapamientos; con 10 hay 284 vinos en 2+ locales. La búsqueda por denominación ("barolo") funciona aunque no haya matching.
+8. **Las plataformas dan los mejores datos, pero ponen condiciones.** EnoWeb es abierta y muy estructurada (un importador sirve para todos sus locales). TAAC incluso da stock real, pero prohíbe el acceso automático: conviene pedir permiso o un acuerdo.
 7. **Casos difíciles para la búsqueda:** "Barolo Chinato" no es un Barolo, y "Marchesi di Barolo" es un productor y no una denominación. Ya están parcialmente resueltos con la relevancia por campo. Para el resto hace falta un diccionario de denominaciones.
 
 ## Siguientes pasos
 
-- Coordenadas de los locales (geocoding) y orden por distancia.
-- Encontrar la URL correcta de Luca & Andrea y sustituir Bistrot66 por otro local.
-- Ampliar a 20–30 cartas: Leggimenu y EnoWeb y, si hacen falta, LLM de respaldo para los PDF libres.
-- Diccionario de denominaciones (DOC/DOCG/AOC) para separar la denominación de la etiqueta y del productor.
-- Ejecución diaria programada (cron) y alertas cuando se bloquea una actualización.
+- Web pública: búsqueda, mapa y páginas por carta y por vino (para Google).
+- Pedir permiso a TAAC (o a CIZ y Enoteca Vino) y un enlace directo a N'Ombra de Vin.
+- Decidir si entran las tiendas online y Remedy (sin precios).
+- Diccionario de denominaciones (DOC/DOCG/AOC) para separar denominación, etiqueta y productor.
+- Ejecución diaria programada y alertas cuando se bloquea una actualización.
 
 Los datos descargados (`data/`) y los resultados (`out/`) no se versionan: son de los locales.

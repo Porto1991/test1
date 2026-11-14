@@ -3,7 +3,7 @@ from dovino.diffguard import diff_rows, suspicious
 from dovino.importers import _split_last_comma, squarespace_menu, veritas, VINODROMO_LINE
 from dovino.match import build_catalog
 from dovino.search import search
-from dovino.textutil import find_format, find_vintage
+from dovino.textutil import find_format, find_vintage, parse_price
 
 
 def row(venue, wine, producer, vintage=None, price=30.0, fmt=750, section="Rossi"):
@@ -92,3 +92,12 @@ def test_search_groups_other_vintages():
     exact, other = search(idx, "Barolo 2019")
     assert [r["venue_id"] for r, _ in exact] == ["a"]
     assert [r["venue_id"] for r, _ in other] == ["b"]
+
+
+def test_prices():
+    assert parse_price("€ 24.00") == 24.0
+    assert parse_price("20,00") == 20.0
+    assert parse_price("1.490,00") == 1490.0
+    assert parse_price("1.245 €") == 1245.0
+    assert parse_price("7.5") == 7.5
+    assert parse_price("53") == 53.0

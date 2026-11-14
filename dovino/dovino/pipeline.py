@@ -88,14 +88,15 @@ def run(offline: Path | None = None) -> dict:
         v["change"] = "nessuna" if d.empty else d.summary()
 
         # ---- 4: guard -----------------------------------------------------
-        reason = suspicious(prev_rows, rows, d)
+        reason = suspicious(prev_rows, rows, d, bool(src.get("labels_only")))
         if reason:
             v["blocked"] = reason          # keep last valid version, flag for a human
             all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
             continue
 
         # ---- quality metrics ----------------------------------------------
-        text = source_text(body, is_pdf, "cantina" if vid == "bistrot66" else None)
+        text = source_text(body, is_pdf, "cantina" if vid == "bistrot66" else None,
+                           keep_scripts=src["importer"] in ("enoweb", "minerale_json"))
         g = grounding(rows, text)
         v["grounded_pct"] = round(100 * g["grounded"] / max(1, g["rows"]), 1)
         v["ungrounded_examples"] = g["ungrounded"][:5]
@@ -114,6 +115,11 @@ def run(offline: Path | None = None) -> dict:
         all_rows += [dict(r, checked_at=now) for r in rows]
 
     # ---- 5: index + matching ----------------------------------------------
+    meta = {x["id"]: x for x in sources}
+    all_rows = [dict(r, venue_name=meta[r["venue_id"]]["name"], lat=meta[r["venue_id"]].get("lat"),
+                     lon=meta[r["venue_id"]].get("lon"), address=meta[r["venue_id"]].get("address"),
+                     labels_only=bool(meta[r["venue_id"]].get("labels_only")))
+                for r in all_rows if meta[r["venue_id"]].get("publish", True)]
     catalog, review = build_catalog(all_rows)
     multi = [c for c in catalog if len(c.venues) > 1]
     report["catalog"] = {

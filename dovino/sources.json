@@ -5,7 +5,10 @@
     "page_url": "https://www.cuveemilano.com/carta-vini",
     "list_url": "https://www.cuveemilano.com/carta-vini",
     "importer": "squarespace_menu",
-    "notes": "Squarespace menu block: generic importer, reusable for every Squarespace site."
+    "notes": "Squarespace menu block: generic importer, reusable for every Squarespace site.",
+    "lat": 45.48058,
+    "lon": 9.1938,
+    "address": "Cuvée, 6, Via Marco Polo, Centro Direzionale, Garibaldi Repubblica"
   },
   {
     "id": "veritas",
@@ -13,7 +16,10 @@
     "page_url": "https://veritasmilano.com/vini",
     "list_url": "https://veritasmilano.com/vini",
     "importer": "veritas",
-    "notes": "Custom HTML (Next.js). By-the-glass section skipped, as in the brief."
+    "notes": "Custom HTML (Next.js). By-the-glass section skipped, as in the brief.",
+    "lat": 45.45881,
+    "lon": 9.21536,
+    "address": "Via Augusto Anfossi 2, Milano"
   },
   {
     "id": "vinodromo",
@@ -22,7 +28,10 @@
     "list_url": "https://ilvinodromo.it/menu/cartavini.pdf",
     "importer": "vinodromo_pdf",
     "pdf_link_pattern": "cartavini\\.pdf",
-    "notes": "20-page text PDF exported from Excel; columns region/grape/label/producer/vintage/price."
+    "notes": "20-page text PDF exported from Excel; columns region/grape/label/producer/vintage/price.",
+    "lat": 45.45044,
+    "lon": 9.19493,
+    "address": "Via Salasco 21, Milano"
   },
   {
     "id": "bistrot66",
@@ -30,7 +39,11 @@
     "page_url": "https://bistrot66.it/menu/",
     "list_url": "https://bistrot66.it/menu/",
     "importer": "bistrot66",
-    "notes": "Only the by-the-glass list is online (#cantina). The menu PDF is image-only and is the food menu."
+    "notes": "Only the by-the-glass list is online (#cantina). The menu PDF is image-only and is the food menu. Excluded from the site by Paolo's rule (glasses only) but kept as a parser test.",
+    "lat": 45.48135,
+    "lon": 9.16684,
+    "address": "Via Giulio Cesare Procaccini 66, Milano",
+    "publish": false
   },
   {
     "id": "nombra",
@@ -41,14 +54,117 @@
     "is_pdf": true,
     "pdf_link_pattern": "drive\\.google\\.com/file/d/",
     "notes": "Wine list is a 26-page text PDF on Google Drive linked from /winelist (the Drive link on /foods-drinks is the food menu). EXCEPTION: drive.google.com robots.txt disallows the download path; fetched anyway by explicit owner decision (one request a day, file publicly linked by the venue). Replace with a direct link from the venue when available.",
-    "ignore_robots": true
+    "ignore_robots": true,
+    "lat": 45.47518,
+    "lon": 9.1878,
+    "address": "Via San Marco 2, Milano"
+  },
+  {
+    "id": "minerale",
+    "name": "Minerale",
+    "page_url": "https://minerale-milano.com/",
+    "list_url": "https://menu.minerale-milano.com/wine-list",
+    "importer": "minerale_json",
+    "notes": "Catalogue embedded as JSON in the page: producer, vintage, zone, grapes, bottle and glass price.",
+    "lat": 45.45662,
+    "lon": 9.17651,
+    "address": "Via Marco d'Oggiono 5, Milano"
+  },
+  {
+    "id": "guyot",
+    "name": "Taverna Guyot",
+    "page_url": "https://www.tavernaguyot.com/",
+    "list_url": "https://www.tavernaguyot.com/risotti-vino.php",
+    "importer": "guyot_table",
+    "notes": "HTML table with 8 columns. Many rows list two vintages (e.g. 2023 / 2024).",
+    "lat": 45.4903,
+    "lon": 9.18251,
+    "address": "Via Arnaldo da Brescia 3, Milano"
   },
   {
     "id": "luca_andrea",
     "name": "Luca & Andrea",
+    "page_url": "https://www.lucaeandreabar.it/",
+    "list_url": "https://www.lucaeandreabar.it/vini/",
+    "importer": "luca_andrea",
+    "notes": "Real site is lucaeandreabar.it (lucaeandreanavigli.it is now a casino). No vintages.",
+    "lat": 45.45152,
+    "lon": 9.17285,
+    "address": "Luca & Andrea, 34, Alzaia Naviglio Grande, Navigli"
+  },
+  {
+    "id": "enocentrico",
+    "name": "Enocentrico",
+    "page_url": "https://app.enoweb.com/carte/enocentrico/1744/it/",
+    "list_url": "https://app.enoweb.com/carte/enocentrico/1744/it/",
+    "importer": "enoweb",
+    "notes": "EnoWeb platform.",
+    "lat": 45.45354,
+    "lon": 9.17472,
+    "address": "Viale Gorizia 20, Milano"
+  },
+  {
+    "id": "onest",
+    "name": "Onest",
+    "page_url": "https://onestmilano.com/",
+    "list_url": "https://app.enoweb.com/carte/onest/1861/it/",
+    "importer": "enoweb",
+    "notes": "EnoWeb platform, linked from the venue's site.",
+    "lat": 45.46688,
+    "lon": 9.22244,
+    "address": "Via Turroni 2, Milano"
+  },
+  {
+    "id": "remedy",
+    "name": "Remedy",
+    "page_url": "https://remedymilano.it/",
+    "list_url": "https://app.enoweb.com/carte/remedymilano/900/it/",
+    "importer": "enoweb",
+    "labels_only": true,
+    "notes": "EnoWeb platform. ~6,900 labels but NO prices published: labels only (search yes, price no).",
+    "lat": 45.47202,
+    "lon": 9.20564,
+    "address": "Viale Luigi Majno 26, Milano"
+  },
+  {
+    "id": "ciz",
+    "name": "CIZ – Cantina e Cucina",
+    "page_url": "https://www.cizcantinaecucina.it/",
+    "list_url": null,
+    "importer": null,
+    "notes": "TAAC platform (menu.taac-app.com/ciz). Importer taac_json is ready (1,585 labels incl. take-away price and stock) but the data host's robots.txt is Disallow: /. Needs permission."
+  },
+  {
+    "id": "enoteca_vino",
+    "name": "Enoteca Vino",
+    "page_url": "https://www.enotecavinomilano.it/",
+    "list_url": null,
+    "importer": null,
+    "notes": "TAAC platform (menu.taac-app.com/vino). Same as CIZ: needs permission.",
+    "lat": 45.4545,
+    "lon": 9.20601,
+    "address": "Via Pier Lombardo 9, Milano"
+  },
+  {
+    "id": "la_vineria",
+    "name": "La Vineria – Ripa di Porta Ticinese",
     "page_url": null,
     "list_url": null,
     "importer": null,
-    "notes": "Not found: lucaeandreanavigli.it now serves a casino site. Needs the correct URL."
+    "notes": "Leggimenu (leggimenu.it/menu/lavineriainripa): Cloudflare answers 403 to automated requests.",
+    "lat": 45.45164,
+    "lon": 9.17497,
+    "address": "Ripa di Porta Ticinese 27, Milano"
+  },
+  {
+    "id": "the_odd_wine",
+    "name": "The Odd Wine",
+    "page_url": "https://www.theoddwine.com/",
+    "list_url": null,
+    "importer": null,
+    "notes": "Menumal (menu.menumal.com/tow) shows only the food menu; wine list not found online.",
+    "lat": 45.4856,
+    "lon": 9.16338,
+    "address": "Via Losanna 16, Milano"
   }
 ]
