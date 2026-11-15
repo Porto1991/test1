@@ -160,11 +160,12 @@
     "id": "the_odd_wine",
     "name": "The Odd Wine",
     "page_url": "https://www.theoddwine.com/",
-    "list_url": null,
-    "importer": null,
-    "notes": "Menumal (menu.menumal.com/tow) shows only the food menu; wine list not found online.",
+    "list_url": "https://menu.menumal.com/tow",
+    "importer": "menumal_json",
+    "notes": "Menumal platform: data is streamed from Firestore, so a headless browser (tools/render_menumal.js) opens each category. Free-text details: producer parsing is approximate.",
     "lat": 45.4856,
     "lon": 9.16338,
-    "address": "Via Losanna 16, Milano"
+    "address": "Via Losanna 16, Milano",
+    "render": "menumal"
   }
 ]

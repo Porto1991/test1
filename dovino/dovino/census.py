@@ -21,7 +21,36 @@ import requests
 from bs4 import BeautifulSoup
 
 from .fetch import UA, allowed_by_robots
-from .importers import pdf_to_text
+from .importers import enoweb, minerale_json, pdf_to_text, squarespace_menu
+
+GENERIC = {"squarespace_menu": squarespace_menu, "minerale_json": minerale_json}
+ENOWEB_URL = re.compile(r"https?://app\.enoweb\.com/carte/[\w.-]+/\d+(?:/\w\w/?)?", re.I)
+
+
+def try_generic(url: str, body: bytes, auto: dict) -> None:
+    """Run the format-generic importers on a page; keep the one that extracts most rows."""
+    for name, fn in GENERIC.items():
+        try:
+            rows = fn("x", body)
+        except Exception:
+            continue
+        if len(rows) > auto.get("rows", 0):
+            auto.update(importer=name, url=url, rows=len(rows),
+                        priced=sum(1 for r in rows if r.price_bottle or r.price_glass))
+
+
+def try_enoweb(html: str, auto: dict) -> None:
+    for link in sorted(set(ENOWEB_URL.findall(html)))[:2]:
+        r = _get(link)
+        if r is None:
+            continue
+        try:
+            rows = enoweb("x", r.content)
+        except Exception:
+            continue
+        if len(rows) > auto.get("rows", 0):
+            auto.update(importer="enoweb", url=link, rows=len(rows),
+                        priced=sum(1 for x in rows if x.price_bottle or x.price_glass))
 
 OUT = Path(__file__).resolve().parent.parent / "out"
 TIMEOUT = 20
@@ -110,9 +139,13 @@ def check_venue(v: dict) -> dict:
         res["verdict"] = "suspicious_site"
         return res
     best = ("no_list", None, 0, 0)
+    auto: dict = {}
+    try_enoweb(home.text, auto)
     hints = [v["list_hint"]] if v.get("list_hint") else []
     for link in hints + [home.url] + candidate_links(home.url, home.text):
         plat = next((n for k, n in PLATFORMS.items() if k in link), None)
+        if plat == "enoweb":
+            try_enoweb(link, auto)
         if plat and link != home.url:
             if best[0] == "no_list":
                 best = (f"platform:{plat}", link, 0, 0)
@@ -131,6 +164,9 @@ def check_venue(v: dict) -> dict:
         else:
             priced, winey = score_text(html_text(r.text))
             kind = "html_prices"
+            try_generic(link, r.content, auto)
+            if link != home.url:
+                try_enoweb(r.text, auto)
             # page that only embeds a platform widget
             for k, n in PLATFORMS.items():
                 if k in r.text and priced < 10:
@@ -144,6 +180,11 @@ def check_venue(v: dict) -> dict:
     if kind in ("html_prices", "pdf_text") and priced < 15:
         kind = "no_list" if priced < 5 else "few_wines"
     res.update(verdict=kind, list_url=link, priced_lines=priced, wine_lines=winey)
+    if auto.get("rows", 0) >= 15:          # a generic importer already reads this carta
+        res["auto"] = auto
+        res["verdict"] = f'auto:{auto["importer"]}'
+        res["list_url"] = auto["url"]
+        res["priced_lines"] = auto["priced"]
     return res
 
 

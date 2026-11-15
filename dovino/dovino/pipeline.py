@@ -13,7 +13,10 @@ from pathlib import Path
 
 from .audit import coverage, grounding, source_text
 from .diffguard import diff_rows, suspicious
-from .fetch import StateStore, fetch, polite_sleep, rediscover_pdf
+import hashlib
+import subprocess
+
+from .fetch import FetchResult, StateStore, fetch, polite_sleep, rediscover_pdf
 from .importers import IMPORTERS
 from .match import build_catalog
 
@@ -56,10 +59,21 @@ def run(offline: Path | None = None) -> dict:
                 url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"]) or url
                 if url != src["list_url"]:
                     v["list_url_now"] = url
+            if src.get("render"):
+                # platform without a downloadable page: a headless browser renders it
+                tool = ROOT / "tools" / f'render_{src["render"]}.js'
+                try:
+                    out = subprocess.run(["node", str(tool), url], capture_output=True, timeout=300, check=True).stdout
+                    sha = hashlib.sha256(out).hexdigest()
+                    fr = FetchResult("unchanged" if prev_state.get("sha256") == sha else "new", url, out, sha256=sha)
+                except (subprocess.SubprocessError, OSError) as e:
+                    fr = FetchResult("error", url, error=str(e)[:200])
+                status, body = fr.status, fr.body
             skip_robots = bool(src.get("ignore_robots"))
             if skip_robots:
                 v["robots_exception"] = True
-            fr = fetch(url, prev_state if prev_state.get("url") == url else None, skip_robots)
+            if not src.get("render"):
+                fr = fetch(url, prev_state if prev_state.get("url") == url else None, skip_robots)
             if fr.status == "error" and is_pdf and src.get("pdf_link_pattern"):
                 new_url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"])
                 if new_url and new_url != src["list_url"]:
@@ -96,7 +110,9 @@ def run(offline: Path | None = None) -> dict:
 
         # ---- quality metrics ----------------------------------------------
         text = source_text(body, is_pdf, "cantina" if vid == "bistrot66" else None,
-                           keep_scripts=src["importer"] in ("enoweb", "minerale_json"))
+                           keep_scripts=bool(src.get("render")) or src["importer"] in ("enoweb", "minerale_json"))
+        if src.get("render"):
+            text = "\n".join(l for ls in json.loads(body)["categories"].values() for l in ls)
         g = grounding(rows, text)
         v["grounded_pct"] = round(100 * g["grounded"] / max(1, g["rows"]), 1)
         v["ungrounded_examples"] = g["ungrounded"][:5]

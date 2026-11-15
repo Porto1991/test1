@@ -500,7 +500,70 @@ def taac_json(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+# --------------------------------------------------------------------------
+# Menumal (platform): no downloadable page (data is streamed from Firestore),
+# so tools/render_menumal.js opens each category in a headless browser and
+# hands over {"categories": {name: [lines]}}. Each wine is 2-3 lines:
+#   name / price ("160" or "13/60" = glass/bottle) / "2014 | Producer | Region | grapes"
+# --------------------------------------------------------------------------
+MENUMAL_WINE_CAT = re.compile(r"bollicin|ross[io]|bianch|ros[eé]|\bvin[oi]\b|orange|macerat|champagne|passit|dolci|frisch", re.I)
+MENUMAL_PRICE = re.compile(r"^(\d+(?:[.,]\d+)?)(?:\s*/\s*(\d+(?:[.,]\d+)?))?\s*€?$")
+
+
+def menumal_json(venue_id: str, raw: bytes) -> list[WineRow]:
+    import json
+
+    cats = json.loads(raw).get("categories", {})
+    rows: list[WineRow] = []
+    for cat, lines in cats.items():
+        if "categoria menu:" in cat or not MENUMAL_WINE_CAT.search(cat) or re.search(r"non alcoholic|analcolic", cat, re.I):
+            continue
+        region = None
+        i = 0
+        while i < len(lines):
+            nxt = lines[i + 1] if i + 1 < len(lines) else ""
+            m = MENUMAL_PRICE.match(nxt)
+            if not m:
+                if "|" not in lines[i] and "%" not in lines[i] and not re.search(r"\d", lines[i]):
+                    region = lines[i]        # header such as "Italia", "Francia & Mondo", "Bianchi"
+                i += 1
+                continue
+            name = lines[i]
+            detail = ""
+            if i + 2 < len(lines) and not (i + 3 < len(lines) and MENUMAL_PRICE.match(lines[i + 3])) \
+                    and not MENUMAL_PRICE.match(lines[i + 2]):
+                detail = lines[i + 2]
+                i += 3
+            else:
+                i += 2
+            a, b = m.group(1), m.group(2)
+            glass = parse_price(a) if b else None
+            bottle = parse_price(b) if b else parse_price(a)
+            producer = None
+            if " | " in name:                             # "Ceneris | Tenuta Ferrata"
+                name, producer = [x.strip() for x in name.split(" | ", 1)]
+            parts = [x.strip() for x in detail.split("|") if x.strip()]
+            vintage = None
+            if parts and (find_vintage(parts[0]) or parts[0].upper() in ("S.A.", "SA", "NV")):
+                vintage = find_vintage(parts[0])
+                parts = parts[1:]
+            grapes = next((x for x in parts if "%" in x), None)
+            if producer is None and parts and parts[0] is not grapes:
+                # "ALOIS LAGEDER Trentino Alto Adige": producer is the upper-case prefix
+                caps = re.match(r"^((?:[A-ZÀ-Ú0-9'’.&-]{2,}\s?)+)(?=\s[A-Z][a-zà-ú]|$)", parts[0])
+                producer = clean_space(caps.group(1)) if caps else parts[0]
+            flags = [] if producer else ["producer_missing"]
+            rows.append(WineRow(
+                venue_id=venue_id, section=cat, region=region, wine=name, producer=producer,
+                vintage=vintage, format_ml=find_format(name + " " + detail),
+                price_bottle=bottle, price_glass=glass, grapes=grapes,
+                raw=f"{lines[i - 1] if not detail else name} | {nxt} | {detail}", flags=flags,
+            ))
+    return rows
+
+
 IMPORTERS = {
+    "menumal_json": menumal_json,
     "taac_json": taac_json,
     "enoweb": enoweb,
     "minerale_json": minerale_json,
