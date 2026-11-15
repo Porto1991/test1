@@ -37,6 +37,7 @@ python -m pytest -q
 | Cuvée | HTML Squarespace | 210 | sí | 2 % |
 | Veritas | HTML a medida | 87 | sí | 0 % |
 | Luca & Andrea | HTML WordPress | 50 | sí | 0 % |
+| The Odd Wine | plataforma Menumal (navegador automático, `tools/render_menumal.js`) | 92 | sí | 73 % |
 | Remedy | plataforma EnoWeb | 6.899 | **no** (solo etiquetas) | 96 % |
 
 - **10.196 entradas de 10 locales; 3.297 con precio.** 6.958 vinos distintos; **284 aparecen en 2 o más locales** y 193 casos dudosos están en la cola de revisión.
@@ -49,8 +50,7 @@ python -m pytest -q
 | Local | Motivo |
 |---|---|
 | CIZ, Enoteca Vino (TAAC) | El importador está hecho y probado (CIZ: 1.585 etiquetas, con precio para llevar y **unidades en stock**), pero el servidor de datos de TAAC prohíbe el acceso automático (robots.txt `Disallow: /`). Hace falta permiso de TAAC o del local. |
-| La Vineria (Leggimenu) | Cloudflare responde 403 a peticiones automáticas. |
-| The Odd Wine (Menumal) | En Menumal solo está el menú de comida; no encontramos la carta de vinos. |
+| La Vineria (Leggimenu) | Cloudflare responde 403 a peticiones automáticas; no se intenta esquivar. |
 | Bistrot66 | Solo vinos por copa: excluido por la regla de Paolo (`publish: false`). |
 | Pane e Vino | Etiquetas sin precios en su web. |
 
