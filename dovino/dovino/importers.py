@@ -404,7 +404,7 @@ def _enoweb_array(html: str, name: str) -> list:
     t = re.sub(r"^\s*//.*$", "", t, flags=re.M)                 # JS comments
     t = re.sub(r",\s*([\]\}])", r"\1", t)                       # trailing commas
     t = re.sub(r'([\}\]"\d]),([A-Za-z_]\w*):(?=[\d"\[\{])', r'\1,"\2":', t)   # unquoted keys
-    return json.JSONDecoder().raw_decode(t)[0]
+    return json.JSONDecoder(strict=False).raw_decode(t)[0]
 
 
 def enoweb(venue_id: str, raw: bytes) -> list[WineRow]:

@@ -167,5 +167,16 @@
     "lon": 9.16338,
     "address": "Via Losanna 16, Milano",
     "render": "menumal"
+  },
+  {
+    "id": "rovello18",
+    "name": "Rovello 18",
+    "page_url": "https://ristorante-rovello.it/",
+    "list_url": "https://app.enoweb.com/carte/rovello/809/it/",
+    "importer": "enoweb",
+    "notes": "EnoWeb platform, linked from the venue's site. Found by the automatic census.",
+    "lat": 45.45764,
+    "lon": 9.17477,
+    "address": "Via Ariberto 3, Milano"
   }
 ]
