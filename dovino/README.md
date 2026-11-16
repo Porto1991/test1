@@ -11,6 +11,22 @@ python -m dovino.search "barolo 2019" --max-price 80
 python -m pytest -q
 ```
 
+## Portal web
+
+```bash
+python -m dovino.pipeline                       # actualiza out/index.json
+python -m dovino.site --base-url https://dovino.it   # genera site/ (estático)
+python -m http.server -d site 8000              # verlo en local
+```
+
+Sitio estático pensado para el móvil, sin cuentas ni servidor: `site/` se puede subir a cualquier hosting.
+
+- **Búsqueda** (`web/app.js`): productor, etiqueta o denominación, tolerante a erratas; añada pedida primero y las demás en grupo aparte; filtros de añada, precio máximo y distancia; orden por cercanía o precio; posición del móvil o zona de Milán.
+- **Mapa** (Leaflet + OpenStreetMap): todos los locales, o solo los que tienen el vino buscado con su precio mínimo.
+- **Cartas dentro de Dovino** (`carta/<local>.html`): mismo formato para todos, vino buscado resaltado, fuente y fecha del último control, enlace discreto al original.
+- **Páginas para Google**: una por carta y una por vino presente en 2+ locales ("Dove trovare … a Milano", 823 páginas), más `sitemap.xml`.
+- Pendiente: medir búsquedas y aperturas de carta por local (necesita un pequeño servicio de analítica).
+
 ## Qué hace
 
 | Paso | Archivo | Cómo |
