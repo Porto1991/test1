@@ -30,6 +30,8 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
 DISCLAIMER = ("Dovino cerca nelle carte dei vini che enoteche e wine bar pubblicano online e le ricontrolla ogni giorno. "
               "Non verifica la disponibilità: una bottiglia presente in carta può essere terminata.")
 
+NOINDEX = False     # preview deploys: keep search engines out until launch
+
 e = html.escape
 
 
@@ -66,7 +68,7 @@ def page(title: str, desc: str, body: str, depth: int = 0, canonical: str = "", 
     return f"""<!doctype html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}
+{'<meta name="robots" content="noindex">' if NOINDEX else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}
 <link rel="icon" href="{up}logo.svg" type="image/svg+xml">{FONTS}
 <link rel="stylesheet" href="{up}style.css">{head}</head>
 <body>
@@ -184,7 +186,9 @@ def build_vino(name: str, producer: str, listings: list[dict], venues: dict, bas
                 canonical=f"{base}/vino/{fname}" if base else "")
 
 
-def build(base_url: str = "") -> dict:
+def build(base_url: str = "", noindex: bool = False) -> dict:
+    global NOINDEX
+    NOINDEX = noindex
     base = base_url.rstrip("/")
     index = json.loads((OUT / "index.json").read_text())
     sources = {s["id"]: s for s in json.loads((ROOT / "sources.json").read_text())}
@@ -243,14 +247,17 @@ def build(base_url: str = "") -> dict:
     if base:
         (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                           + "".join(f"<url><loc>{base}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
-    (SITE / "robots.txt").write_text("User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
+    (SITE / "robots.txt").write_text("User-agent: *\nDisallow: /\n" if noindex else
+                                     "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     return {"venues": len(venues), "rows": len(rows), "carta_pages": len(venues), "vino_pages": len(vino_links)}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default="")
-    print(build(ap.parse_args().base_url))
+    ap.add_argument("--noindex", action="store_true", help="preview: tell search engines not to index")
+    a = ap.parse_args()
+    print(build(a.base_url, a.noindex))
 
 
 if __name__ == "__main__":
