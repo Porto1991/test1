@@ -1,16 +1,19 @@
-/* Dovino – client-side search over data/index.json (no account, no backend). */
+/* Dovino – client-side search over data/index.json (no account, no backend).
+   Used by index.html (search) and enoteche.html (venues by distance). */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
   const ZONES = [
     ['Duomo', 45.4642, 9.19], ['Brera', 45.4722, 9.1877], ['Navigli', 45.4521, 9.1765], ['Isola', 45.4877, 9.1886],
     ['Porta Romana', 45.4523, 9.2036], ['Porta Venezia', 45.4748, 9.2051], ['Città Studi', 45.4772, 9.2265],
-    ['Sempione / Arco della Pace', 45.4757, 9.1724], ['Stazione Centrale', 45.4861, 9.2044], ['Porta Genova', 45.4533, 9.1699],
+    ['Sempione', 45.4757, 9.1724], ['Centrale', 45.4861, 9.2044], ['Porta Genova', 45.4533, 9.1699],
     ['CityLife', 45.4778, 9.1557], ['Lambrate', 45.4847, 9.2371], ['Porta Ticinese', 45.4571, 9.1808],
   ];
+  const EXAMPLES = ['Barolo', 'Brunello', 'Sassicaia', 'Franciacorta', 'Etna Rosso', 'Chablis', 'Mascarello', 'Champagne', 'Amarone'];
   const STOP = new Set(['di', 'del', 'della', 'dei', 'delle', 'd', 'la', 'il', 'le', 'lo', 'i', 'e', 'a', 'da', 'doc', 'docg', 'igt', 'igp', 'aoc', 'vino', 'vini']);
-  const state = { q: '', pos: { label: 'Duomo', lat: 45.4642, lon: 9.19 }, annata: '', maxPrice: '', maxKm: '', priced: '', sort: 'dist', view: 'list', shown: 40 };
-  let DATA = null, ROWS = [], map = null, layer = null;
+  const MILAN = [45.4642, 9.19];
+  const state = { q: '', pos: null, annata: '', maxPrice: '', maxKm: '', priced: '', sort: 'dist', view: 'list', shown: 40 };
+  let DATA = null, ROWS = [], map = null, layer = null, onPos = () => {};
 
   const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,6 +24,52 @@
   const kmTxt = (k) => k < 1 ? Math.round(k * 100) * 10 + ' m' : k.toFixed(1).replace('.', ',') + ' km';
   const dateIt = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
 
+  /* ---------- position: set once, kept on the device for this visit ---------- */
+  function loadPos() { try { return JSON.parse(sessionStorage.getItem('dovino.pos')); } catch (e) { return null; } }
+  function savePos(p) { try { p ? sessionStorage.setItem('dovino.pos', JSON.stringify(p)) : sessionStorage.removeItem('dovino.pos'); } catch (e) { /* private mode */ } }
+  function setPos(p) {
+    state.pos = p; savePos(p);
+    $('#posLabel').textContent = p ? (p.label === 'me' ? 'Vicino a te' : 'Vicino a ' + p.label) : 'Posizione non impostata';
+    $('#posBtn').textContent = p ? 'Cambia' : 'Imposta';
+    onPos();
+  }
+  function initPos() {
+    const sheet = $('#posSheet');
+    $('#zones').innerHTML = ZONES.map((z, i) => `<button type="button" class="chip" data-z="${i}">${z[0]}</button>`).join('');
+    $('#zones').onclick = (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const z = ZONES[+b.dataset.z]; setPos({ label: z[0], lat: z[1], lon: z[2] }); sheet.close(); };
+    $('#posBtn').onclick = () => sheet.showModal();
+    $('#posClear').onclick = () => { setPos(null); sheet.close(); };
+    $('#geo').onclick = () => {
+      if (!navigator.geolocation) return alert('Il tuo browser non permette di rilevare la posizione.');
+      $('#geo').textContent = 'Rilevo la posizione…';
+      navigator.geolocation.getCurrentPosition(
+        (p) => { $('#geo').textContent = 'Usa la mia posizione'; setPos({ label: 'me', lat: p.coords.latitude, lon: p.coords.longitude }); sheet.close(); },
+        () => { $('#geo').textContent = 'Usa la mia posizione'; alert('Non è stato possibile rilevare la posizione. Scegli una zona.'); },
+        { enableHighAccuracy: true, timeout: 8000 });
+    };
+    document.querySelectorAll('dialog.sheet').forEach((d) => {
+      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    });
+    setPos(loadPos());
+  }
+
+  /* ---------- enoteche.html: venues ordered by distance ---------- */
+  function initVenues() {
+    const box = $('#venues'), items = [...box.children];
+    onPos = () => {
+      const p = state.pos;
+      items.forEach((a) => {
+        const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
+        a._d = p && !isNaN(lat) ? km(p.lat, p.lon, lat, lon) : null;
+        a.querySelector('.dist').textContent = a._d == null ? '' : kmTxt(a._d);
+      });
+      if (p) items.slice().sort((a, b) => (a._d == null) - (b._d == null) || a._d - b._d).forEach((a) => box.appendChild(a));
+    };
+    initPos();
+    if (!state.pos) $('#posSheet').showModal();
+  }
+
+  /* ---------- search ---------- */
   function lev1(a, b) {            // true if edit distance <= 1
     if (a === b) return true;
     const la = a.length, lb = b.length;
@@ -39,7 +88,6 @@
     for (const w of words) if (Math.abs(w.length - t.length) <= 1 && lev1(t, w)) return true;
     return false;
   }
-
   function parseQuery(q) {
     let year = null;
     const toks = [];
@@ -51,12 +99,12 @@
     }
     return { toks, year };
   }
-
   function search() {
     const { toks, year } = parseQuery(state.q);
     const wantYear = state.annata ? +state.annata : year;
     if (!toks.length && !wantYear) return { exact: [], other: [], venues: new Map(), wantYear, empty: true };
-    const maxP = state.maxPrice ? +state.maxPrice : null, maxK = state.maxKm ? +state.maxKm : null;
+    const maxP = state.maxPrice ? +state.maxPrice : null, maxK = state.maxKm && state.pos ? +state.maxKm : null;
+    const byDist = state.sort === 'dist' && state.pos;
     const seen = new Set(), hits = [];
     for (const r of ROWS) {
       let ok = true, inWine = true;
@@ -68,7 +116,7 @@
       const price = r.pb != null ? r.pb : r.pg;
       if (maxP != null && (price == null || price > maxP)) continue;
       if (state.priced && price == null) continue;
-      if (maxK != null && r.d > maxK) continue;
+      if (maxK != null && (r.d == null || r.d > maxK)) continue;
       const key = r.v + '|' + r.wid + '|' + r.y + '|' + r.f + '|' + price;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -77,7 +125,7 @@
     const byPrice = (a, b) => (a.price == null) - (b.price == null) || (a.price || 0) - (b.price || 0);
     // wine-name matches first, then listings with a price, then by distance or price
     hits.sort((a, b) => a.tier - b.tier || (a.price == null) - (b.price == null)
-      || (state.sort === 'dist' ? a.r.d - b.r.d || byPrice(a, b) : byPrice(a, b) || a.r.d - b.r.d));
+      || (byDist ? a.r.d - b.r.d || byPrice(a, b) : byPrice(a, b) || (a.r.d || 0) - (b.r.d || 0)));
     const exact = [], other = [], venues = new Map();
     for (const h of hits) {
       (wantYear && h.r.y !== wantYear ? other : exact).push(h);
@@ -97,41 +145,53 @@
     else price = '<div class="price nd">prezzo non indicato</div>';
     const link = `carta/${v.id}.html?q=${encodeURIComponent(r.w)}`;
     return `<article class="card"><div class="w">${esc(nice(r.w))}</div><div class="p">${esc(sub)}</div>
-      <div class="row"><div><div class="venue"><b>${esc(v.name)}</b> · ${kmTxt(r.d)}</div>
+      <div class="row"><div><div class="venue"><b>${esc(v.name)}</b>${r.d != null ? ' · ' + kmTxt(r.d) : ''}</div>
       <div class="meta">Presente nella carta online, controllata il ${dateIt(v.checked)}</div>
       <a class="btn ghost small" style="margin-top:8px" href="${link}">Apri la carta</a></div>${price}</div></article>`;
   }
 
+  /* active filters stay visible as labels; one tap removes them */
+  function renderActive() {
+    const labels = [];
+    if (state.annata) labels.push(['annata', 'Annata ' + state.annata]);
+    if (state.maxPrice) labels.push(['maxPrice', 'fino a € ' + state.maxPrice]);
+    if (state.maxKm) labels.push(['maxKm', 'entro ' + (state.maxKm < 1 ? state.maxKm * 1000 + ' m' : state.maxKm + ' km')]);
+    if (state.priced) labels.push(['priced', 'Solo con prezzo']);
+    $('#active').innerHTML = labels.map(([k, t]) => `<button type="button" class="chip on" data-k="${k}" aria-label="Togli filtro ${esc(t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join('');
+    document.querySelectorAll('#filterBtn,#filterBtn2').forEach((b) => b.classList.toggle('has', labels.length > 0));
+    $('#filterBtn2').textContent = labels.length ? `Filtri (${labels.length})` : 'Filtri';
+  }
+
   function render() {
+    if (!DATA) return;
     const res = search();
-    const out = $('#results'), bar = $('#bar');
+    const out = $('#results');
     document.body.classList.toggle('has-q', !res.empty);
-    $('#intro').hidden = !res.empty;
-    $('#filters').hidden = res.empty;
-    if (res.empty) {
-      bar.hidden = false;
-      $('#count').textContent = DATA.venues.length + ' locali · ' + ROWS.length.toLocaleString('it-IT') + ' vini in carta';
-      out.innerHTML = '';
-    } else {
+    $('#bar').hidden = $('#tabs').hidden = res.empty;
+    renderActive();
+    $('#sort').value = state.sort === 'dist' && !state.pos ? 'price' : state.sort;
+    $('#sort').querySelector('option[value=dist]').disabled = !state.pos;
+    if (res.empty) { out.innerHTML = ''; $('#map').hidden = true; out.hidden = false; }
+    else {
       const n = res.exact.length + res.other.length;
-      bar.hidden = false;
       $('#count').textContent = n ? `${n.toLocaleString('it-IT')} risultati in ${res.venues.size} local${res.venues.size === 1 ? 'e' : 'i'}` : 'Nessun risultato';
       let html = '', left = state.shown;
-      if (!n) html = '<p class="empty">Nessun locale ha questo vino nella carta online. Prova con meno parole, senza annata o allargando la distanza.</p>';
+      if (!n) html = '<p class="empty">Nessun locale ha questo vino nella carta online. Prova con meno parole, senza annata o togliendo un filtro.</p>';
+      if (state.maxKm && !state.pos) html += '<p class="note">Per filtrare per distanza imposta prima la posizione.</p>';
       if (res.wantYear && res.exact.length) html += `<div class="group-title">Annata ${res.wantYear}</div>`;
       for (const h of res.exact) { if (left-- <= 0) break; html += card(h); }
       if (res.other.length && left > 0) {
         html += `<div class="group-title">Altre annate o annata non indicata (${res.other.length})</div>`;
         for (const h of res.other) { if (left-- <= 0) break; html += card(h); }
       }
-      if (n > state.shown) html += `<p style="text-align:center"><button class="ghost" id="more">Mostra altri risultati</button></p>`;
+      if (n > state.shown) html += '<p style="text-align:center"><button class="ghost" id="more">Mostra altri risultati</button></p>';
       out.innerHTML = html;
       const more = $('#more'); if (more) more.onclick = () => { state.shown += 60; render(); };
+      out.hidden = state.view !== 'list';
+      $('#map').hidden = state.view !== 'map';
+      document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+      if (state.view === 'map') drawMap(res);
     }
-    out.hidden = state.view !== 'list';
-    $('#map').hidden = state.view !== 'map';
-    document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
-    if (state.view === 'map') drawMap(res);
     const u = new URL(location.href);
     state.q ? u.searchParams.set('q', state.q) : u.searchParams.delete('q');
     history.replaceState(null, '', u);
@@ -139,62 +199,53 @@
 
   function drawMap(res) {
     if (!window.L) return;
+    const c = state.pos ? [state.pos.lat, state.pos.lon] : MILAN;
     if (!map) {
-      map = L.map('map', { scrollWheelZoom: false }).setView([state.pos.lat, state.pos.lon], 13);
+      map = L.map('map', { scrollWheelZoom: false }).setView(c, 13);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
       layer = L.layerGroup().addTo(map);
     }
     setTimeout(() => map.invalidateSize(), 50);
     layer.clearLayers();
-    const pts = [[state.pos.lat, state.pos.lon]];
-    L.marker(pts[0], { icon: L.divIcon({ className: '', html: '<span class="pin me">Tu</span>' }) }).addTo(layer);
+    const pts = [];
+    if (state.pos) { pts.push(c); L.marker(c, { icon: L.divIcon({ className: '', html: '<span class="pin me">Tu</span>' }) }).addTo(layer); }
     DATA.venues.forEach((v, i) => {
-      if (v.lat == null) return;
       const hit = res.venues.get(i);
-      if (!res.empty && !hit) return;
-      const label = res.empty ? esc(v.name) : (hit.min != null ? 'da ' + euro(hit.min) : hit.n + ' vini');
-      const d = km(state.pos.lat, state.pos.lon, v.lat, v.lon);
-      const q = res.empty ? '' : '?q=' + encodeURIComponent(state.q);
+      if (v.lat == null || !hit) return;
+      const label = hit.min != null ? 'da ' + euro(hit.min) : hit.n + ' vini';
+      const d = state.pos ? kmTxt(km(c[0], c[1], v.lat, v.lon)) + ' · ' : '';
       L.marker([v.lat, v.lon], { icon: L.divIcon({ className: '', html: `<span class="pin">${label}</span>` }) })
-        .bindPopup(`<b>${esc(v.name)}</b><br>${esc(v.address || '')}<br>${kmTxt(d)} · ${res.empty ? v.n + ' vini in carta' : hit.n + ' risultati'}<br><a href="carta/${v.id}.html${q}">Apri la carta</a>`)
+        .bindPopup(`<b>${esc(v.name)}</b><br>${esc(v.address || '')}<br>${d}${hit.n} risultati<br><a href="carta/${v.id}.html?q=${encodeURIComponent(state.q)}">Apri la carta</a>`)
         .addTo(layer);
       pts.push([v.lat, v.lon]);
     });
-    if (pts.length > 1) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
+    if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
   }
 
-  function setPos(label, lat, lon) {
-    state.pos = { label, lat, lon };
-    for (const r of ROWS) { const v = DATA.venues[r.v]; r.d = v.lat == null ? 999 : km(lat, lon, v.lat, v.lon); }
-    $('#posLabel').textContent = label;
-    render();
-  }
-
-  function init() {
-    const zone = $('#zone');
-    zone.innerHTML = ZONES.map((z, i) => `<option value="${i}">${z[0]}</option>`).join('');
-    zone.onchange = () => { const z = ZONES[+zone.value]; setPos(z[0], z[1], z[2]); };
-    $('#geo').onclick = () => {
-      if (!navigator.geolocation) return alert('Il tuo browser non permette di rilevare la posizione.');
-      navigator.geolocation.getCurrentPosition(
-        (p) => setPos('la tua posizione', p.coords.latitude, p.coords.longitude),
-        () => alert('Non è stato possibile rilevare la posizione. Scegli una zona dal menu.'),
-        { enableHighAccuracy: true, timeout: 8000 });
-    };
-    const inp = $('#q');
-    let t;
-    inp.oninput = () => { clearTimeout(t); t = setTimeout(() => { state.q = inp.value; state.shown = 40; render(); }, 160); };
-    $('#form').onsubmit = (e) => { e.preventDefault(); state.q = inp.value; state.shown = 40; render(); inp.blur(); };
-    document.querySelectorAll('.chips button').forEach((b) => b.onclick = () => { inp.value = state.q = b.textContent; state.shown = 40; render(); window.scrollTo({ top: 0 }); });
-    for (const id of ['annata', 'maxPrice', 'maxKm', 'sort', 'priced']) $('#' + id).onchange = (e) => { state[id] = e.target.value; state.shown = 40; render(); };
+  function initSearch() {
+    const inp = $('#q'), fsheet = $('#filterSheet');
+    let t, ex = 0;
+    setInterval(() => { ex = (ex + 1) % EXAMPLES.length; inp.placeholder = 'Prova con ' + EXAMPLES[ex]; }, 2600);
+    const run = () => { state.q = inp.value; state.shown = 40; render(); };
+    inp.oninput = () => { clearTimeout(t); t = setTimeout(run, 160); };
+    $('#form').onsubmit = (e) => { e.preventDefault(); clearTimeout(t); run(); inp.blur(); };
+    $('#filterBtn').onclick = $('#filterBtn2').onclick = () => fsheet.showModal();
+    for (const id of ['annata', 'maxPrice', 'maxKm', 'priced']) $('#' + id).onchange = (e) => { state[id] = e.target.value; state.shown = 40; render(); };
+    $('#sort').onchange = (e) => { state.sort = e.target.value; render(); };
     $('#reset').onclick = () => { for (const id of ['annata', 'maxPrice', 'maxKm', 'priced']) { state[id] = ''; $('#' + id).value = ''; } render(); };
+    $('#active').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; state[b.dataset.k] = ''; $('#' + b.dataset.k).value = ''; render(); };
+    fsheet.addEventListener('close', () => { if (state.maxKm && !state.pos) $('#posSheet').showModal(); });
     document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { state.view = b.dataset.view; render(); });
-
+    onPos = () => {
+      for (const r of ROWS) { const v = DATA.venues[r.v]; r.d = state.pos && v.lat != null ? km(state.pos.lat, state.pos.lon, v.lat, v.lon) : null; }
+      render();
+    };
+    initPos();
     fetch('data/index.json').then((r) => r.json()).then((d) => {
       DATA = d;
       const years = new Set();
       ROWS = d.rows.map((a) => {
-        const r = { v: a[0], w: a[1], p: a[2], y: a[3], f: a[4], pb: a[5], pg: a[6], x: a[7], wid: a[8], d: 0 };
+        const r = { v: a[0], w: a[1], p: a[2], y: a[3], f: a[4], pb: a[5], pg: a[6], x: a[7], wid: a[8], d: null };
         r.wstr = norm(r.w + ' ' + (r.x || '')); r.wwords = r.wstr.split(' ');
         r.str = r.wstr + ' ' + norm(r.p); r.words = r.str.split(' ');
         if (r.y) years.add(r.y);
@@ -203,8 +254,9 @@
       $('#annata').innerHTML = '<option value="">Qualsiasi</option>' + [...years].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
       state.q = new URL(location.href).searchParams.get('q') || '';
       inp.value = state.q;
-      setPos(state.pos.label, state.pos.lat, state.pos.lon);
+      onPos();
     }).catch(() => { $('#results').innerHTML = '<p class="empty">Non riesco a caricare i dati. Riprova tra poco.</p>'; });
   }
-  document.addEventListener('DOMContentLoaded', init);
+
+  document.addEventListener('DOMContentLoaded', () => { if ($('#q')) initSearch(); else if ($('#venues')) initVenues(); });
 })();

@@ -26,7 +26,7 @@ OUT = ROOT / "out"
 SITE = ROOT / "site"
 CITY = "Milano"
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">')
+         '<link href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,500;0,600;1,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">')
 DISCLAIMER = ("Dovino cerca nelle carte dei vini che enoteche e wine bar pubblicano online e le ricontrolla ogni giorno. "
               "Non verifica la disponibilità: una bottiglia presente in carta può essere terminata.")
 
@@ -62,7 +62,8 @@ def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", strip_accents(s.lower())).strip("-")[:70]
 
 
-def page(title: str, desc: str, body: str, depth: int = 0, canonical: str = "", head: str = "", scripts: str = "") -> str:
+def page(title: str, desc: str, body: str, depth: int = 0, canonical: str = "", head: str = "", scripts: str = "",
+         home: bool = False) -> str:
     up = "../" * depth
     canon = f'<link rel="canonical" href="{e(canonical)}">' if canonical else ""
     return f"""<!doctype html>
@@ -71,49 +72,73 @@ def page(title: str, desc: str, body: str, depth: int = 0, canonical: str = "", 
 {'<meta name="robots" content="noindex">' if NOINDEX else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}">{canon}
 <link rel="icon" href="{up}logo.svg" type="image/svg+xml">{FONTS}
 <link rel="stylesheet" href="{up}style.css">{head}</head>
-<body>
-<header class="top"><div class="wrap"><a href="{up}index.html" aria-label="Dovino, pagina iniziale"><img src="{up}logo.svg" alt="Dovino" width="110" height="34"></a>
-<nav><a href="{up}index.html">Cerca</a><a href="{up}carte.html">Le carte</a></nav></div></header>
+<body{' class="is-home"' if home else ''}>
+{'' if home else f'<header class="top"><div class="wrap"><a href="{up}index.html" aria-label="Dovino, pagina iniziale"><img src="{up}logo.svg" alt="Dovino" width="110" height="34"></a><nav><a href="{up}index.html">Cerca</a><a href="{up}enoteche.html">Enoteche</a></nav></div></header>'}
 <main class="wrap">{body}</main>
 <footer><div class="wrap"><p>{e(DISCLAIMER)}</p>
-<p>I dati (vino, produttore, annata, formato, prezzo) provengono dalle carte pubblicate dai locali; di ogni carta indichiamo fonte e data dell'ultimo controllo.
-Sei il titolare di un locale e vuoi correggere o rimuovere la tua carta? Scrivici e lo facciamo subito.</p></div></footer>
+<p{' class="more"' if home else ''}>I dati (vino, produttore, annata, formato, prezzo) provengono dalle carte pubblicate dai locali; di ogni carta indichiamo fonte e data dell'ultimo controllo.
+Sei il titolare di un locale e vuoi correggere o rimuovere la tua carta? Scrivici e lo facciamo subito. <a href="{up}carte.html">Tutte le carte</a></p></div></footer>
 {scripts}</body></html>"""
 
 
+ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
+ICON_FILTER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>'
+ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'
+
+SHEETS = """
+<dialog id="posSheet" class="sheet"><h2>La tua posizione</h2>
+<p class="note" style="margin:0 0 12px">Serve solo a calcolare le distanze e resta sul tuo dispositivo.</p>
+<button type="button" id="geo" style="width:100%">Usa la mia posizione</button>
+<p class="sheet-or">oppure scegli una zona di Milano</p><div class="zones" id="zones"></div>
+<div class="sheet-actions"><button type="button" class="ghost" id="posClear">Rimuovi posizione</button><button type="button" class="ghost" data-close>Chiudi</button></div></dialog>"""
+
+
 def build_index_page(venues: list[dict], n_rows: int) -> str:
-    examples = ["Barolo", "Etna Rosso", "Franciacorta", "Champagne", "Chablis", "Brunello di Montalcino 2019"]
-    chips = "".join(f"<button type='button'>{e(x)}</button>" for x in examples)
     prices = "".join(f'<option value="{p}">fino a € {p}</option>' for p in (30, 50, 80, 120, 200, 350))
     dists = "".join(f'<option value="{k}">{lab}</option>' for k, lab in ((0.5, "entro 500 m"), (1, "entro 1 km"), (2, "entro 2 km"), (5, "entro 5 km"), (10, "entro 10 km")))
-    cartas = "".join(f'<a href="carta/{v["id"]}.html"><b>{e(v["name"])}</b> <span>· {v["n"]} vini · {e(v.get("address") or "")}</span></a>' for v in venues)
     body = f"""
-<section class="hero"><h1>Il vino che cerchi, intorno a te</h1>
-<p class="lead">Scrivi produttore, etichetta o denominazione: ti diciamo quali enoteche e wine bar di {CITY} ce l'hanno in carta, a che prezzo e a che distanza.</p></section>
-<form class="search" id="form" role="search"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Es. Barolo 2019, Sassicaia, Ca' del Bosco" aria-label="Cerca un vino"><button type="submit">Cerca</button></form>
-<div class="pos">Distanze da: <b id="posLabel">Duomo</b> <button type="button" class="ghost small" id="geo">Usa la mia posizione</button>
-<select id="zone" aria-label="Scegli una zona"></select></div>
-<div class="filters" id="filters" hidden>
-<div><label for="annata">Annata</label><select id="annata"><option value="">Qualsiasi</option></select></div>
-<div><label for="maxPrice">Prezzo max</label><select id="maxPrice"><option value="">Qualsiasi</option>{prices}</select></div>
-<div><label for="maxKm">Distanza</label><select id="maxKm"><option value="">Qualsiasi</option>{dists}</select></div>
-<div><label for="priced">Prezzo</label><select id="priced"><option value="">Tutti i vini</option><option value="1">Solo con prezzo</option></select></div>
+<div class="home" id="home">
+<a class="biglogo" href="index.html" aria-label="Dovino"><img src="logo.svg" alt="Dovino"></a>
+<p class="tagline">Il vino che cerchi, intorno a te</p>
+<form class="sbar" id="form" role="search"><span class="ic">{ICON_SEARCH}</span>
+<input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Prova con Barolo" aria-label="Cerca un vino per produttore, etichetta o denominazione">
+<button type="button" class="icbtn" id="filterBtn" aria-label="Filtri">{ICON_FILTER}</button></form>
+<div class="active" id="active"></div>
+<p class="posline"><span class="ic">{ICON_PIN}</span><span id="posLabel">Posizione non impostata</span> <button type="button" class="link" id="posBtn">Imposta</button></p>
+<p class="nearby"><a href="enoteche.html">Guarda le enoteche vicino a te</a></p>
 </div>
 <div class="bar" id="bar" hidden><span id="count"></span>
-<span><select id="sort" aria-label="Ordina"><option value="dist">Vicinanza</option><option value="price">Prezzo</option></select>
-<button type="button" class="ghost small" id="reset">Azzera filtri</button></span></div>
-<div class="tabs"><button type="button" data-view="list" aria-pressed="true">Elenco</button><button type="button" data-view="map" aria-pressed="false">Mappa</button></div>
+<span class="bar-r"><button type="button" class="ghost small" id="filterBtn2">Filtri</button>
+<select id="sort" aria-label="Ordina"><option value="dist">Vicinanza</option><option value="price">Prezzo</option></select></span></div>
+<div class="tabs" id="tabs" hidden><button type="button" data-view="list" aria-pressed="true">Elenco</button><button type="button" data-view="map" aria-pressed="false">Mappa</button></div>
 <div id="results" aria-live="polite"></div>
 <div id="map" hidden></div>
-<section id="intro"><h2>Prova con</h2><div class="chips">{chips}</div>
-<h2>Le carte su Dovino</h2><div class="list">{cartas}</div></section>
-<p class="note">La tua posizione serve solo a calcolare le distanze e non viene salvata.</p>
+<dialog id="filterSheet" class="sheet"><h2>Filtri</h2>
+<label for="annata">Annata</label><select id="annata"><option value="">Qualsiasi</option></select>
+<label for="maxPrice">Prezzo massimo</label><select id="maxPrice"><option value="">Qualsiasi</option>{prices}</select>
+<label for="maxKm">Distanza</label><select id="maxKm"><option value="">Qualsiasi</option>{dists}</select>
+<label for="priced">Prezzo</label><select id="priced"><option value="">Tutti i vini</option><option value="1">Solo con prezzo indicato</option></select>
+<div class="sheet-actions"><button type="button" class="ghost" id="reset">Azzera</button><button type="button" data-close>Mostra risultati</button></div></dialog>
+{SHEETS}
 <noscript><p>Per cercare serve JavaScript. Puoi comunque consultare <a href="carte.html">tutte le carte</a>.</p></noscript>"""
     head = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">'
     scripts = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="app.js"></script>'
     return page(f"Dovino – Il vino che cerchi, intorno a te ({CITY})",
                 f"Cerca una bottiglia e scopri quali enoteche e wine bar di {CITY} ce l'hanno in carta, a che prezzo e a che distanza. "
-                f"{len(venues)} locali, {n_rows} vini.", body, head=head, scripts=scripts)
+                f"{len(venues)} locali, {n_rows} vini.", body, head=head, scripts=scripts, home=True)
+
+
+def build_enoteche_page(venues: list[dict], base: str) -> str:
+    items = "".join(
+        f'<a class="ven" href="carta/{v["id"]}.html" data-lat="{v["lat"] or ""}" data-lon="{v["lon"] or ""}">'
+        f'<span><b>{e(v["name"])}</b><span>{e(v.get("address") or CITY)} · {v["n"]} vini'
+        f'{" · senza prezzi" if v["labels_only"] else ""}</span></span><em class="dist"></em></a>' for v in venues)
+    body = f"""<h1>Enoteche e wine bar vicino a te</h1>
+<p class="posline left"><span class="ic">{ICON_PIN}</span><span id="posLabel">Posizione non impostata</span> <button type="button" class="link" id="posBtn">Imposta</button></p>
+<div class="list venues" id="venues">{items}</div>{SHEETS}"""
+    return page(f"Enoteche e wine bar di {CITY} con la carta dei vini online | Dovino",
+                f"Le enoteche e i wine bar di {CITY} con la carta dei vini consultabile su Dovino, ordinati per distanza.",
+                body, canonical=f"{base}/enoteche.html" if base else "", scripts='<script src="app.js"></script>')
 
 
 CARTA_JS = """<script>
@@ -218,7 +243,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     (SITE / "data" / "index.json").write_text(json.dumps({"venues": venues, "rows": rows}, ensure_ascii=False, separators=(",", ":")))
 
     (SITE / "index.html").write_text(build_index_page(venues, len(rows)))
-    urls = ["index.html", "carte.html"]
+    (SITE / "enoteche.html").write_text(build_enoteche_page(venues, base))
+    urls = ["index.html", "enoteche.html", "carte.html"]
     for v in venues:
         (SITE / "carta" / f'{v["id"]}.html').write_text(build_carta(v, by_venue[v["id"]], base))
         urls.append(f'carta/{v["id"]}.html')
