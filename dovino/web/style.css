@@ -191,3 +191,5 @@ article.text h2{font-size:17px}
 .venues .ven>span:last-of-type{color:var(--inchiostro-3);font-size:13px}
 .venues .ven .dist{grid-column:2;grid-row:1 / span 3;align-self:center}
 .vt a.tel{display:block;margin-top:1px;text-decoration:none;font-weight:500}
+.addr{flex-wrap:wrap}
+.addr select{font:inherit;padding:10px;border:1.5px solid var(--filo-forte);border-radius:10px;background:#fff;color:inherit}

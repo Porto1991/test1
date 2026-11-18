@@ -11,7 +11,8 @@
     "address": "Via Marco Polo 6, Milano",
     "type": "wine bar",
     "phone": "+39 02 3672 3618",
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "veritas",
@@ -23,7 +24,8 @@
     "lat": 45.45881,
     "lon": 9.21536,
     "address": "Via Augusto Anfossi 2, Milano",
-    "publish": false
+    "publish": false,
+    "city": "Milano"
   },
   {
     "id": "vinodromo",
@@ -38,7 +40,8 @@
     "address": "Via Salasco 21, Milano",
     "type": "enoteca",
     "phone": "+39 02 3296 0708",
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "bistrot66",
@@ -50,7 +53,8 @@
     "lat": 45.48135,
     "lon": 9.16684,
     "address": "Via Giulio Cesare Procaccini 66, Milano",
-    "publish": false
+    "publish": false,
+    "city": "Milano"
   },
   {
     "id": "nombra",
@@ -67,7 +71,8 @@
     "address": "Via San Marco 2, Milano",
     "type": "enoteca",
     "phone": "+39 02 659 9650",
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "minerale",
@@ -81,7 +86,8 @@
     "address": "Via Marco d'Oggiono 5, Milano",
     "type": "wine bar",
     "phone": null,
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "guyot",
@@ -93,7 +99,8 @@
     "lat": 45.4903,
     "lon": 9.18251,
     "address": "Via Arnaldo da Brescia 3, Milano",
-    "publish": false
+    "publish": false,
+    "city": "Milano"
   },
   {
     "id": "luca_andrea",
@@ -105,7 +112,8 @@
     "lat": 45.45152,
     "lon": 9.17285,
     "address": "Luca & Andrea, 34, Alzaia Naviglio Grande, Navigli",
-    "publish": false
+    "publish": false,
+    "city": "Milano"
   },
   {
     "id": "enocentrico",
@@ -119,7 +127,8 @@
     "address": "Viale Gorizia 20, Milano",
     "type": "enoteca",
     "phone": "+39 02 8366 0613",
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "onest",
@@ -133,7 +142,8 @@
     "address": "Via Gerolamo Turroni 2, Milano",
     "type": "wine bar",
     "phone": null,
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "remedy",
@@ -148,7 +158,8 @@
     "address": "Viale Luigi Majno 26, Milano",
     "type": "wine bar",
     "phone": "+39 02 3829 3660",
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "ciz",
@@ -156,7 +167,8 @@
     "page_url": "https://www.cizcantinaecucina.it/",
     "list_url": null,
     "importer": null,
-    "notes": "TAAC platform (menu.taac-app.com/ciz). Importer taac_json is ready (1,585 labels incl. take-away price and stock) but the data host's robots.txt is Disallow: /. Needs permission."
+    "notes": "TAAC platform (menu.taac-app.com/ciz). Importer taac_json is ready (1,585 labels incl. take-away price and stock) but the data host's robots.txt is Disallow: /. Needs permission.",
+    "city": "Milano"
   },
   {
     "id": "enoteca_vino",
@@ -167,7 +179,8 @@
     "notes": "TAAC platform (menu.taac-app.com/vino). Same as CIZ: needs permission.",
     "lat": 45.4545,
     "lon": 9.20601,
-    "address": "Via Pier Lombardo 9, Milano"
+    "address": "Via Pier Lombardo 9, Milano",
+    "city": "Milano"
   },
   {
     "id": "la_vineria",
@@ -178,7 +191,8 @@
     "notes": "Leggimenu (leggimenu.it/menu/lavineriainripa): Cloudflare answers 403 to automated requests.",
     "lat": 45.45164,
     "lon": 9.17497,
-    "address": "Ripa di Porta Ticinese 27, Milano"
+    "address": "Ripa di Porta Ticinese 27, Milano",
+    "city": "Milano"
   },
   {
     "id": "the_odd_wine",
@@ -193,7 +207,8 @@
     "render": "menumal",
     "type": "wine bar",
     "phone": "+39 02 0994 3642",
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "rovello18",
@@ -207,7 +222,8 @@
     "address": "Via Ariberto 3, Milano",
     "type": "ristorante",
     "phone": "+39 02 7209 3709",
-    "publish": true
+    "publish": true,
+    "city": "Milano"
   },
   {
     "id": "cantine_milano",
@@ -222,7 +238,8 @@
     "phone": "+39 02 66802819",
     "notes": "57-page text PDF, centred blocks 'Denominazione ‘Etichetta’ annata, Produttore, Regione' / uve / prezzo. 'Wine experience' flights skipped; 'al calice' section -> price_glass. On /menu/ the link labelled 'Carta dei vini - mare' points to this newer Milano file (July) while 'Carta dei vini - milano' points to the older April one: pattern targets the 'C.-MILANO' file name.",
     "lat": 45.49001,
-    "lon": 9.19034
+    "lon": 9.19034,
+    "city": "Milano"
   },
   {
     "id": "cantine_a_mare",
@@ -237,7 +254,8 @@
     "phone": "+39 02 89696018",
     "notes": "Sister venue of Cantine Milano; wine list PDF linked from cantinemilano.com/menu/ ('carta dei vini - wine list' under Cantine A' Mare). Same layout and parser as Cantine Milano.",
     "lat": 45.46928,
-    "lon": 9.21654
+    "lon": 9.21654,
+    "city": "Milano"
   },
   {
     "id": "linearetta",
@@ -253,7 +271,8 @@
     "notes": "PARTIAL: 23-page PDF (edition Sept 2025) but only pages 6-7 have a text layer (10 wines); pages 8-23 are images and would need OCR. Two-column cards (name+type / notes / producer+vintage / region+abv / grapes+price). Only 2 of 23 PDF pages have text (rest are images): unpublished until OCR.",
     "publish": false,
     "lat": 45.45966,
-    "lon": 9.16539
+    "lon": 9.16539,
+    "city": "Milano"
   },
   {
     "id": "lalchimia",
@@ -268,7 +287,8 @@
     "phone": "+39 02 82870704",
     "notes": "56-page text PDF read with pdftotext -raw (the -layout output splits words). Producer line then 'Etichetta annata prezzo'; glass, favourites and half bottles are 'Etichetta – Produttore annata prezzo'. Glass section -> price_glass.",
     "lat": 45.46581,
-    "lon": 9.20746
+    "lon": 9.20746,
+    "city": "Milano"
   },
   {
     "id": "bar_sensa",
@@ -280,7 +300,8 @@
     "type": "wine bar",
     "notes": "Elementor 'price list' widgets in accordions (Bollicine, Bianchi, ...): 'Produttore - VINO' / 'uve - annata - zona'. Generic for Elementor price lists. 'Calice' prices -> price_glass.",
     "lat": 45.48009,
-    "lon": 9.2193
+    "lon": 9.2193,
+    "city": "Milano"
   },
   {
     "id": "diciotto_sessantuno",
@@ -293,7 +314,8 @@
     "phone": "+39 375 7471034",
     "notes": "Divi 'dsm_pricelist' items: 'Etichetta (annata)' / price 'NNЄ' / 'uve ( Produttore )'. No WooCommerce Store API (404).",
     "lat": 45.47048,
-    "lon": 9.22076
+    "lon": 9.22076,
+    "city": "Milano"
   },
   {
     "id": "cantina_di_manuela",
@@ -307,7 +329,8 @@
     "notes": "PARTIAL: names, producers, vintages, grapes and region, but the page shows NO prices. Each wine is an <h6> 'NOME  ANNATA  PRODUTTORE'.",
     "labels_only": true,
     "lat": 45.46872,
-    "lon": 9.21007
+    "lon": 9.21007,
+    "city": "Milano"
   },
   {
     "id": "losko",
@@ -322,7 +345,8 @@
     "phone": "+39 02 35947507",
     "notes": "SKIPPED: the wine list is a Google Drive PDF embedded in /menu (file id 1DnV0oXxW0OSYhHty16vPTkgE_8nbtsrq). drive.google.com robots.txt disallows the download URLs (/uc, drive.usercontent). Same situation as N'Ombra de Vin: needs an explicit owner exception (ignore_robots) or a direct link from the venue.",
     "lat": 45.4784,
-    "lon": 9.20552
+    "lon": 9.20552,
+    "city": "Milano"
   },
   {
     "id": "le7viti",
@@ -336,7 +360,8 @@
     "phone": "+39 340 2905597",
     "notes": "Next.js site: the page renders 24 bottles and pages client-side; the full catalogue (producer, region, grapes, year, size, price, available) is a JSON.parse('...') literal in one JS chunk, which the fetcher finds. Bulk wine ('vino sfuso', type 'bulk') skipped; unavailable bottles flagged out_of_stock. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.45558,
-    "lon": 9.17569
+    "lon": 9.17569,
+    "city": "Milano"
   },
   {
     "id": "enoteca_guerini",
@@ -350,7 +375,8 @@
     "phone": "+39 02 48005312",
     "notes": "PrestaShop: generic importer (brand = producer). Categories 'Vini' (743) + 'Bollicine' (213), 100 per page. The host shows a JS 'One moment, please' page if hit too fast: fetcher waits 3 s between pages and retries once after 20 s, never runs the JS. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.47277,
-    "lon": 9.15222
+    "lon": 9.15222,
+    "city": "Milano"
   },
   {
     "id": "vino_al_vino",
@@ -363,7 +389,8 @@
     "type": "enoteca",
     "notes": "Shopify /products.json; vendor = producer; spirits (type 'Spiriti') skipped. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48171,
-    "lon": 9.21455
+    "lon": 9.21455,
+    "city": "Milano"
   },
   {
     "id": "vino45",
@@ -377,7 +404,8 @@
     "type": "enoteca",
     "notes": "SKIPPED: Cloudflare challenge ('Just a moment...', HTTP 403) for our User-Agent. PrestaShop: the generic 'prestashop' importer would work if the owner allows the bot.",
     "lat": 45.4362,
-    "lon": 9.18057
+    "lon": 9.18057,
+    "city": "Milano"
   },
   {
     "id": "vitis",
@@ -391,7 +419,8 @@
     "phone": "+39 02 39434908",
     "notes": "Duda site + Ecwid store rendered server-side, 60 products per category and no server paging: fetcher reads every leaf category (region x colour, beer/liquor skipped). Titles 'Produttore - Vino - Annata'. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.49452,
-    "lon": 9.1873
+    "lon": 9.1873,
+    "city": "Milano"
   },
   {
     "id": "vinicola_rotondi",
@@ -405,7 +434,8 @@
     "phone": "+39 02 6684293",
     "notes": "Static WebSite X5 pages, cp1252. One <li> per wine 'Vino annata 2020 - Produttore - Regione - €24,90'. Some 'prezzo da richiedere'; dessert and old-vintage pages have no prices. Spumanti/Champagne pages are prose (no list) and are not read. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48877,
-    "lon": 9.19077
+    "lon": 9.19077,
+    "city": "Milano"
   },
   {
     "id": "vino_vino_1921",
@@ -420,7 +450,8 @@
     "notes": "PARTIAL: WooCommerce 3.2 catalogue with NO prices (no e-commerce). Store API answers with a bot-challenge page, so the fetcher walks the category HTML (regions/countries from the product_cat sitemap, 15 per page, ~2 s apart). Wine + producer from the loop title.",
     "labels_only": true,
     "lat": 45.45047,
-    "lon": 9.18007
+    "lon": 9.18007,
+    "city": "Milano"
   },
   {
     "id": "wine_milano",
@@ -434,7 +465,8 @@
     "phone": "+39 02 35993203",
     "notes": "SPA prerendered: /vini shows 24 of 152 cards (client paging). Fetcher reads /vini plus every /vini/produttore/* page from the sitemap; union = full catalogue. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48091,
-    "lon": 9.18911
+    "lon": 9.18911,
+    "city": "Milano"
   },
   {
     "id": "vini_e_sapori",
@@ -448,7 +480,8 @@
     "phone": "+39 02 29405407",
     "notes": "WooCommerce Store API (public). Titles are 'Vino Produttore' with no separator and no producer attribute: producer guessed from the description ('di <Produttore>') or from title prefixes/suffixes shared by several products (flag producer_guessed, ~80% right on a manual check). Spirits categories skipped. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48107,
-    "lon": 9.20885
+    "lon": 9.20885,
+    "city": "Milano"
   },
   {
     "id": "enoteca_simone",
@@ -462,7 +495,8 @@
     "phone": "+39 02 4042882",
     "notes": "Shopify; vendor is the shop, producer is the last ' – ' part of the title (older titles have none). Tasting events, spirits, cider skipped. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.46325,
-    "lon": 9.13713
+    "lon": 9.13713,
+    "city": "Milano"
   },
   {
     "id": "vinaio_di_furio_porta_romana",
@@ -474,7 +508,8 @@
     "type": "enoteca",
     "notes": "Two Milan shops (Porta Romana, Porta Venezia) share one online catalogue, which is the company's shop shipped from Siena: in-store assortment may differ. Page shows 12 cards; the hydration script carries all 22 bottles (name 'Vino – Produttore', price). No vintages in names.",
     "lat": 45.44955,
-    "lon": 9.20247
+    "lon": 9.20247,
+    "city": "Milano"
   },
   {
     "id": "vinaio_di_furio_porta_venezia",
@@ -486,7 +521,8 @@
     "type": "enoteca",
     "notes": "Two Milan shops (Porta Romana, Porta Venezia) share one online catalogue, which is the company's shop shipped from Siena: in-store assortment may differ. Page shows 12 cards; the hydration script carries all 22 bottles (name 'Vino – Produttore', price). No vintages in names.",
     "lat": 45.47363,
-    "lon": 9.211
+    "lon": 9.211,
+    "city": "Milano"
   },
   {
     "id": "vinoir",
@@ -500,7 +536,8 @@
     "phone": "+39 02 39811202",
     "notes": "Shopify; titles 'Vino Annata Denominazione - Produttore'. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.44879,
-    "lon": 9.16119
+    "lon": 9.16119,
+    "city": "Milano"
   },
   {
     "id": "bottega_arte_vino",
@@ -513,7 +550,8 @@
     "type": "enoteca",
     "notes": "Shopify; titles 'REGIONE Produttore - Vino 0,75L'. Wine = has 'vino' or bottle-size tag; food (gastronomia), distillates, 70 cl bottles and events skipped. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48421,
-    "lon": 9.19839
+    "lon": 9.19839,
+    "city": "Milano"
   },
   {
     "id": "malfassi_enoclub",
@@ -528,7 +566,8 @@
     "phone": "+39 02 55182421",
     "notes": "PARTIAL / low quality: VirtueMart lists show only an upper-case name (often without producer) and price 0,00 (online sale disabled). Producer guessed when the name ends with a word shared by other names (~half of rows); the real producer is only on each product page (1,300 pages: too many for a daily check). Not recommended for publishing as is.",
     "lat": 45.45842,
-    "lon": 9.10038
+    "lon": 9.10038,
+    "city": "Milano"
   },
   {
     "id": "enoteca_ricciardi",
@@ -541,7 +580,8 @@
     "type": "enoteca",
     "notes": "React shop; its public JSON service /products (Feathers: $limit/$skip, isPublished=true) gives producerName, name, year, bottleSize, grossPrice, type. Only published wine/spumante/champagne kept; no-stock rows flagged out_of_stock. No robots.txt on the host (404 = allowed). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.46063,
-    "lon": 9.15979
+    "lon": 9.15979,
+    "city": "Milano"
   },
   {
     "id": "hic_enoteche",
@@ -555,7 +595,8 @@
     "phone": "+39 392 1372252",
     "notes": "Shopify; titles 'Denominazione Etichetta - Produttore' (vendor is upper-case or a distributor). Gift boxes, courses, food, spirits, bag-in-box skipped. Few vintages in titles. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48939,
-    "lon": 9.23257
+    "lon": 9.23257,
+    "city": "Milano"
   },
   {
     "id": "signorvino_pattari",
@@ -568,7 +609,8 @@
     "type": "enoteca",
     "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.46453,
-    "lon": 9.19365
+    "lon": 9.19365,
+    "city": "Milano"
   },
   {
     "id": "signorvino_gorizia",
@@ -581,7 +623,8 @@
     "type": "enoteca",
     "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.45257,
-    "lon": 9.17625
+    "lon": 9.17625,
+    "city": "Milano"
   },
   {
     "id": "signorvino_pasubio",
@@ -594,7 +637,8 @@
     "type": "enoteca",
     "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48125,
-    "lon": 9.18607
+    "lon": 9.18607,
+    "city": "Milano"
   },
   {
     "id": "signorvino_tre_torri",
@@ -607,7 +651,8 @@
     "type": "enoteca",
     "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.47831,
-    "lon": 9.15706
+    "lon": 9.15706,
+    "city": "Milano"
   },
   {
     "id": "signorvino_cascina_merlata",
@@ -620,7 +665,8 @@
     "type": "enoteca",
     "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.51352,
-    "lon": 9.09927
+    "lon": 9.09927,
+    "city": "Milano"
   },
   {
     "id": "peck_enoteca",
@@ -635,7 +681,8 @@
     "phone": "+39 02 8023161",
     "notes": "SKIPPED: no public bottle list. The enoteca page is descriptive ('3500 etichette'); the WooCommerce Store API only holds gift boxes and panettoni; 'Spesa a casa' is an e-mail/phone order form.",
     "lat": 45.46351,
-    "lon": 9.18705
+    "lon": 9.18705,
+    "city": "Milano"
   },
   {
     "id": "vino_enoteca_mescita",
@@ -650,7 +697,8 @@
     "phone": "+39 02 28098239",
     "notes": "SKIPPED: the only list is on menu.taac-app.com/vino, whose data host robots.txt disallows bots; the venue's own site has no other list.",
     "lat": 45.4545,
-    "lon": 9.20601
+    "lon": 9.20601,
+    "city": "Milano"
   },
   {
     "id": "il_secco_fumagalli",
@@ -664,7 +712,8 @@
     "phone": "+39 02 48677328",
     "notes": "Two Milan shops share one Shopify catalogue (vendor = producer). Mostly sparkling wines; titles have no vintage. '- BOX' bundles skipped. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.45029,
-    "lon": 9.16971
+    "lon": 9.16971,
+    "city": "Milano"
   },
   {
     "id": "il_secco_ampere",
@@ -678,6 +727,7 @@
     "phone": "+39 02 2482572",
     "notes": "Second Il Secco shop, same catalogue as il_secco_fumagalli. Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
     "lat": 45.48641,
-    "lon": 9.22627
+    "lon": 9.22627,
+    "city": "Milano"
   }
 ]
