@@ -1,55 +1,79 @@
 /* Dovino – client-side search over data/index.json (no account, no backend).
-   Used by index.html (search) and enoteche.html (venues by distance). */
+   window.DV = {lang, root, home, aroundKm, t} is set by each page. */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
-  const ZONES = [
-    ['Duomo', 45.4642, 9.19], ['Brera', 45.4722, 9.1877], ['Navigli', 45.4521, 9.1765], ['Isola', 45.4877, 9.1886],
-    ['Porta Romana', 45.4523, 9.2036], ['Porta Venezia', 45.4748, 9.2051], ['Città Studi', 45.4772, 9.2265],
-    ['Sempione', 45.4757, 9.1724], ['Centrale', 45.4861, 9.2044], ['Porta Genova', 45.4533, 9.1699],
-    ['CityLife', 45.4778, 9.1557], ['Lambrate', 45.4847, 9.2371], ['Porta Ticinese', 45.4571, 9.1808],
-  ];
+  const DV = window.DV || { lang: 'it', root: '', home: '', aroundKm: 10, t: {} };
+  const T = DV.t;
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
   const EXAMPLES = ['Barolo', 'Brunello', 'Sassicaia', 'Franciacorta', 'Etna Rosso', 'Chablis', 'Mascarello', 'Champagne', 'Amarone'];
-  const STOP = new Set(['di', 'del', 'della', 'dei', 'delle', 'd', 'la', 'il', 'le', 'lo', 'i', 'e', 'a', 'da', 'doc', 'docg', 'igt', 'igp', 'aoc', 'vino', 'vini']);
+  const STOP = new Set(['di', 'del', 'della', 'dei', 'delle', 'd', 'la', 'il', 'le', 'lo', 'i', 'e', 'a', 'da', 'doc', 'docg', 'igt', 'igp', 'aoc', 'vino', 'vini', 'wine', 'the', 'of']);
   const MILAN = [45.4642, 9.19];
+  const NUM = DV.lang === 'it' ? 'it-IT' : 'en-GB';
   const state = { q: '', pos: null, annata: '', maxPrice: '', maxKm: '', priced: '', sort: 'dist', view: 'list', shown: 40 };
   let DATA = null, ROWS = [], map = null, layer = null, onPos = () => {};
 
   const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const euro = (n) => '€ ' + (Number.isInteger(n) ? n : n.toFixed(2).replace('.', ','));
-  const fmtName = (ml) => ml === 750 ? '' : ml === 1500 ? 'Magnum 1,5 L' : ml === 375 ? 'Mezza 0,375 L' : (ml / 1000).toString().replace('.', ',') + ' L';
+  const fmtName = (ml) => ml === 750 ? '' : ml === 1500 ? 'Magnum 1,5 L' : ml === 375 ? '0,375 L' : (ml / 1000).toString().replace('.', ',') + ' L';
   const nice = (s) => (s && (s === s.toUpperCase() || s === s.toLowerCase())) ? s.toLowerCase().replace(/(^|[\s\-'’(«"“])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()) : s;
   const km = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
-  const kmTxt = (k) => k < 1 ? Math.round(k * 100) * 10 + ' m' : k.toFixed(1).replace('.', ',') + ' km';
-  const dateIt = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+  const kmTxt = (k) => k < 1 ? Math.round(k * 100) * 10 + ' m' : k.toFixed(1).replace('.', DV.lang === 'it' ? ',' : '.') + ' km';
+  const dateFmt = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+  const typeLine = (v) => [T.types && T.types[v.type], v.type === 'ristorante' ? T.takeaway : ''].filter(Boolean).join(' · ');
 
-  /* ---------- position: set once, kept on the device for this visit ---------- */
+  /* ---------- sheets, language choice, company details ---------- */
+  function initChrome() {
+    document.querySelectorAll('dialog.sheet').forEach((d) => {
+      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    });
+    const co = $('#coBtn'); if (co) co.onclick = () => $('#coSheet').showModal();
+    document.querySelectorAll('[data-lang]').forEach((a) => a.addEventListener('click', () => {
+      const l = a.dataset.lang, other = l === 'it' ? 'en' : 'it';
+      document.cookie = `dv_${l}=1; max-age=31536000; path=/; SameSite=Lax`;
+      document.cookie = `dv_${other}=; max-age=0; path=/`;
+    }));
+  }
+
+  /* ---------- position: set once, kept for this visit ---------- */
   function loadPos() { try { return JSON.parse(sessionStorage.getItem('dovino.pos')); } catch (e) { return null; } }
   function savePos(p) { try { p ? sessionStorage.setItem('dovino.pos', JSON.stringify(p)) : sessionStorage.removeItem('dovino.pos'); } catch (e) { /* private mode */ } }
   function setPos(p) {
     state.pos = p; savePos(p);
-    $('#posLabel').textContent = p ? (p.label === 'me' ? 'Vicino a te' : 'Vicino a ' + p.label) : 'Posizione non impostata';
-    $('#posBtn').textContent = p ? 'Cambia' : 'Imposta';
+    $('#posLabel').textContent = p ? (p.label === 'me' ? T.nearMe : fmt(T.near, { x: p.label })) : T.posNotSet;
+    $('#posBtn').textContent = p ? T.change : T.set;
     onPos();
   }
   function initPos() {
-    const sheet = $('#posSheet');
-    $('#zones').innerHTML = ZONES.map((z, i) => `<button type="button" class="chip" data-z="${i}">${z[0]}</button>`).join('');
-    $('#zones').onclick = (e) => { const b = e.target.closest('[data-z]'); if (!b) return; const z = ZONES[+b.dataset.z]; setPos({ label: z[0], lat: z[1], lon: z[2] }); sheet.close(); };
-    $('#posBtn').onclick = () => sheet.showModal();
+    const sheet = $('#posSheet'), msg = $('#addrMsg'), geo = $('#geo');
+    $('#posBtn').onclick = () => { msg.textContent = ''; sheet.showModal(); };
     $('#posClear').onclick = () => { setPos(null); sheet.close(); };
-    $('#geo').onclick = () => {
-      if (!navigator.geolocation) return alert('Il tuo browser non permette di rilevare la posizione.');
-      $('#geo').textContent = 'Rilevo la posizione…';
+    geo.onclick = () => {
+      if (!navigator.geolocation) { msg.textContent = T.geoNo; return; }
+      geo.textContent = T.detecting;
       navigator.geolocation.getCurrentPosition(
-        (p) => { $('#geo').textContent = 'Usa la mia posizione'; setPos({ label: 'me', lat: p.coords.latitude, lon: p.coords.longitude }); sheet.close(); },
-        () => { $('#geo').textContent = 'Usa la mia posizione'; alert('Non è stato possibile rilevare la posizione. Scegli una zona.'); },
+        (p) => { geo.textContent = T.useMine; setPos({ label: 'me', lat: p.coords.latitude, lon: p.coords.longitude }); sheet.close(); },
+        () => { geo.textContent = T.useMine; msg.textContent = T.geoFail; },
         { enableHighAccuracy: true, timeout: 8000 });
     };
-    document.querySelectorAll('dialog.sheet').forEach((d) => {
-      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
-    });
+    $('#addrForm').onsubmit = (ev) => {
+      ev.preventDefault();
+      const q = $('#addr').value.trim();
+      if (!q) return;
+      msg.textContent = T.searching;
+      // OpenStreetMap Nominatim, biased to Milan
+      const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=it&addressdetails=1'
+        + '&viewbox=9.04,45.54,9.28,45.38&accept-language=' + DV.lang + '&q=' + encodeURIComponent(/milan/i.test(q) ? q : q + ', Milano');
+      fetch(u).then((r) => r.json()).then((res) => {
+        if (!res.length) { msg.textContent = T.addrNotFound; return; }
+        const a = res[0].address || {};
+        const label = [a.road || a.pedestrian || a.square || res[0].name, a.house_number].filter(Boolean).join(' ') || res[0].display_name.split(',')[0];
+        msg.textContent = '';
+        setPos({ label, lat: +res[0].lat, lon: +res[0].lon });
+        sheet.close();
+      }).catch(() => { msg.textContent = T.addrNotFound; });
+    };
     setPos(loadPos());
   }
 
@@ -138,28 +162,46 @@
 
   function card(h) {
     const r = h.r, v = DATA.venues[r.v];
-    const sub = [nice(r.p), r.y || 'annata non indicata', fmtName(r.f)].filter(Boolean).join(' · ');
+    const sub = [nice(r.p), r.y || T.vintageNd, fmtName(r.f)].filter(Boolean).join(' · ');
     let price;
-    if (r.pb != null) price = `<div class="price">${euro(r.pb)}<small>bottiglia${r.pg != null ? ' · calice ' + euro(r.pg) : ''}</small></div>`;
-    else if (r.pg != null) price = `<div class="price">${euro(r.pg)}<small>al calice</small></div>`;
-    else price = '<div class="price nd">prezzo non indicato</div>';
-    const link = `carta/${v.id}.html?q=${encodeURIComponent(r.w)}`;
+    if (r.pb != null) price = `<div class="price">${euro(r.pb)}<small>${T.bottle}${r.pg != null ? ' · ' + T.glass + ' ' + euro(r.pg) : ''}</small></div>`;
+    else if (r.pg != null) price = `<div class="price">${euro(r.pg)}<small>${T.byGlass}</small></div>`;
+    else price = `<div class="price nd">${T.priceNd}</div>`;
+    const link = `carta/${v.id}.html?w=${encodeURIComponent(r.w)}`;
+    const tl = typeLine(v);
     return `<article class="card"><div class="w">${esc(nice(r.w))}</div><div class="p">${esc(sub)}</div>
       <div class="row"><div><div class="venue"><b>${esc(v.name)}</b>${r.d != null ? ' · ' + kmTxt(r.d) : ''}</div>
-      <div class="meta">Presente nella carta online, controllata il ${dateIt(v.checked)}</div>
-      <a class="btn ghost small" style="margin-top:8px" href="${link}">Apri la carta</a></div>${price}</div></article>`;
+      ${tl ? `<div class="vt">${esc(tl)}</div>` : ''}
+      <div class="meta">${fmt(T.checked, { d: dateFmt(v.checked) })}</div>
+      <a class="btn ghost small" style="margin-top:8px" href="${link}">${T.openCarta}</a></div>${price}</div></article>`;
   }
 
   /* active filters stay visible as labels; one tap removes them */
   function renderActive() {
     const labels = [];
-    if (state.annata) labels.push(['annata', 'Annata ' + state.annata]);
-    if (state.maxPrice) labels.push(['maxPrice', 'fino a € ' + state.maxPrice]);
-    if (state.maxKm) labels.push(['maxKm', 'entro ' + (state.maxKm < 1 ? state.maxKm * 1000 + ' m' : state.maxKm + ' km')]);
-    if (state.priced) labels.push(['priced', 'Solo con prezzo']);
-    $('#active').innerHTML = labels.map(([k, t]) => `<button type="button" class="chip on" data-k="${k}" aria-label="Togli filtro ${esc(t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join('');
+    if (state.annata) labels.push(['annata', T.vintage + ' ' + state.annata]);
+    if (state.maxPrice) labels.push(['maxPrice', fmt(T.upTo, { p: state.maxPrice })]);
+    if (state.maxKm) labels.push(['maxKm', state.maxKm < 1 ? fmt(T.withinM, { n: state.maxKm * 1000 }) : fmt(T.withinKm, { n: state.maxKm })]);
+    if (state.priced) labels.push(['priced', T.onlyPriced]);
+    $('#active').innerHTML = labels.map(([k, t]) => `<button type="button" class="chip on" data-k="${k}" aria-label="${esc(T.removeFilter + ': ' + t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join('');
     document.querySelectorAll('#filterBtn,#filterBtn2').forEach((b) => b.classList.toggle('has', labels.length > 0));
-    $('#filterBtn2').textContent = labels.length ? `Filtri (${labels.length})` : 'Filtri';
+    $('#filterBtn2').textContent = labels.length ? fmt(T.filtersN, { n: labels.length }) : T.filters;
+  }
+
+  /* "1.248 vini intorno a te": listings within aroundKm, with a short count-up */
+  let aroundTimer = null;
+  function renderAround(hasQuery) {
+    const el = $('#around');
+    if (!state.pos || hasQuery || !ROWS.length) { el.hidden = true; return; }
+    const n = ROWS.reduce((s, r) => s + (r.d != null && r.d <= DV.aroundKm ? 1 : 0), 0);
+    el.hidden = false;
+    clearInterval(aroundTimer);
+    const t0 = performance.now(), dur = 900;
+    const draw = (k) => { el.textContent = k === 1 ? T.around1 : fmt(T.around, { n: k.toLocaleString(NUM) }); };
+    aroundTimer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - t0) / dur), k = Math.round(n * (1 - Math.pow(1 - p, 3)));
+      draw(k); if (p >= 1) clearInterval(aroundTimer);
+    }, 30);
   }
 
   function render() {
@@ -169,22 +211,23 @@
     document.body.classList.toggle('has-q', !res.empty);
     $('#bar').hidden = $('#tabs').hidden = res.empty;
     renderActive();
+    renderAround(!res.empty);
     $('#sort').value = state.sort === 'dist' && !state.pos ? 'price' : state.sort;
     $('#sort').querySelector('option[value=dist]').disabled = !state.pos;
     if (res.empty) { out.innerHTML = ''; $('#map').hidden = true; out.hidden = false; }
     else {
       const n = res.exact.length + res.other.length;
-      $('#count').textContent = n ? `${n.toLocaleString('it-IT')} risultati in ${res.venues.size} local${res.venues.size === 1 ? 'e' : 'i'}` : 'Nessun risultato';
+      $('#count').textContent = n ? fmt(res.venues.size === 1 ? T.result1 : T.results, { n: n.toLocaleString(NUM), v: res.venues.size }) : T.noResults;
       let html = '', left = state.shown;
-      if (!n) html = '<p class="empty">Nessun locale ha questo vino nella carta online. Prova con meno parole, senza annata o togliendo un filtro.</p>';
-      if (state.maxKm && !state.pos) html += '<p class="note">Per filtrare per distanza imposta prima la posizione.</p>';
-      if (res.wantYear && res.exact.length) html += `<div class="group-title">Annata ${res.wantYear}</div>`;
+      if (!n) html = `<p class="empty">${T.noResultsLong}</p>`;
+      if (state.maxKm && !state.pos) html += `<p class="note">${T.needPos}</p>`;
+      if (res.wantYear && res.exact.length) html += `<div class="group-title">${T.vintage} ${res.wantYear}</div>`;
       for (const h of res.exact) { if (left-- <= 0) break; html += card(h); }
       if (res.other.length && left > 0) {
-        html += `<div class="group-title">Altre annate o annata non indicata (${res.other.length})</div>`;
+        html += `<div class="group-title">${T.other} (${res.other.length})</div>`;
         for (const h of res.other) { if (left-- <= 0) break; html += card(h); }
       }
-      if (n > state.shown) html += '<p style="text-align:center"><button class="ghost" id="more">Mostra altri risultati</button></p>';
+      if (n > state.shown) html += `<p style="text-align:center"><button class="ghost" id="more">${T.more}</button></p>`;
       out.innerHTML = html;
       const more = $('#more'); if (more) more.onclick = () => { state.shown += 60; render(); };
       out.hidden = state.view !== 'list';
@@ -208,24 +251,30 @@
     setTimeout(() => map.invalidateSize(), 50);
     layer.clearLayers();
     const pts = [];
-    if (state.pos) { pts.push(c); L.marker(c, { icon: L.divIcon({ className: '', html: '<span class="pin me">Tu</span>' }) }).addTo(layer); }
+    if (state.pos) { pts.push(c); L.marker(c, { icon: L.divIcon({ className: '', html: `<span class="pin me">${T.you}</span>` }) }).addTo(layer); }
     DATA.venues.forEach((v, i) => {
       const hit = res.venues.get(i);
       if (v.lat == null || !hit) return;
-      const label = hit.min != null ? 'da ' + euro(hit.min) : hit.n + ' vini';
+      const label = hit.min != null ? fmt(T.from, { p: euro(hit.min) }) : fmt(T.nWines, { n: hit.n });
       const d = state.pos ? kmTxt(km(c[0], c[1], v.lat, v.lon)) + ' · ' : '';
+      const tl = typeLine(v);
       L.marker([v.lat, v.lon], { icon: L.divIcon({ className: '', html: `<span class="pin">${label}</span>` }) })
-        .bindPopup(`<b>${esc(v.name)}</b><br>${esc(v.address || '')}<br>${d}${hit.n} risultati<br><a href="carta/${v.id}.html?q=${encodeURIComponent(state.q)}">Apri la carta</a>`)
+        .bindPopup(`<b>${esc(v.name)}</b>${tl ? '<br>' + esc(tl) : ''}<br>${esc(v.address || '')}<br>${d}${fmt(T.nResults, { n: hit.n })}<br><a href="carta/${v.id}.html?w=${encodeURIComponent(state.q)}">${T.openCarta}</a>`)
         .addTo(layer);
       pts.push([v.lat, v.lon]);
     });
     if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
   }
 
+  function rotatePlaceholder(inp) {
+    let ex = 0;
+    setInterval(() => { ex = (ex + 1) % EXAMPLES.length; inp.placeholder = T.tryWith + ' ' + EXAMPLES[ex]; }, 2600);
+  }
+
   function initSearch() {
     const inp = $('#q'), fsheet = $('#filterSheet');
-    let t, ex = 0;
-    setInterval(() => { ex = (ex + 1) % EXAMPLES.length; inp.placeholder = 'Prova con ' + EXAMPLES[ex]; }, 2600);
+    let t;
+    rotatePlaceholder(inp);
     const run = () => { state.q = inp.value; state.shown = 40; render(); };
     inp.oninput = () => { clearTimeout(t); t = setTimeout(run, 160); };
     $('#form').onsubmit = (e) => { e.preventDefault(); clearTimeout(t); run(); inp.blur(); };
@@ -241,7 +290,7 @@
       render();
     };
     initPos();
-    fetch('data/index.json').then((r) => r.json()).then((d) => {
+    fetch(DV.root + 'data/index.json').then((r) => r.json()).then((d) => {
       DATA = d;
       const years = new Set();
       ROWS = d.rows.map((a) => {
@@ -251,12 +300,19 @@
         if (r.y) years.add(r.y);
         return r;
       });
-      $('#annata').innerHTML = '<option value="">Qualsiasi</option>' + [...years].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
+      $('#annata').innerHTML = $('#annata').options[0].outerHTML + [...years].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
       state.q = new URL(location.href).searchParams.get('q') || '';
       inp.value = state.q;
       onPos();
-    }).catch(() => { $('#results').innerHTML = '<p class="empty">Non riesco a caricare i dati. Riprova tra poco.</p>'; });
+    }).catch(() => { $('#results').innerHTML = `<p class="empty">${T.loadErr}</p>`; });
   }
 
-  document.addEventListener('DOMContentLoaded', () => { if ($('#q')) initSearch(); else if ($('#venues')) initVenues(); });
+  document.addEventListener('DOMContentLoaded', () => {
+    initChrome();
+    if ($('#results')) initSearch();
+    else {
+      if ($('#q')) rotatePlaceholder($('#q'));
+      if ($('#venues')) initVenues(); else initPos();
+    }
+  });
 })();

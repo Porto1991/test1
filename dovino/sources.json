@@ -8,7 +8,10 @@
     "notes": "Squarespace menu block: generic importer, reusable for every Squarespace site.",
     "lat": 45.48058,
     "lon": 9.1938,
-    "address": "Cuvée, 6, Via Marco Polo, Centro Direzionale, Garibaldi Repubblica"
+    "address": "Via Marco Polo 6, Milano",
+    "type": "wine bar",
+    "phone": "+39 02 3672 3618",
+    "publish": true
   },
   {
     "id": "veritas",
@@ -16,10 +19,11 @@
     "page_url": "https://veritasmilano.com/vini",
     "list_url": "https://veritasmilano.com/vini",
     "importer": "veritas",
-    "notes": "Custom HTML (Next.js). By-the-glass section skipped, as in the brief.",
+    "notes": "Custom HTML (Next.js). By-the-glass section skipped, as in the brief. Removed from the site by Paolo (18/11/2026 list).",
     "lat": 45.45881,
     "lon": 9.21536,
-    "address": "Via Augusto Anfossi 2, Milano"
+    "address": "Via Augusto Anfossi 2, Milano",
+    "publish": false
   },
   {
     "id": "vinodromo",
@@ -31,7 +35,10 @@
     "notes": "20-page text PDF exported from Excel; columns region/grape/label/producer/vintage/price.",
     "lat": 45.45044,
     "lon": 9.19493,
-    "address": "Via Salasco 21, Milano"
+    "address": "Via Salasco 21, Milano",
+    "type": "enoteca",
+    "phone": "+39 02 3296 0708",
+    "publish": true
   },
   {
     "id": "bistrot66",
@@ -39,7 +46,7 @@
     "page_url": "https://bistrot66.it/menu/",
     "list_url": "https://bistrot66.it/menu/",
     "importer": "bistrot66",
-    "notes": "Only the by-the-glass list is online (#cantina). The menu PDF is image-only and is the food menu. Excluded from the site by Paolo's rule (glasses only) but kept as a parser test.",
+    "notes": "Only the by-the-glass list is online (#cantina). The menu PDF is image-only and is the food menu. Excluded from the site by Paolo's rule (glasses only) but kept as a parser test. Removed from the site by Paolo (18/11/2026 list).",
     "lat": 45.48135,
     "lon": 9.16684,
     "address": "Via Giulio Cesare Procaccini 66, Milano",
@@ -57,7 +64,10 @@
     "ignore_robots": true,
     "lat": 45.47518,
     "lon": 9.1878,
-    "address": "Via San Marco 2, Milano"
+    "address": "Via San Marco 2, Milano",
+    "type": "enoteca",
+    "phone": "+39 02 659 9650",
+    "publish": true
   },
   {
     "id": "minerale",
@@ -68,7 +78,10 @@
     "notes": "Catalogue embedded as JSON in the page: producer, vintage, zone, grapes, bottle and glass price.",
     "lat": 45.45662,
     "lon": 9.17651,
-    "address": "Via Marco d'Oggiono 5, Milano"
+    "address": "Via Marco d'Oggiono 5, Milano",
+    "type": "wine bar",
+    "phone": null,
+    "publish": true
   },
   {
     "id": "guyot",
@@ -76,10 +89,11 @@
     "page_url": "https://www.tavernaguyot.com/",
     "list_url": "https://www.tavernaguyot.com/risotti-vino.php",
     "importer": "guyot_table",
-    "notes": "HTML table with 8 columns. Many rows list two vintages (e.g. 2023 / 2024).",
+    "notes": "HTML table with 8 columns. Many rows list two vintages (e.g. 2023 / 2024). Removed from the site by Paolo (18/11/2026 list).",
     "lat": 45.4903,
     "lon": 9.18251,
-    "address": "Via Arnaldo da Brescia 3, Milano"
+    "address": "Via Arnaldo da Brescia 3, Milano",
+    "publish": false
   },
   {
     "id": "luca_andrea",
@@ -87,10 +101,11 @@
     "page_url": "https://www.lucaeandreabar.it/",
     "list_url": "https://www.lucaeandreabar.it/vini/",
     "importer": "luca_andrea",
-    "notes": "Real site is lucaeandreabar.it (lucaeandreanavigli.it is now a casino). No vintages.",
+    "notes": "Real site is lucaeandreabar.it (lucaeandreanavigli.it is now a casino). No vintages. Removed from the site by Paolo (18/11/2026 list).",
     "lat": 45.45152,
     "lon": 9.17285,
-    "address": "Luca & Andrea, 34, Alzaia Naviglio Grande, Navigli"
+    "address": "Luca & Andrea, 34, Alzaia Naviglio Grande, Navigli",
+    "publish": false
   },
   {
     "id": "enocentrico",
@@ -101,7 +116,10 @@
     "notes": "EnoWeb platform.",
     "lat": 45.45354,
     "lon": 9.17472,
-    "address": "Viale Gorizia 20, Milano"
+    "address": "Viale Gorizia 20, Milano",
+    "type": "enoteca",
+    "phone": "+39 02 8366 0613",
+    "publish": true
   },
   {
     "id": "onest",
@@ -112,7 +130,10 @@
     "notes": "EnoWeb platform, linked from the venue's site.",
     "lat": 45.46688,
     "lon": 9.22244,
-    "address": "Via Turroni 2, Milano"
+    "address": "Via Gerolamo Turroni 2, Milano",
+    "type": "wine bar",
+    "phone": null,
+    "publish": true
   },
   {
     "id": "remedy",
@@ -124,7 +145,10 @@
     "notes": "EnoWeb platform. ~6,900 labels but NO prices published: labels only (search yes, price no).",
     "lat": 45.47202,
     "lon": 9.20564,
-    "address": "Viale Luigi Majno 26, Milano"
+    "address": "Viale Luigi Majno 26, Milano",
+    "type": "wine bar",
+    "phone": "+39 02 3829 3660",
+    "publish": true
   },
   {
     "id": "ciz",
@@ -166,7 +190,10 @@
     "lat": 45.4856,
     "lon": 9.16338,
     "address": "Via Losanna 16, Milano",
-    "render": "menumal"
+    "render": "menumal",
+    "type": "wine bar",
+    "phone": "+39 02 0994 3642",
+    "publish": true
   },
   {
     "id": "rovello18",
@@ -177,6 +204,9 @@
     "notes": "EnoWeb platform, linked from the venue's site. Found by the automatic census.",
     "lat": 45.45764,
     "lon": 9.17477,
-    "address": "Via Ariberto 3, Milano"
+    "address": "Via Ariberto 3, Milano",
+    "type": "ristorante",
+    "phone": "+39 02 7209 3709",
+    "publish": true
   }
 ]
