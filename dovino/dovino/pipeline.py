@@ -32,7 +32,7 @@ def prev_rows_exist(store: StateStore, vid: str) -> bool:
     return bool(store.load(vid, "rows"))
 
 
-def run(offline: Path | None = None) -> dict:
+def run(offline: Path | None = None, only_city: str | None = None) -> dict:
     sources = json.loads((ROOT / "sources.json").read_text())
     store = StateStore(DATA / "state")
     raw_dir = DATA / "raw"
@@ -56,6 +56,11 @@ def run(offline: Path | None = None) -> dict:
         is_pdf = src.get("is_pdf") or src["list_url"].lower().endswith(".pdf")
         prev_state = store.load(vid, "state") or {}
         prev_rows = store.load(vid, "rows") or []
+        if only_city and (src.get("city") or "Milano") != only_city:
+            # partial run (--city): keep the other cities as they were last checked
+            all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
+            v.update(fetch="not_checked", rows=len(prev_rows))
+            continue
 
         # ---- 1-2: fetch (conditional) --------------------------------------
         if offline:
@@ -186,9 +191,12 @@ def run(offline: Path | None = None) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", type=Path)
+    ap.add_argument("--city", help="check only this city's sources; keep the others as they are")
     a = ap.parse_args()
-    rep = run(a.offline)
+    rep = run(a.offline, a.city)
     for v in rep["venues"]:
+        if v.get("fetch") == "not_checked":
+            continue
         print({k: v.get(k) for k in ("id", "fetch", "rows", "change", "blocked", "grounded_pct",
                                       "with_vintage_pct", "flags", "reason") if k in v})
     c = rep["catalog"]
