@@ -1,0 +1,200 @@
+"""Daily run: fetch -> import -> diff/guard -> index -> matching -> report.
+
+Usage:  python -m dovino.pipeline [--offline DIR]
+  --offline DIR  read raw sources from DIR/<venue_id>.(html|pdf) instead of the web
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .audit import coverage, grounding, source_text
+from .diffguard import diff_rows, suspicious
+import hashlib
+import subprocess
+
+from .fetch import FetchResult, StateStore, fetch, polite_sleep, rediscover_pdf
+from .importers import IMPORTERS
+from .shops import SHOP_FETCHERS, SHOP_IMPORTERS
+
+ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS}
+from .match import build_catalog
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+OUT = ROOT / "out"
+
+
+def prev_rows_exist(store: StateStore, vid: str) -> bool:
+    return bool(store.load(vid, "rows"))
+
+
+def run(offline: Path | None = None) -> dict:
+    sources = json.loads((ROOT / "sources.json").read_text())
+    store = StateStore(DATA / "state")
+    raw_dir = DATA / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(exist_ok=True)
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    report: dict = {"run_at": now, "venues": []}
+    all_rows: list[dict] = []
+    fetched: dict = {}
+
+    for src in sources:
+        vid = src["id"]
+        v = {"id": vid, "name": src["name"]}
+        report["venues"].append(v)
+        if not src.get("importer"):
+            v.update(status="skipped", reason=src.get("notes"))
+            continue
+        if src.get("publish") is False and not prev_rows_exist(store, vid):
+            v.update(status="unpublished", reason=src.get("notes"))
+            continue
+        is_pdf = src.get("is_pdf") or src["list_url"].lower().endswith(".pdf")
+        prev_state = store.load(vid, "state") or {}
+        prev_rows = store.load(vid, "rows") or []
+
+        # ---- 1-2: fetch (conditional) --------------------------------------
+        if offline:
+            p = offline / f"{vid}.{'pdf' if is_pdf else 'html'}"
+            body = p.read_bytes()
+            status, fr = "new", None
+        else:
+            url = src["list_url"]
+            if src.get("pdf_link_pattern"):
+                # follow the link on the venue's page every day: a new upload
+                # (new file name, new Drive id) is picked up automatically
+                url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"]) or url
+                if url != src["list_url"]:
+                    v["list_url_now"] = url
+            if src.get("fetcher"):
+                # multi-page shops/catalogues: one fetch per list_url, shared by venues with several stores
+                key = (src["fetcher"], src["list_url"])
+                if key not in fetched:
+                    try:
+                        fetched[key] = SHOP_FETCHERS[src["fetcher"]](src["list_url"])
+                    except Exception as e:      # network, robots, blocked: keep last valid rows
+                        fetched[key] = e
+                out = fetched[key]
+                if isinstance(out, Exception):
+                    fr = FetchResult("error", src["list_url"], error=str(out)[:200])
+                else:
+                    sha = hashlib.sha256(out).hexdigest()
+                    fr = FetchResult("unchanged" if prev_state.get("sha256") == sha else "new", src["list_url"], out, sha256=sha)
+                status, body = fr.status, fr.body
+            if src.get("render"):
+                # platform without a downloadable page: a headless browser renders it
+                tool = ROOT / "tools" / f'render_{src["render"]}.js'
+                try:
+                    out = subprocess.run(["node", str(tool), url], capture_output=True, timeout=300, check=True).stdout
+                    sha = hashlib.sha256(out).hexdigest()
+                    fr = FetchResult("unchanged" if prev_state.get("sha256") == sha else "new", url, out, sha256=sha)
+                except (subprocess.SubprocessError, OSError) as e:
+                    fr = FetchResult("error", url, error=str(e)[:200])
+                status, body = fr.status, fr.body
+            skip_robots = bool(src.get("ignore_robots"))
+            if skip_robots:
+                v["robots_exception"] = True
+            if not src.get("render") and not src.get("fetcher"):
+                fr = fetch(url, prev_state if prev_state.get("url") == url else None, skip_robots)
+            if fr.status == "error" and is_pdf and src.get("pdf_link_pattern"):
+                new_url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"])
+                if new_url and new_url != src["list_url"]:
+                    v["pdf_rediscovered"] = new_url
+                    fr = fetch(new_url, None, skip_robots)
+            status, body = fr.status, fr.body
+            polite_sleep()
+        v["fetch"] = status
+        if status in ("error", "blocked_robots"):
+            v["error"] = fr.error if fr else None
+            all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
+            continue
+        if status == "unchanged" and prev_rows:
+            prev_state["checked_at"] = now
+            store.save(vid, "state", prev_state)
+            all_rows += [dict(r, checked_at=now) for r in prev_rows]
+            v.update(rows=len(prev_rows), change="nessuna")
+            continue
+
+        (raw_dir / f"{vid}.{'pdf' if is_pdf else 'html'}").write_bytes(body)
+
+        # ---- 3: import + diff ---------------------------------------------
+        rows = [r.to_dict() for r in ALL_IMPORTERS[src["importer"]](vid, body)]
+        d = diff_rows(prev_rows, rows)
+        v["rows"] = len(rows)
+        v["change"] = "nessuna" if d.empty else d.summary()
+
+        # ---- 4: guard -----------------------------------------------------
+        reason = suspicious(prev_rows, rows, d, bool(src.get("labels_only")))
+        if reason:
+            v["blocked"] = reason          # keep last valid version, flag for a human
+            all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
+            continue
+
+        # ---- quality metrics ----------------------------------------------
+        text = source_text(body, is_pdf, "cantina" if vid == "bistrot66" else None,
+                           keep_scripts=bool(src.get("render")) or src["importer"] in ("enoweb", "minerale_json"))
+        if src.get("render"):
+            text = "\n".join(l for ls in json.loads(body)["categories"].values() for l in ls)
+        g = grounding(rows, text)
+        v["grounded_pct"] = round(100 * g["grounded"] / max(1, g["rows"]), 1)
+        v["ungrounded_examples"] = g["ungrounded"][:5]
+        v["coverage"] = coverage(rows, text, is_pdf)
+        v["with_vintage_pct"] = round(100 * sum(r["vintage"] is not None for r in rows) / max(1, len(rows)), 1)
+        v["flags"] = dict(collections.Counter(f.split(":")[0] for r in rows for f in r["flags"]))
+
+        store.save(vid, "rows", rows)
+        store.save(vid, "state", {
+            "url": fr.url if fr else src["list_url"],
+            "etag": fr.etag if fr else None,
+            "last_modified": fr.last_modified if fr else None,
+            "sha256": fr.sha256 if fr else None,
+            "checked_at": now,
+        })
+        all_rows += [dict(r, checked_at=now) for r in rows]
+
+    # ---- 5: index + matching ----------------------------------------------
+    meta = {x["id"]: x for x in sources}
+    all_rows = [dict(r, venue_name=meta[r["venue_id"]]["name"], lat=meta[r["venue_id"]].get("lat"),
+                     lon=meta[r["venue_id"]].get("lon"), address=meta[r["venue_id"]].get("address"),
+                     labels_only=bool(meta[r["venue_id"]].get("labels_only")))
+                for r in all_rows if meta[r["venue_id"]].get("publish", True)]
+    catalog, review = build_catalog(all_rows)
+    multi = [c for c in catalog if len(c.venues) > 1]
+    report["catalog"] = {
+        "listings": len(all_rows),
+        "canonical_wines": len(catalog),
+        "wines_in_2plus_venues": len(multi),
+        "cross_venue_examples": [
+            {"wine": c.name, "producer": c.producer,
+             "listings": [f'{r["venue_id"]}: {r["wine"]} {r["vintage"] or ""} €{r["price_bottle"] or r["price_glass"]}'
+                          for r in c.listings]}
+            for c in multi[:15]
+        ],
+        "review_queue": len(review),
+    }
+    index = [dict(r, wine_id=c.id) for c in catalog for r in c.listings]
+    (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1))
+    (OUT / "review_queue.json").write_text(json.dumps(review, ensure_ascii=False, indent=1))
+    (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    return report
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--offline", type=Path)
+    a = ap.parse_args()
+    rep = run(a.offline)
+    for v in rep["venues"]:
+        print({k: v.get(k) for k in ("id", "fetch", "rows", "change", "blocked", "grounded_pct",
+                                      "with_vintage_pct", "flags", "reason") if k in v})
+    c = rep["catalog"]
+    print(f'\nlistings {c["listings"]} -> {c["canonical_wines"]} vini canonici; '
+          f'{c["wines_in_2plus_venues"]} in 2+ locali; {c["review_queue"]} in revisione')
+
+
+if __name__ == "__main__":
+    main()
