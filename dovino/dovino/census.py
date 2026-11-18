@@ -176,6 +176,12 @@ def check_venue(v: dict) -> dict:
         if priced > best[2] or (kind.startswith("platform") and best[0] == "no_list"):
             best = (kind, link, priced, winey)
     kind, link, priced, winey = best
+    # e-commerce platforms our generic shop importers read (whole catalogue, not one page)
+    h = home.text.lower()
+    shop = ("shopify" if "cdn.shopify.com" in h else "woocommerce" if "woocommerce" in h
+            else "prestashop" if "prestashop" in h else "ecwid" if "ecwid" in h else None)
+    if shop:
+        res["shop"] = shop
     # a real carta: at least 15 priced wine lines (a few glasses on a food menu is not a carta)
     if kind in ("html_prices", "pdf_text") and priced < 15:
         kind = "no_list" if priced < 5 else "few_wines"
