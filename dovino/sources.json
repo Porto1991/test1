@@ -734,7 +734,7 @@
     "id": "verso",
     "name": "Enoteca Verso",
     "page_url": "https://www.enotecaverso.it/",
-    "list_url": "https://www.enotecaverso.it/wp-content/uploads/2026/10/Verso_Menu_Digitale.pdf",
+    "list_url": "https://www.enotecaverso.it/",
     "importer": "woo_store",
     "fetcher": "woo_store",
     "city": "Roma",

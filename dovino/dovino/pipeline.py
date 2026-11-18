@@ -53,7 +53,7 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
         if src.get("publish") is False and not prev_rows_exist(store, vid):
             v.update(status="unpublished", reason=src.get("notes"))
             continue
-        is_pdf = src.get("is_pdf") or src["list_url"].lower().endswith(".pdf")
+        is_pdf = bool(src.get("is_pdf") or (src["list_url"].lower().endswith(".pdf") and not src.get("fetcher")))
         prev_state = store.load(vid, "state") or {}
         prev_rows = store.load(vid, "rows") or []
         if only_city and (src.get("city") or "Milano") != only_city:

@@ -644,8 +644,8 @@ def card_menu_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
                     continue
                 if re.fullmatch(r"(IN)?MESCITA|.*\(GLASS\)", flat) or re.fullmatch(r"(IN)?BOTTIGLIA|.*\(BOTTLE\)", flat):
                     if "MESCITA" in flat or "GLASS" in flat:
-                        for t in targets:
-                            if heads[t]:
+                        for t in (0, 1):
+                            if heads[t] and heads[t][-1][0] >= n - 3 and (t == i or wide or not parts[1 - i].strip()):
                                 heads[t][-1] = (heads[t][-1][0], heads[t][-1][1], True)
                     continue
                 if re.match(r"(BAR|COCKTAIL|GINTONIC|GIN$|RUM|VODKA|WHISK|VERMOUTH|AMAR|GRAPP|TEQUILA|COGNAC|"
