@@ -18,11 +18,18 @@ import subprocess
 
 from .fetch import FetchResult, StateStore, fetch, polite_sleep, rediscover_pdf
 from .importers import IMPORTERS
+from .shops import SHOP_FETCHERS, SHOP_IMPORTERS
+
+ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS}
 from .match import build_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "out"
+
+
+def prev_rows_exist(store: StateStore, vid: str) -> bool:
+    return bool(store.load(vid, "rows"))
 
 
 def run(offline: Path | None = None) -> dict:
@@ -34,6 +41,7 @@ def run(offline: Path | None = None) -> dict:
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     report: dict = {"run_at": now, "venues": []}
     all_rows: list[dict] = []
+    fetched: dict = {}
 
     for src in sources:
         vid = src["id"]
@@ -41,6 +49,9 @@ def run(offline: Path | None = None) -> dict:
         report["venues"].append(v)
         if not src.get("importer"):
             v.update(status="skipped", reason=src.get("notes"))
+            continue
+        if src.get("publish") is False and not prev_rows_exist(store, vid):
+            v.update(status="unpublished", reason=src.get("notes"))
             continue
         is_pdf = src.get("is_pdf") or src["list_url"].lower().endswith(".pdf")
         prev_state = store.load(vid, "state") or {}
@@ -59,6 +70,21 @@ def run(offline: Path | None = None) -> dict:
                 url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"]) or url
                 if url != src["list_url"]:
                     v["list_url_now"] = url
+            if src.get("fetcher"):
+                # multi-page shops/catalogues: one fetch per list_url, shared by venues with several stores
+                key = (src["fetcher"], src["list_url"])
+                if key not in fetched:
+                    try:
+                        fetched[key] = SHOP_FETCHERS[src["fetcher"]](src["list_url"])
+                    except Exception as e:      # network, robots, blocked: keep last valid rows
+                        fetched[key] = e
+                out = fetched[key]
+                if isinstance(out, Exception):
+                    fr = FetchResult("error", src["list_url"], error=str(out)[:200])
+                else:
+                    sha = hashlib.sha256(out).hexdigest()
+                    fr = FetchResult("unchanged" if prev_state.get("sha256") == sha else "new", src["list_url"], out, sha256=sha)
+                status, body = fr.status, fr.body
             if src.get("render"):
                 # platform without a downloadable page: a headless browser renders it
                 tool = ROOT / "tools" / f'render_{src["render"]}.js'
@@ -72,7 +98,7 @@ def run(offline: Path | None = None) -> dict:
             skip_robots = bool(src.get("ignore_robots"))
             if skip_robots:
                 v["robots_exception"] = True
-            if not src.get("render"):
+            if not src.get("render") and not src.get("fetcher"):
                 fr = fetch(url, prev_state if prev_state.get("url") == url else None, skip_robots)
             if fr.status == "error" and is_pdf and src.get("pdf_link_pattern"):
                 new_url = rediscover_pdf(src["page_url"], src["pdf_link_pattern"])
@@ -96,7 +122,7 @@ def run(offline: Path | None = None) -> dict:
         (raw_dir / f"{vid}.{'pdf' if is_pdf else 'html'}").write_bytes(body)
 
         # ---- 3: import + diff ---------------------------------------------
-        rows = [r.to_dict() for r in IMPORTERS[src["importer"]](vid, body)]
+        rows = [r.to_dict() for r in ALL_IMPORTERS[src["importer"]](vid, body)]
         d = diff_rows(prev_rows, rows)
         v["rows"] = len(rows)
         v["change"] = "nessuna" if d.empty else d.summary()
