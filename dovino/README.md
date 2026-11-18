@@ -11,6 +11,18 @@ python -m dovino.search "barolo 2019" --max-price 80
 python -m pytest -q
 ```
 
+## Actualización diaria automática
+
+`.github/workflows/dovino-daily.yml` (GitHub Actions) se ejecuta cada día a las 04:17 UTC y también a mano con «Run workflow»:
+descarga las cartas, importa los cambios, reconstruye el sitio y lo publica en Netlify. El estado del día anterior
+(ETag, últimas filas válidas) se guarda en la caché de Actions, así que los bloqueos por anomalías siguen funcionando.
+
+Configuración en GitHub (Settings → Secrets and variables → Actions):
+- Secret `NETLIFY_AUTH_TOKEN`: token personal de Netlify (User settings → Applications → Personal access tokens).
+- Variables opcionales: `NETLIFY_SITE_ID`, `DOVINO_BASE_URL` (p. ej. `https://dovino.it`), `DOVINO_INDEX=true` para abrir el sitio a Google.
+
+El resumen de cada ejecución (locales, cambios, bloqueos) aparece en la pestaña Actions.
+
 ## Portal web
 
 ```bash

@@ -1,0 +1,85 @@
+name: Dovino daily update
+
+# Every day: check all wine lists, import changes, rebuild the site and publish it on Netlify.
+on:
+  schedule:
+    - cron: "17 4 * * *"      # 04:17 UTC (05:17 / 06:17 in Italy)
+  workflow_dispatch: {}       # "Run workflow" button for a manual run
+
+concurrency:
+  group: dovino-daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: dovino
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+          pip install -q -r requirements.txt pdfplumber
+          npm install --no-save --silent playwright@1.48.2
+          npx playwright install --with-deps chromium
+
+      # Previous day's state (ETags, last valid rows): lets the pipeline import only changes
+      # and keep the last valid list when a source looks broken.
+      - name: Restore previous state
+        uses: actions/cache/restore@v4
+        with:
+          path: dovino/data
+          key: dovino-data-${{ github.run_id }}
+          restore-keys: dovino-data-
+
+      - name: Check wine lists and import changes
+        run: python -m dovino.pipeline
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: dovino/data
+          key: dovino-data-${{ github.run_id }}
+
+      - name: Build site
+        run: python -m dovino.site --base-url "${{ vars.DOVINO_BASE_URL || 'https://dovino-milano.netlify.app' }}" ${{ vars.DOVINO_INDEX == 'true' && ' ' || '--noindex' }}
+
+      - name: Publish on Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID || '9ea4cbda-9b0c-44bb-a1d1-61fbc14acef4' }}
+        run: |
+          cd site && zip -qr ../site.zip . && cd ..
+          curl -sSf -X POST -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/zip" \
+            --data-binary @site.zip "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys" \
+            | python -c "import json,sys; d=json.load(sys.stdin); print('deploy', d['id'], d['state'])"
+
+      - name: Run report
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("out/report.json")
+          if not p.exists():
+              print("No report"); raise SystemExit
+          r = json.loads(p.read_text())
+          c = r["catalog"]
+          print(f"### Dovino {r['run_at'][:10]}\n\n{c['listings']} listings, {c['canonical_wines']} wines, {c['wines_in_2plus_venues']} in 2+ venues\n")
+          print("| venue | fetch | rows | change | blocked |\n|---|---|---|---|---|")
+          for v in r["venues"]:
+              if v.get("fetch") or v.get("blocked"):
+                  print(f"| {v['id']} | {v.get('fetch','')} | {v.get('rows','')} | {v.get('change','')} | {v.get('blocked') or v.get('error') or ''} |")
+          PY
