@@ -2,10 +2,11 @@
   "name": "AM S.r.l.s.",
   "vat": "02825660695",
   "year": 2026,
-  "registered_office": null,
-  "rea": null,
-  "share_capital": null,
-  "pec": null,
+  "registered_office": "Via Pietro Nenni 262, 66020 San Giovanni Teatino (CH)",
+  "rea": "CH-432424",
+  "share_capital": "€ 1.000 interamente versato",
+  "pec": "amsrls@domiciliodigitale.com",
   "email": null,
-  "_note": "Fill the null fields from the mockup (Dati societari). Until then the site shows 'in aggiornamento' / 'being updated'."
+  "register": "Chieti Pescara, n. 02825660695",
+  "_note": "Fill 'email' with the public contact address."
 }

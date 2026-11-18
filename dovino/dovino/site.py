@@ -146,8 +146,8 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
     c = COMPANY
     na = f'<i>{t["tbd"]}</i>'
     company_rows = "".join(f"<dt>{lbl}</dt><dd>{e(str(val)) if val else na}</dd>" for lbl, val in (
-        (t["office"], c.get("registered_office")), (t["vat"], c.get("vat")), (t["rea"], c.get("rea")),
-        (t["capital"], c.get("share_capital")), (t["pec"], c.get("pec"))))
+        (t["office"], c.get("registered_office")), (t["cf_vat"], c.get("vat")), (t["register"], c.get("register")),
+        (t["rea"], c.get("rea")), (t["capital"], c.get("share_capital")), (t["pec"], c.get("pec"))))
     return f"""<!doctype html>
 <html lang="{t["html_lang"]}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -165,7 +165,7 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
 <button type="button" class="link small" id="coBtn">{t["company_data"]}</button>
 <span class="langs" aria-label="{t["lang_label"]}">{switch}</span></div>
 </div></footer>
-<dialog id="coSheet" class="sheet"><h2>{t["company_data"]}</h2><p><b>{e(c.get("name", ""))}</b></p><dl class="co">{company_rows}</dl>
+<dialog id="coSheet" class="sheet"><h2>{t["company_data"]}</h2><p>{e(t["service_of"].format(name=c.get("name", "")))}</p><dl class="co">{company_rows}</dl>
 <div class="sheet-actions"><button type="button" class="ghost" data-close>{t["close"]}</button></div></dialog>
 {scripts}<script src="{up}app.js"></script></body></html>"""
 
