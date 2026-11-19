@@ -24,12 +24,23 @@ from .shops import SHOP_FETCHERS, SHOP_IMPORTERS, _is_not_wine
 
 ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS, **ROMA_IMPORTERS}
 ALL_FETCHERS = {**SHOP_FETCHERS, **ROMA_FETCHERS}
+
+# Region modules (dovino/region_*.py) each expose REGION_IMPORTERS and REGION_FETCHERS.
+import importlib  # noqa: E402
+import pkgutil  # noqa: E402
+for _m in pkgutil.iter_modules([str(Path(__file__).resolve().parent)]):
+    if _m.name.startswith("region_"):
+        _mod = importlib.import_module(f"dovino.{_m.name}")
+        ALL_IMPORTERS.update(getattr(_mod, "REGION_IMPORTERS", {}))
+        ALL_FETCHERS.update(getattr(_mod, "REGION_FETCHERS", {}))
 from .match import build_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "out"
 
+
+MIN_WINES = 40
 
 GLASS_SECTION = re.compile(r"calice|al bicchiere|by the glass|mescita", re.I)
 NOT_WINE_SECTION = re.compile(r"distillat|birr|beer|cocktail|liquori\b|liqueur|amari\b|spirit|grapp|gin\b|rum\b|whisk|analcolic|"
@@ -53,7 +64,13 @@ def prev_rows_exist(store: StateStore, vid: str) -> bool:
     return bool(store.load(vid, "rows"))
 
 
-def run(offline: Path | None = None, only_city: str | None = None) -> dict:
+def group_of(src: dict) -> str:
+    """Daily-run group a source belongs to (groups are checked in parallel)."""
+    return src.get("group") or {"Milano": "milano", "Roma": "roma"}.get(src.get("city") or "Milano", "altro")
+
+
+def run(offline: Path | None = None, only_city: str | None = None, only_group: str | None = None,
+        index_only: bool = False) -> dict:
     sources = json.loads((ROOT / "sources.json").read_text())
     store = StateStore(DATA / "state")
     raw_dir = DATA / "raw"
@@ -77,7 +94,8 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
         is_pdf = bool(src.get("is_pdf") or (src["list_url"].lower().endswith(".pdf") and not src.get("fetcher")))
         prev_state = store.load(vid, "state") or {}
         prev_rows = store.load(vid, "rows") or []
-        if only_city and (src.get("city") or "Milano") != only_city:
+        if index_only or (only_city and (src.get("city") or "Milano") != only_city) \
+                or (only_group and group_of(src) != only_group):
             # partial run (--city): keep the other cities as they were last checked
             all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
             v.update(fetch="not_checked", rows=len(prev_rows))
@@ -191,6 +209,14 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
     before = len(all_rows)
     all_rows = [r for r in all_rows if keep_row(r)]
     report["dropped_glass_or_not_wine"] = before - len(all_rows)
+    # Paolo 19/11: a location is published only with at least MIN_WINES distinct wines (name + producer)
+    distinct: dict[str, set] = collections.defaultdict(set)
+    for r in all_rows:
+        if r.get("producer"):
+            distinct[r["venue_id"]].add((r["wine"].lower(), r["producer"].lower()))
+    small = {vid for vid in {r["venue_id"] for r in all_rows} if len(distinct[vid]) < MIN_WINES}
+    report["below_threshold"] = sorted(small)
+    all_rows = [r for r in all_rows if r["venue_id"] not in small]
     meta = {x["id"]: x for x in sources}
     all_rows = [dict(r, venue_name=meta[r["venue_id"]]["name"], lat=meta[r["venue_id"]].get("lat"),
                      lon=meta[r["venue_id"]].get("lon"), address=meta[r["venue_id"]].get("address"),
@@ -221,8 +247,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", type=Path)
     ap.add_argument("--city", help="check only this city's sources; keep the others as they are")
+    ap.add_argument("--group", help="check only this group's sources (milano, roma, nord, centro-sud...)")
+    ap.add_argument("--index-only", action="store_true", help="check nothing: rebuild the index from stored rows")
+    ap.add_argument("--list-groups", action="store_true", help="print the groups as JSON and exit")
     a = ap.parse_args()
-    rep = run(a.offline, a.city)
+    if a.list_groups:
+        srcs = json.loads((ROOT / "sources.json").read_text())
+        print(json.dumps(sorted({group_of(x) for x in srcs if x.get("importer")})))
+        return
+    rep = run(a.offline, a.city, a.group, a.index_only)
     for v in rep["venues"]:
         if v.get("fetch") == "not_checked":
             continue

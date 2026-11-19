@@ -1,6 +1,7 @@
 name: Dovino daily update
 
-# Every day: check all wine lists, import changes, rebuild the site and publish it on Netlify.
+# Every day: check all wine lists (one parallel job per group of cities), import changes,
+# rebuild the site and publish it on Netlify.
 on:
   schedule:
     - cron: "17 4 * * *"      # 04:17 UTC (05:17 / 06:17 in Italy)
@@ -10,24 +11,40 @@ concurrency:
   group: dovino-daily
   cancel-in-progress: false
 
+defaults:
+  run:
+    working-directory: dovino
+
 jobs:
-  update:
+  groups:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    defaults:
-      run:
-        working-directory: dovino
+    outputs:
+      list: ${{ steps.g.outputs.list }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install -q -r requirements.txt pdfplumber
+      - id: g
+        run: echo "list=$(python -m dovino.pipeline --list-groups)" >> "$GITHUB_OUTPUT"
 
+  check:
+    needs: groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.groups.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-
       - name: Install dependencies
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
@@ -35,8 +52,7 @@ jobs:
           npm install --no-save --silent playwright@1.48.2
           npx playwright install --with-deps chromium
 
-      # Previous day's state (ETags, last valid rows): lets the pipeline import only changes
-      # and keep the last valid list when a source looks broken.
+      # Previous state (ETags, last valid rows): import only changes, keep the last valid list on anomalies.
       - name: Restore previous state
         uses: actions/cache/restore@v4
         with:
@@ -44,11 +60,60 @@ jobs:
           key: dovino-data-${{ github.run_id }}
           restore-keys: dovino-data-
 
-      - name: Check wine lists and import changes
-        run: python -m dovino.pipeline
+      - name: Check this group's wine lists
+        run: python -m dovino.pipeline --group "${{ matrix.group }}"
+
+      - name: Keep this group's state
+        run: |
+          python - <<'PY'
+          import json, shutil, pathlib
+          from dovino.pipeline import group_of
+          src = json.loads(pathlib.Path("sources.json").read_text())
+          out = pathlib.Path("group_state"); out.mkdir()
+          for s in src:
+              if group_of(s) == "${{ matrix.group }}":
+                  for f in pathlib.Path("data/state").glob(s["id"] + ".*.json"):
+                      shutil.copy(f, out / f.name)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: state-${{ matrix.group }}
+          path: dovino/group_state
+          retention-days: 3
+
+  publish:
+    needs: check
+    if: always() && needs.check.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt pdfplumber
+
+      - name: Restore previous state
+        uses: actions/cache/restore@v4
+        with:
+          path: dovino/data
+          key: dovino-data-${{ github.run_id }}
+          restore-keys: dovino-data-
+
+      - name: Collect the groups' new state
+        uses: actions/download-artifact@v4
+        with:
+          pattern: state-*
+          path: dovino/group_state
+          merge-multiple: true
+
+      - name: Rebuild the index
+        run: |
+          mkdir -p data/state && cp group_state/*.json data/state/ 2>/dev/null || true
+          python -m dovino.pipeline --index-only
 
       - name: Save state
-        if: always()
         uses: actions/cache/save@v4
         with:
           path: dovino/data
@@ -89,8 +154,5 @@ jobs:
           r = json.loads(p.read_text())
           c = r["catalog"]
           print(f"### Dovino {r['run_at'][:10]}\n\n{c['listings']} listings, {c['canonical_wines']} wines, {c['wines_in_2plus_venues']} in 2+ venues\n")
-          print("| venue | fetch | rows | change | blocked |\n|---|---|---|---|---|")
-          for v in r["venues"]:
-              if v.get("fetch") or v.get("blocked"):
-                  print(f"| {v['id']} | {v.get('fetch','')} | {v.get('rows','')} | {v.get('change','')} | {v.get('blocked') or v.get('error') or ''} |")
+          print("Below the 40-wine threshold: " + ", ".join(r.get("below_threshold", [])) + "\n")
           PY

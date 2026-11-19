@@ -36,7 +36,8 @@ BASE = ""
 COMPANY: dict = {}
 CITIES: list[str] = []                      # cities on the site, from sources.json
 # Map limits per city (municipality bounding box): the map never leaves the user's city.
-CITY_BOUNDS = {"Milano": [[45.386, 9.040], [45.536, 9.278]], "Roma": [[41.655, 12.234], [42.141, 12.856]]}
+CITY_BOUNDS = json.loads((Path(__file__).resolve().parent.parent / "cities.json").read_text()) \
+    if (Path(__file__).resolve().parent.parent / "cities.json").exists() else {}
 CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice"}
 
 
@@ -45,6 +46,8 @@ def city_name(c: str, lang: str) -> str:
 
 
 def cities_txt(lang: str) -> str:
+    if len(CITIES) > 4:                      # many towns: say the country instead of a long list
+        return "Italia" if lang == "it" else "Italy"
     names = [city_name(c, lang) for c in CITIES]
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f' {T[lang]["and"]} ' + names[-1]
 
