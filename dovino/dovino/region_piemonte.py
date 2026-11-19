@@ -1543,6 +1543,50 @@ def subprocess_pdfinfo(raw: bytes) -> str:
         return subprocess.run(["pdfinfo", f.name], capture_output=True).stdout.decode(errors="replace")
 
 
+YEAR_SPLIT = re.compile(r"^(?P<wine>.+?)\s+(?P<year>(?:19|20)\d{2}|s\.\s?a\.?|n\.\s?v\.?)\s+(?P<prod>\S.*?)\s+"
+                        r"(?P<price>\d{1,2}\s\d{2}|\d{1,4}(?:[.,]\d{1,2})?)\s*€?$", re.I)
+
+
+def year_split_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Text PDF lines 'Wine  Vintage Producer  Price' where the vintage (or
+    s.a.) separates the wine from the producer (IRIS, whose text layer also
+    splits words and vintages: '20 22' is repaired). A wine name wrapped on
+    the line above ('Valpolicella Superiore' / '2016 Producer 75') is joined.
+    Grape lines '(corvina, ...)' and glass / spirits sections are skipped."""
+    text = _pdf_text(raw)
+    rows, section, skip, prev = [], "", False, ""
+    for line in text.splitlines():
+        s = clean_space(ZW_RX.sub("", line.replace("\xa0", " ")))
+        if not s or PAGE_NO.match(s):
+            continue
+        s = BROKEN_YEAR.sub(lambda m: m.group(1) + m.group(2) + m.group(3), s)
+        s = re.sub(r"\b0[.,]\s?(\d)\s?(\d)\s?(\d)?\s?l\b", lambda m: "0." + "".join(x or "" for x in m.groups()) + "l", s)
+        m = YEAR_SPLIT.match(s)
+        if not m:
+            m2 = re.match(r"^(?P<year>(?:19|20)\d{2}|s\.\s?a\.?)\s+(?P<prod>\S.*?)\s+(?P<price>\d{1,4})$", s, re.I)
+            if m2 and prev:
+                m, s = YEAR_SPLIT.match(f"{prev} {s}"), f"{prev} {s}"
+        if not m:
+            if s.startswith("("):
+                continue
+            if _is_heading(s) and len(s) < 50:
+                section, skip = s.title(), bool(COL_SKIP_SECTION.search(s))
+                prev = ""
+            else:
+                prev = s if len(s) < 80 else ""
+            continue
+        prev = ""
+        if skip:
+            continue
+        wine, prod = clean_space(m.group("wine")), clean_space(m.group("prod"))
+        if _is_not_wine(wine) or len(prod) > 45:
+            continue
+        rows.append(_row(venue_id, _section(section, wine), f"{wine} {m.group('year')}", prod, s,
+                         price=parse_price(m.group("price").replace(" ", "")), vintage_src=m.group("year"),
+                         fmt=_fmt_with_mg(_fmt_fix(wine))))
+    return rows
+
+
 REGION_IMPORTERS = {
     "shopify_smart": shopify_smart,
     "woo_smart": woo_smart,
@@ -1571,6 +1615,7 @@ REGION_IMPORTERS = {
     "wix_store": wix_store,
     "flazio_lines": flazio_lines,
     "two_column_heading_pdf": two_column_heading_pdf,
+    "year_split_pdf": year_split_pdf,
 }
 
 REGION_FETCHERS: dict = {
