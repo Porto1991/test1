@@ -1026,14 +1026,15 @@ def grape_heading_list_html(venue_id: str, raw: bytes) -> list[WineRow]:
         m = re.match(r"^(?P<body>.+?)\s*[–-]?\s*(?P<price>\d{1,4}(?:[.,]\d{1,2})?)\s*€\s*\[?\s*(?P<tail>.*)$", ln)
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
         if not m:
-            if ln.isupper() and 3 <= len(ln) <= 40 and not re.search(r"\d", ln):
+            if ln.isupper() and 3 <= len(ln) <= 40 and not re.search(r"\d|esaurit|\[|\]", ln, re.I):
                 head = ln.title()
             continue
         if re.search(r"esaurit", m.group("tail") + " " + nxt, re.I):
             continue
         body = m.group("body").strip(" –-")
         prod, _, label = [x.strip() for x in body.partition("|")]
-        wine = clean_space(f"{head} {label}") if head else label or body
+        generic = re.search(r"\b(?:vini|spumanti|bollicine|altri|dopo|pasto|rosati|dolci|passiti)\b", head, re.I)
+        wine = clean_space(f"{head} {label}") if head and not generic else label or head or body
         if _is_not_wine(wine) or not prod:
             continue
         rows.append(_row(venue_id, _section(head, label), wine, prod, ln, price=parse_price(m.group("price")),
