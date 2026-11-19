@@ -1,0 +1,60 @@
+"""Fill lat/lon of sources and the map limits of every city (OpenStreetMap Nominatim, 1 request/s).
+
+Usage: python tools/geocode.py            # only what is missing
+Writes sources.json (lat, lon) and cities.json ({city: [[south, west], [north, east]]}).
+"""
+import json
+import time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+UA = {"User-Agent": "DovinoBot/0.1 (prototype; daily wine-list check)"}
+URL = "https://nominatim.openstreetmap.org/search"
+
+
+def ask(**params):
+    time.sleep(1.2)
+    r = requests.get(URL, params={"format": "json", "limit": 1, "countrycodes": "it", **params}, headers=UA, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+
+def main() -> None:
+    sources = json.loads((ROOT / "sources.json").read_text())
+    cities_path = ROOT / "cities.json"
+    cities = json.loads(cities_path.read_text()) if cities_path.exists() else {}
+    for c in sorted({s.get("city") or "Milano" for s in sources if s.get("importer")}):
+        if c in cities:
+            continue
+        res = ask(city=c, featuretype="city") or ask(q=c)
+        if res:
+            s_, n_, w_, e_ = map(float, res[0]["boundingbox"])
+            cities[c] = [[round(s_, 4), round(w_, 4)], [round(n_, 4), round(e_, 4)]]
+            print("city", c, cities[c])
+        else:
+            print("city NOT FOUND", c)
+    for s in sources:
+        if s.get("lat") or not s.get("address") or not s.get("importer"):
+            continue
+        city = s.get("city") or "Milano"
+        b = cities.get(city)
+        street = s["address"].split(",")[0]
+        res = ask(street=street, city=city)
+        if not res:
+            res = ask(q=s["address"])
+        if res:
+            lat, lon = float(res[0]["lat"]), float(res[0]["lon"])
+            if b and not (b[0][0] - 0.05 <= lat <= b[1][0] + 0.05 and b[0][1] - 0.05 <= lon <= b[1][1] + 0.05):
+                print("OUTSIDE CITY, skipped", s["id"], s["address"], lat, lon)
+                continue
+            s["lat"], s["lon"] = round(lat, 5), round(lon, 5)
+        else:
+            print("NOT FOUND", s["id"], s["address"])
+    (ROOT / "sources.json").write_text(json.dumps(sources, ensure_ascii=False, indent=2))
+    cities_path.write_text(json.dumps(cities, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

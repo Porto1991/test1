@@ -31,6 +31,8 @@ DATA = ROOT / "data"
 OUT = ROOT / "out"
 
 
+MIN_WINES = 40
+
 GLASS_SECTION = re.compile(r"calice|al bicchiere|by the glass|mescita", re.I)
 NOT_WINE_SECTION = re.compile(r"distillat|birr|beer|cocktail|liquori\b|liqueur|amari\b|spirit|grapp|gin\b|rum\b|whisk|analcolic|"
                               r"soft drink|caff[eè]|gastronom|food|cucina|gift|regal|degustaz|vermouth|sake", re.I)
@@ -191,6 +193,14 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
     before = len(all_rows)
     all_rows = [r for r in all_rows if keep_row(r)]
     report["dropped_glass_or_not_wine"] = before - len(all_rows)
+    # Paolo 19/11: a location is published only with at least MIN_WINES distinct wines (name + producer)
+    distinct: dict[str, set] = collections.defaultdict(set)
+    for r in all_rows:
+        if r.get("producer"):
+            distinct[r["venue_id"]].add((r["wine"].lower(), r["producer"].lower()))
+    small = {vid for vid in {r["venue_id"] for r in all_rows} if len(distinct[vid]) < MIN_WINES}
+    report["below_threshold"] = sorted(small)
+    all_rows = [r for r in all_rows if r["venue_id"] not in small]
     meta = {x["id"]: x for x in sources}
     all_rows = [dict(r, venue_name=meta[r["venue_id"]]["name"], lat=meta[r["venue_id"]].get("lat"),
                      lon=meta[r["venue_id"]].get("lon"), address=meta[r["venue_id"]].get("address"),

@@ -607,10 +607,11 @@
     "fetcher": "sfcc_tiles",
     "address": "Via Pattari 2, Milano",
     "type": "enoteca",
-    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
+    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked). Unpublished (Paolo 19/11): the national online catalogue is not the store's stock; per-store availability must be checked with 'Cerca in negozio' before publishing.",
     "lat": 45.46453,
     "lon": 9.19365,
-    "city": "Milano"
+    "city": "Milano",
+    "publish": false
   },
   {
     "id": "signorvino_gorizia",
@@ -621,10 +622,11 @@
     "fetcher": "sfcc_tiles",
     "address": "Viale Gorizia 30, Milano",
     "type": "enoteca",
-    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
+    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked). Unpublished (Paolo 19/11): the national online catalogue is not the store's stock; per-store availability must be checked with 'Cerca in negozio' before publishing.",
     "lat": 45.45257,
     "lon": 9.17625,
-    "city": "Milano"
+    "city": "Milano",
+    "publish": false
   },
   {
     "id": "signorvino_pasubio",
@@ -635,10 +637,11 @@
     "fetcher": "sfcc_tiles",
     "address": "Viale Pasubio 2, Milano",
     "type": "enoteca",
-    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
+    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked). Unpublished (Paolo 19/11): the national online catalogue is not the store's stock; per-store availability must be checked with 'Cerca in negozio' before publishing.",
     "lat": 45.48125,
     "lon": 9.18607,
-    "city": "Milano"
+    "city": "Milano",
+    "publish": false
   },
   {
     "id": "signorvino_tre_torri",
@@ -649,10 +652,11 @@
     "fetcher": "sfcc_tiles",
     "address": "Piazza Tre Torri, Milano",
     "type": "enoteca",
-    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
+    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked). Unpublished (Paolo 19/11): the national online catalogue is not the store's stock; per-store availability must be checked with 'Cerca in negozio' before publishing.",
     "lat": 45.47831,
     "lon": 9.15706,
-    "city": "Milano"
+    "city": "Milano",
+    "publish": false
   },
   {
     "id": "signorvino_cascina_merlata",
@@ -663,10 +667,11 @@
     "fetcher": "sfcc_tiles",
     "address": "Via Daimler 61, Milano",
     "type": "enoteca",
-    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked).",
+    "notes": "Chain (Salesforce Commerce Cloud). One entry per Milan store from the store locator (Arese and Rozzano are outside the city and left out); all share the national online catalogue and online prices, so in-store assortment/prices may differ. robots.txt Crawl-delay 5: fetcher reads pages of 300 tiles 5 s apart (~5 requests). Uses dovino.shops: SHOP_IMPORTERS[importer]; download with SHOP_FETCHERS[fetcher](list_url) (all pages, 1.5 s apart, robots checked). Unpublished (Paolo 19/11): the national online catalogue is not the store's stock; per-store availability must be checked with 'Cerca in negozio' before publishing.",
     "lat": 45.51352,
     "lon": 9.09927,
-    "city": "Milano"
+    "city": "Milano",
+    "publish": false
   },
   {
     "id": "peck_enoteca",
