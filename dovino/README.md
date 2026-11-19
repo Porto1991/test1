@@ -1,4 +1,8 @@
-# Dovino: prueba técnica (fase 1)
+# Dovino
+
+**Ciudades:** Milano (37 locales) y Roma (28 locales). Para añadir otra: censo (`python -m dovino.census`), fuentes en `sources.json` con `city`, y `python -m dovino.pipeline --city <Ciudad>`.
+
+# Prueba técnica (fase 1)
 
 Pipeline mínimo que convierte las cartas de vino publicadas online en un índice
 consultable. Corresponde a los pasos 1–5 del documento de Paolo: fuente, control
