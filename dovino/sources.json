@@ -1327,7 +1327,10 @@
     "phone": "+39 035 940258",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.6982,
+    "lon": 9.85625,
+    "geo_approx": true
   },
   {
     "id": "lom_frati",
@@ -1341,7 +1344,10 @@
     "type": "enoteca",
     "notes": "Shopify /products.json, generic importer shopify_lom (vendor = producer unless it is the shop). Whole shop read (gin/liqueurs skipped by product type).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.54805,
+    "lon": 10.01195,
+    "geo_approx": true
   },
   {
     "id": "lom_drinkshop_brescia",
@@ -1355,7 +1361,9 @@
     "type": "enoteca",
     "notes": "Drink Shop catalogue (custom PHP): first page + the POST 'save.php' (oggetto=caricaProdotti) the page itself sends on scroll, fetcher scroll_post. Producer and wine are separate fields. One online catalogue for the three shops.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.56055,
+    "lon": 10.22768
   },
   {
     "id": "lom_drinkshop_nave",
@@ -1369,7 +1377,9 @@
     "type": "enoteca",
     "notes": "Drink Shop catalogue (custom PHP): first page + the POST 'save.php' (oggetto=caricaProdotti) the page itself sends on scroll, fetcher scroll_post. Producer and wine are separate fields. One online catalogue for the three shops.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.58352,
+    "lon": 10.2642
   },
   {
     "id": "lom_drinkshop_poncarale",
@@ -1383,7 +1393,10 @@
     "type": "enoteca",
     "notes": "Drink Shop catalogue (custom PHP): first page + the POST 'save.php' (oggetto=caricaProdotti) the page itself sends on scroll, fetcher scroll_post. Producer and wine are separate fields. One online catalogue for the three shops.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.4584,
+    "lon": 10.18285,
+    "geo_approx": true
   },
   {
     "id": "lom_dispensa_franciacorta",
@@ -1397,7 +1410,9 @@
     "phone": "+39 030 7450757",
     "notes": "EnoWeb digital list (data in the page), existing importer enoweb. Frazione Torbiato. Enoteca e wine bar.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.60856,
+    "lon": 10.00123
   },
   {
     "id": "lom_casadelbere",
@@ -1411,7 +1426,9 @@
     "type": "enoteca",
     "notes": "PrestaShop category 'tutti i vini' (existing fetcher prestashop); theme without product-brand/product-price, so importer presta_lom (price in span.price, producer = upper-case prefix 'BOLLINGER Champagne ...' or prefix repeated in the shop, flag producer_guess). The site lists other shops: only the owner's address is used.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.5332,
+    "lon": 10.17399
   },
   {
     "id": "lom_castiglioni",
@@ -1426,7 +1443,10 @@
     "phone": "+39 031 261860",
     "notes": "Text PDF price list (28 pages) with columns producer/product/vintage/size/price/tax-free; wrapped cells re-joined. Whisky, spirits, oil and vinegar sections skipped. Price = VAT-included column.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "geo_approx": true,
+    "lat": 45.8004,
+    "lon": 9.0839
   },
   {
     "id": "lom_enoteca84",
@@ -1441,7 +1461,9 @@
     "phone": "+39 333 4276812",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Producer = product category also found in the title ('Wine 2018-Producer').",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.72648,
+    "lon": 9.14112
   },
   {
     "id": "lom_tonghini",
@@ -1455,7 +1477,9 @@
     "type": "enoteca",
     "notes": "Shopify /products.json, generic importer shopify_lom (vendor = producer unless it is the shop). Bulk wine (bag in box, 'Vino sfuso') skipped.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.14036,
+    "lon": 10.02283
   },
   {
     "id": "lom_michelotti",
@@ -1469,7 +1493,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Most products are bulk wine (sfuso, skipped). NOT PUBLISHED: only 16 distinct wines with name + producer (owner's minimum 40).",
     "publish": false,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.14378,
+    "lon": 9.99389
   },
   {
     "id": "lom_invinoveritas",
@@ -1484,7 +1510,9 @@
     "phone": "+39 0341 363593",
     "notes": "OpenCart shop: wine categories with limit=100 (fetcher tile_pages follows 'next'); titles 'Producer Wine' without separator: producer = prefix repeated in the shop (flag producer_guess), so some rows have no producer.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.84953,
+    "lon": 9.39771
   },
   {
     "id": "lom_alconvivio",
@@ -1498,7 +1526,9 @@
     "phone": "+39 379 314 0139",
     "notes": "Wine map on the menu page: 52 cards 'Name' + 'Appellation · Producer' (importer tiles_wine_card on the raw page). No bottle prices on the list (only 'bottiglie da 16,00 €'); takeaway with 15% discount declared on /vini/.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.78778,
+    "lon": 9.34747
   },
   {
     "id": "lom_vite_coldana",
@@ -1511,7 +1541,10 @@
     "type": "enoteca",
     "notes": "EnoWeb digital list, existing importer enoweb. Cascina Coldana; vi:te is La Coldana's 'enoteca con cucina'.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.3151,
+    "lon": 9.4973,
+    "geo_approx": true
   },
   {
     "id": "lom_oltrebolla",
@@ -1525,7 +1558,9 @@
     "type": "enoteca",
     "notes": "Custom shop (WebObjects), PrestaShop-like URLs but its own markup ('product__inner'); 50 per page, pages followed with 'Successivo'. Titles 'PRODUCER - Appellation - Grape - Label': the shop puts the producer first (detected per shop).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.15097,
+    "lon": 10.83144
   },
   {
     "id": "lom_meregalli",
@@ -1552,7 +1587,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Titles 'WINE – PRODUCER'.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.63013,
+    "lon": 9.1387
   },
   {
     "id": "lom_bulkwine",
@@ -1566,7 +1603,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Only the bottles (bulk wine, spritz and bag-in-box skipped). The Store API sometimes answers with a 'One moment, please' page: the fetcher waits once and gives up.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.58845,
+    "lon": 9.28497
   },
   {
     "id": "lom_longo",
@@ -1580,7 +1619,10 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Titles mostly in capitals without separator ('LAGO BIANCO LAZIO IGT'): producer only when written as 'Wine – Producer' or repeated as prefix; many rows without producer (dropped by the pipeline).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.5958,
+    "lon": 8.906,
+    "geo_approx": true
   },
   {
     "id": "lom_giornidibacco",
@@ -1594,7 +1636,9 @@
     "type": "wine bar",
     "notes": "Shopify /products.json, generic importer shopify_lom (vendor = producer unless it is the shop). Collection 'vino' only; food, wine-bar menu and gift products skipped.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.5919,
+    "lon": 8.91691
   },
   {
     "id": "lom_bolis",
@@ -1608,7 +1652,9 @@
     "type": "enoteca",
     "notes": "Shopify /products.json, generic importer shopify_lom (vendor = producer unless it is the shop). Christmas boxes and '3 bottiglie' offers skipped. Titles rarely carry the vintage.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.1869,
+    "lon": 9.1428
   },
   {
     "id": "lom_dallavalle",
@@ -1622,7 +1668,10 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Valtellina specialist; vintages not in titles.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 46.219,
+    "lon": 10.181,
+    "geo_approx": true
   },
   {
     "id": "lom_enolora",
@@ -1636,7 +1685,10 @@
     "type": "enoteca",
     "notes": "Shopify /products.json, generic importer shopify_lom (vendor = producer unless it is the shop). Food ('Cose Buone') and spirits skipped.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 46.22045,
+    "lon": 10.01085,
+    "geo_approx": true
   },
   {
     "id": "lom_sanvittore",
@@ -1650,7 +1702,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Producer = category (e.g. 'Mascarello Bartolo').",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.81951,
+    "lon": 8.82737
   },
   {
     "id": "lom_salottocairoli",
@@ -1678,7 +1732,9 @@
     "type": "enoteca",
     "notes": "Shopify /products.json, generic importer shopify_lom (vendor = producer unless it is the shop). Vendor is always the shop: producer from the title ('Wine – PRODUCER' or trailing capitals). Gift boxes skipped.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 46.32082,
+    "lon": 9.40273
   },
   {
     "id": "lom_pasdose",
@@ -1692,7 +1748,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Titles 'Wine – Producer'.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.80073,
+    "lon": 8.87838
   },
   {
     "id": "lom_manzato",
@@ -1706,7 +1764,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. robots.txt Crawl-delay 3 s honoured by the fetcher.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.69996,
+    "lon": 9.17291
   },
   {
     "id": "lom_cadisass",
@@ -1721,7 +1781,9 @@
     "phone": "+39 0383 1920562",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Producer from the product attribute.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 44.99124,
+    "lon": 9.00307
   },
   {
     "id": "lom_cantinedifranciacorta",
@@ -1736,7 +1798,9 @@
     "phone": "+39 030 7751116",
     "notes": "PrestaShop wine categories (existing fetcher prestashop), importer presta_lom: titles 'WINE - 0.75L - Producer'. Vintages rarely in titles.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.58162,
+    "lon": 10.00367
   },
   {
     "id": "lom_catullo",
@@ -1750,7 +1814,9 @@
     "type": "enoteca",
     "notes": "Drupal Commerce catalogue, wine categories only (filter ?categoria=), table 'Prodotto / Produttore / Contenuto / Disponibilità / Prezzo' read by header_table; out-of-stock rows skipped. PRICES ARE HIDDEN to visitors ('registrati per vedere il prezzo', login): rows have no price. Producer cell includes the village ('Pfitscher Montagna BZ').",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.13045,
+    "lon": 10.03184
   },
   {
     "id": "lom_cremavini",
@@ -1764,7 +1830,9 @@
     "type": "enoteca",
     "notes": "NOT PUBLISHED (to review): prices are VAT excluded and producers are mostly guessed. Custom shop: one page per category/region (65 pages listed in list_url), tiles 'Wine Year Producer' + price; sold-out tiles skipped. PRICES ARE VAT EXCLUDED ('iva esclusa') as published. Producer from the title end (upper-case or repeated), often missing.",
     "publish": false,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.35959,
+    "lon": 9.65081
   },
   {
     "id": "lom_nonsolovino",
@@ -1778,7 +1846,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. NOT PUBLISHED: only 8 distinct wines with name + producer (owner's minimum 40).",
     "publish": false,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.65869,
+    "lon": 9.16317
   },
   {
     "id": "lom_volpi_zogno",
@@ -1793,7 +1863,10 @@
     "phone": "+39 0345 91324",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Frazione Ambria. One online shop for the two stores.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.7965,
+    "lon": 9.67795,
+    "geo_approx": true
   },
   {
     "id": "lom_volpi_almenno",
@@ -1808,7 +1881,9 @@
     "phone": "+39 035 548002",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. One online shop for the two stores.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.74096,
+    "lon": 9.58049
   },
   {
     "id": "lom_perlage",
@@ -1824,7 +1899,9 @@
     "phone": "+39 02 9811 9202",
     "notes": "Text PDF 'Carta vini enoteca' (40 pages): region, producer heading, one wine per line with size and price. Table service +10 € (shop prices). pdf_link_pattern follows the yearly file on the home page (VINI-2025-1.pdf is the old one).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.35794,
+    "lon": 9.32427
   },
   {
     "id": "lom_mangiarebere",
@@ -1838,7 +1915,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 44.99423,
+    "lon": 10.75354
   },
   {
     "id": "lom_cattaneo",
@@ -1853,7 +1932,9 @@
     "phone": "+39 0362 903206",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Shop hosted on the Vinadoo multisite: the Store API is read in the shop's sub-folder (vinadoo.com/enotecacattaneo).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.67776,
+    "lon": 9.24313
   },
   {
     "id": "lom_enostore",
@@ -1868,7 +1949,9 @@
     "phone": "+39 039 481503",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Titles 'Appellation Wine Producer 75cl' with no separator: producer found for a minority of rows only (prefix repeated in the shop).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.60961,
+    "lon": 9.24404
   },
   {
     "id": "lom_enoart",
@@ -1882,7 +1965,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Producer mostly guessed from the description ('... di <Producer>') or a repeated prefix (flag producer_guess).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.6794,
+    "lon": 9.20955
   },
   {
     "id": "lom_carroponte",
@@ -1896,7 +1981,9 @@
     "type": "wine bar",
     "notes": "87-page text PDF 'Carta dei vini d'asporto' (takeaway list): producer heading ('Egly Ouriet -Ambonnay-') then wines with ABV/vintage/price; Burgundy-style headings 'BORGOGNA - “Chablis”' give the appellation and the producer opens the line (flag producer_guess). The page does not link the PDF: the URL must be updated by hand when it changes.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.68807,
+    "lon": 9.65614
   },
   {
     "id": "lom_bottepiccola",
@@ -1936,7 +2023,10 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Titles 'Wine Year Producer': producer = words after the vintage.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "geo_approx": true,
+    "lat": 45.53535,
+    "lon": 10.22365
   },
   {
     "id": "lom_bswine",
@@ -1951,7 +2041,9 @@
     "phone": "+39 030 3540097",
     "notes": "Passweb (Passepartout) catalogue 'tutti i vini', 200 per page (7 pages, 'succ' link). Titles 'PRODUCER Wine Year Cl.75'. Some prices look like multi-bottle cartons (e.g. Ca' dei Frati Brolettino 119,40 €): as published. Unpublished: some prices are per 6-bottle carton and the listing doesn't say which.",
     "publish": false,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.52942,
+    "lon": 10.18864
   },
   {
     "id": "lom_uberti",
@@ -1979,7 +2071,9 @@
     "phone": "+39 031 730875",
     "notes": "HTML tables 'Regione | Vino | Etichetta | Cap. | Prezzo' (Etichetta = producer, Cap. in cl), plus the 'vini d'annata' page; sold-out rows ('es') skipped. Cascina Amata.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.7261,
+    "lon": 9.1641
   },
   {
     "id": "lom_aperitivo",
@@ -1994,7 +2088,9 @@
     "phone": "+39 031 951523",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. Wine bar and wine shop; titles 'Wine Year – Producer'.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.9866,
+    "lon": 9.2616
   },
   {
     "id": "lom_soldati",
@@ -2021,7 +2117,9 @@
     "type": "ristorante",
     "notes": "Tasto digital wine list (one HTML page): cards with vintage+name, producer, appellation, bottle price (glass prices kept apart). asporto da verificare.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.78615,
+    "lon": 9.06924
   },
   {
     "id": "lom_calanda",
@@ -2035,7 +2133,9 @@
     "type": "enoteca",
     "notes": "Text PDF 'Listino Articoli Famiglie per Negozio' (24 pages): article code, 'PRODUCER WINE' in capitals, size; NO PRICES. Only the VINI/CHAMPAGNE families; producer = prefix shared by several articles, else a guess (flag producer_guess). The home page links five PDFs with hash names: no stable pdf_link_pattern, update list_url by hand.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 46.53965,
+    "lon": 10.1385
   },
   {
     "id": "lom_mota",
@@ -2049,7 +2149,9 @@
     "phone": "+39 0342 996091",
     "notes": "EnoWeb digital list, existing importer enoweb. Restaurant with winery; the site presents 'la nostra lista dei vini da asporto' (takeaway declared).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 46.54246,
+    "lon": 10.13786
   },
   {
     "id": "lom_guanella",
@@ -2063,7 +2165,9 @@
     "type": "enoteca",
     "notes": "WebSite X5 product lists (9 pages): name, 'Producer / Appellation', list price ('Prezzo senza sconto'). Shop prices (restaurant = shop + 10 €).",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 46.46711,
+    "lon": 10.37571
   },
   {
     "id": "lom_salacereali",
@@ -2078,7 +2182,9 @@
     "phone": "+39 0342 214068",
     "notes": "WooCommerce Store API (public JSON), generic importer woo_store_lom. WordPress in the /negozio/ sub-folder; mixed food shop (only wine kept). Titles 'APPELLATION YEAR PRODUCER Vino Rosso ...'.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 46.16882,
+    "lon": 9.86051
   },
   {
     "id": "lom_100barolo",
@@ -2092,7 +2198,9 @@
     "phone": "+39 02 2670 0996",
     "notes": "www.100barolo.it only links the Blogger site; 'Carta dei Vini' page with lines 'Wine Year - Producer - € price' (importer dash_price_text). Prices are at-the-table prices; the page says every wine is available for takeaway. Many old vintages: the page may not be up to date.",
     "publish": true,
-    "group": "lombardia"
+    "group": "lombardia",
+    "lat": 45.52958,
+    "lon": 9.2701
   },
   {
     "id": "pv_grandi_bottiglie",
@@ -2118,7 +2226,9 @@
     "type": "enoteca",
     "notes": "WooCommerce; robots.txt disallows /wp-json, so the category HTML pages are read (about 58 pages, 1.5 s apart). Producer = brand link on each tile.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.07561,
+    "lon": 7.68363
   },
   {
     "id": "pv_scannabue_it",
@@ -2132,7 +2242,9 @@
     "type": "ristorante",
     "notes": "Restaurant (owner's choice); the venue page /i-vini/ offers the bottles for take-away. Italian list: text PDF, columns read from the 'Vitigno Nome Anno Produttore Denominazione Euro' header; by-the-glass section skipped. The French list is a second source (pv_scannabue_fr), same location.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.05834,
+    "lon": 7.6791
   },
   {
     "id": "pv_scannabue_fr",
@@ -2146,7 +2258,9 @@
     "type": "ristorante",
     "notes": "Second wine list of Scannabue (France and other countries), same location as pv_scannabue_it. Producer comes from the producer headings (upper case) of the PDF. Same list as pv_scannabue_it in French: not published twice.",
     "publish": false,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.05834,
+    "lon": 7.6791
   },
   {
     "id": "pv_magazzino52",
@@ -2162,7 +2276,9 @@
     "phone": "+39 011 427 1938",
     "notes": "Restaurant (owner's choice), take-away advertised on the site. 55-page text PDF from Excel (wine | vintage | PRODUCER | zone | price). The host shows a short 'One moment' JS check: the fetcher waits 20 s and asks once more (same approach as shops._get_page).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.06314,
+    "lon": 7.69285
   },
   {
     "id": "pv_parlapa",
@@ -2176,7 +2292,9 @@
     "phone": "+39 011 436 5899",
     "notes": "CSV export of the wine list published by the venue (code, category, denomination, producer, wine, vintage, region, grapes, price). Spirits category skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.07775,
+    "lon": 7.67118
   },
   {
     "id": "pv_parola_vittorio",
@@ -2191,7 +2309,9 @@
     "phone": "+39 011 544 939",
     "notes": "Catalogo 2026, 30-page A5 text PDF printed in two columns: each half page is read on its own; producer from the upper-case headings. Gift packs skipped. Two shops share this catalogue (also Via Cesare Battisti 7: pv_parola_battisti).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.06518,
+    "lon": 7.67294
   },
   {
     "id": "pv_parola_battisti",
@@ -2206,7 +2326,9 @@
     "phone": "+39 011 544 939",
     "notes": "Second shop of Enoteca Parola, same catalogue as pv_parola_vittorio (shared list_url).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.06936,
+    "lon": 7.68593
   },
   {
     "id": "pv_ostu",
@@ -2221,7 +2343,9 @@
     "phone": "+39 011 596 798",
     "notes": "Shopify /products.json; vendor = producer; sold-out variants and gift boxes skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.05904,
+    "lon": 7.65756
   },
   {
     "id": "pv_tutvin",
@@ -2234,7 +2358,9 @@
     "type": "wine bar",
     "notes": "HTML wine list: 'Wine - Producer' / grapes - vintage - abv / notes / price. Prices are the wine bar's list prices.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.07921,
+    "lon": 7.68329
   },
   {
     "id": "pv_antiche_cantine_alba",
@@ -2249,7 +2375,9 @@
     "phone": "+39 393 640 0656",
     "notes": "Shop catalogue JSON used by the site (data/catalog.json, allowed by robots.txt). Only bottles filed under a winery ('Cant. ...') and marked available; bulk wine, bag-in-box, beer, spirits and food skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.09426,
+    "lon": 7.6957
   },
   {
     "id": "pv_torino_ws",
@@ -2264,7 +2392,9 @@
     "phone": "+39 011 813 6854",
     "notes": "Passweb shop: grid pages ?p225=N&ep225=64. Titles are 'VINO PRODUCER WINE 75 CL' with no separator: producer guessed (flag producer_guess).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.06127,
+    "lon": 7.68874
   },
   {
     "id": "pv_ber_bevande",
@@ -2279,7 +2409,9 @@
     "phone": "+39 011 612 360",
     "notes": "WooCommerce Store API. Small wine range next to spirits; producer from 'Wine – Producer' titles.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.02247,
+    "lon": 7.65565
   },
   {
     "id": "pv_casa_barolo",
@@ -2294,7 +2426,9 @@
     "phone": "+39 011 532 038",
     "notes": "Il Giusto Grado, the pick-up catalogue of Casa del Barolo: five category pages (Crawl-delay 10 honoured). Producer from 'category > PRODUCER/year'. Boxes skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.0637,
+    "lon": 7.68349
   },
   {
     "id": "pv_grandivini_alba",
@@ -2309,7 +2443,9 @@
     "phone": "+39 0173 361204",
     "notes": "WooCommerce Store API; producer from the 'Fornitore' attribute. Vermouth, grappa and spirits skipped. The host sometimes resets connections: retry next day.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.70059,
+    "lon": 8.03539
   },
   {
     "id": "pv_la_morra",
@@ -2324,7 +2460,9 @@
     "phone": "+39 0173 509204",
     "notes": "Wix Stores gallery (?page=N). Titles 'Wine 2022 | Producer'; otherwise the producer is matched against the shop's producer filter.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.63744,
+    "lon": 7.93382
   },
   {
     "id": "pv_vinowine",
@@ -2339,7 +2477,9 @@
     "phone": "+39 0173 065257",
     "notes": "PrestaShop categories (wine only). Titles 'PRODUCER, WINE, vintage, abv, size'. Host shows a short 'One moment' check on first contact; the fetcher waits and retries once.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.4808,
+    "lon": 7.87999
   },
   {
     "id": "pv_enoteca_nizza",
@@ -2354,7 +2494,9 @@
     "phone": "+39 0141 439294",
     "notes": "WooCommerce + FacetWP listing (HTML pages): producer from the 'produttori' taxonomy link, grape + label as wine name (the Store API has no producer). Whole shop, not only Nizza DOCG.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.77333,
+    "lon": 8.35687
   },
   {
     "id": "pv_vinodromo_al",
@@ -2369,7 +2511,9 @@
     "phone": "+39 0131 480248",
     "notes": "Shopify /products.json; vendor = producer (the shop's own vendor name is ignored).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.9148,
+    "lon": 8.61029
   },
   {
     "id": "pv_naste",
@@ -2383,7 +2527,9 @@
     "type": "enoteca",
     "notes": "Shopify /products.json; vendor = producer; sold-out variants skipped (about 40% of the catalogue is sold out).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.00369,
+    "lon": 7.65619
   },
   {
     "id": "pv_damarco_biella",
@@ -2397,7 +2543,9 @@
     "type": "enoteca",
     "notes": "OpenCart categories, ?page=N (robots.txt forbids &limit=). Producer from the brand line of each tile.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.5587,
+    "lon": 8.03773
   },
   {
     "id": "pv_vite_turchese",
@@ -2412,7 +2560,9 @@
     "phone": "+39 366 455 6744",
     "notes": "WooCommerce Store API; titles 'Producer – Wine – Year'. Distillates, tastings and boxes skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.62436,
+    "lon": 7.95513
   },
   {
     "id": "pv_vinai_borgo",
@@ -2427,7 +2577,9 @@
     "phone": "+39 0174 320173",
     "notes": "Shopify /products.json; vendor = producer.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.38893,
+    "lon": 7.82166
   },
   {
     "id": "pv_vinoso",
@@ -2442,7 +2594,9 @@
     "phone": "+39 349 080 1629",
     "notes": "Shopify /products.json; vendor = producer. Address = 'sede operativa' on the site (Corso Europa 106, Alba is the registered office).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.53088,
+    "lon": 7.94721
   },
   {
     "id": "pv_scamuzzi",
@@ -2457,7 +2611,9 @@
     "phone": "+39 015 691045",
     "notes": "WooCommerce Store API; producer from the brand / producer attribute; grappa and liqueurs skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.523,
+    "lon": 8.07518
   },
   {
     "id": "pv_gattinara",
@@ -2471,7 +2627,10 @@
     "phone": "+39 338 223 6125",
     "notes": "Next.js page /vini (all wines on one page): denomination / producer / wine / vintage / price.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.6081,
+    "lon": 8.3568,
+    "geo_approx": true
   },
   {
     "id": "pv_ragion_pura",
@@ -2485,7 +2644,9 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API; titles 'Producer – Wine'. Beer, food and accessories skipped. Address: the site only says 'Pallanza'; the street is the company address in the footer (GED srl, Possaccio) - to verify.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.95655,
+    "lon": 8.52553
   },
   {
     "id": "pv_piacere_divino",
@@ -2500,7 +2661,9 @@
     "phone": "+39 333 980 8969",
     "notes": "Flazio shop, three categories, ?page=N. robots.txt asks Crawl-delay 30: honoured (a full check takes ~10 minutes). Titles 'CODE - Wine - Producer'.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.55681,
+    "lon": 7.73264
   },
   {
     "id": "pv_inbiciveritas",
@@ -2515,7 +2678,9 @@
     "phone": "+39 0331 914025",
     "notes": "Shopify /products.json; vendor = producer; food products (typed 'Salse e sughi', 'Dolci lievitati'...) skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.71996,
+    "lon": 8.62073
   },
   {
     "id": "pv_lombardi",
@@ -2529,7 +2694,10 @@
     "notes": "Only the 'Ultimi arrivi' PDF (latest arrivals, no prices) is online: producer column on the left, wines on the right. Distillates and food skipped. Street address not found on the site (connection resets): to complete.",
     "publish": true,
     "address": "",
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.4433,
+    "lon": 8.61625,
+    "geo_approx": true
   },
   {
     "id": "pv_degustibus",
@@ -2555,7 +2723,10 @@
     "type": "enoteca",
     "notes": "WooCommerce Store API; experiences, boxes, grappa and food skipped; producer from 'Wine – Producer' titles.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.5996,
+    "lon": 8.0637,
+    "geo_approx": true
   },
   {
     "id": "pv_novello",
@@ -2569,7 +2740,9 @@
     "phone": "+39 333 872 7760",
     "notes": "HTML list on the home page: wine / producer / price (cards and detail panels deduplicated).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.58618,
+    "lon": 7.9251
   },
   {
     "id": "pv_lacantina_asti",
@@ -2584,7 +2757,9 @@
     "phone": "+39 0141 530217",
     "notes": "WooCommerce Store API of the shop becausethewine.com (whole catalogue, not only Alta Langa). Producer from the producer category / words after the vintage; grappa, liqueurs, boxes skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.90441,
+    "lon": 8.21674
   },
   {
     "id": "pv_monferrato",
@@ -2598,7 +2773,9 @@
     "type": "enoteca",
     "notes": "HTML list 'Producer | Label – price' under grape headings; '[ESAURITO]' entries dropped. The host shows a 'One moment' JS check; when it persists the fetch fails and the last rows are kept.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.13637,
+    "lon": 8.44686
   },
   {
     "id": "pv_cambusa",
@@ -2613,7 +2790,9 @@
     "phone": "+39 0323 31938",
     "notes": "WooCommerce category HTML (the Store API answers HTTP 500): producer from the product_Producer taxonomy link; about 57 pages, 1.5 s apart.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.884,
+    "lon": 8.54001
   },
   {
     "id": "pv_vinomio",
@@ -2627,7 +2806,9 @@
     "phone": "+39 338 351 4357",
     "notes": "JSON embedded in the HTML list (script#wine-data): producer, wine, table and take-away price. Take-away price used; sold-out wines skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.32536,
+    "lon": 8.41854
   },
   {
     "id": "pv_di_somma",
@@ -2642,7 +2823,9 @@
     "phone": "+39 011 953 6807",
     "notes": "Text PDF 'CODE  Wine  Producer' (no prices). Codes DI/LI/FR/SL (spirits, liqueurs...) skipped. The PDF link sits in a viewer's JSON, not in an href: when the file is renamed, update list_url.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.06786,
+    "lon": 7.51945
   },
   {
     "id": "pv_acini",
@@ -2658,7 +2841,10 @@
     "phone": "+39 375 650 8292",
     "notes": "Price list PDF behind the 3D FlipBook viewer (the fetcher reads the PDF address from the page each time). PDF dated 6 May 2025: assortment may be out of date. Unpublished: the online list dates from May 2025.",
     "publish": false,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.4186,
+    "lon": 7.55765,
+    "geo_approx": true
   },
   {
     "id": "pv_bevibene",
@@ -2672,7 +2858,9 @@
     "type": "enoteca",
     "notes": "PrestaShop categories (red, white, sparkling); titles 'Producer - Wine vintage size'.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.90587,
+    "lon": 8.18539
   },
   {
     "id": "pv_enotecamica",
@@ -2687,7 +2875,9 @@
     "phone": "+39 337 112 0058",
     "notes": "WooCommerce multi-vendor shop: producer = vendor (/store/ link) shown only in the HTML loop, so the shop pages are read. Food, vinegar and spirits skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.90611,
+    "lon": 8.24365
   },
   {
     "id": "pv_aroma_tortona",
@@ -2702,7 +2892,9 @@
     "phone": "+39 349 602 9513",
     "notes": "WooCommerce Store API; spirits, gift boxes, food skipped. Producer from 'Wine – Producer' titles, else guessed (flag).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.89563,
+    "lon": 8.86367
   },
   {
     "id": "pv_enoteca_ponte",
@@ -2717,7 +2909,9 @@
     "phone": "+39 0173 216481",
     "notes": "Shopify /products.json (whole shop); vendor = producer, ' | Producer' removed from the title; 'MG' = magnum.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.65811,
+    "lon": 7.98066
   },
   {
     "id": "pv_pickup",
@@ -2732,7 +2926,9 @@
     "phone": "+39 0174 529390",
     "notes": "Shopify /products.json; vendor = producer; sold-out products skipped (online availability, not shelf).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 44.41983,
+    "lon": 7.85434
   },
   {
     "id": "pv_avvelenata",
@@ -2746,7 +2942,9 @@
     "type": "wine bar",
     "notes": "Shopify /products.json. The vendor is the shop itself and titles are 'Producer Wine' with no separator: producer guessed from the list (flag producer_guess). Sold-out and events skipped.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.56649,
+    "lon": 8.04554
   },
   {
     "id": "pv_rivoldrink",
@@ -2761,7 +2959,9 @@
     "phone": "+39 011 959 3245",
     "notes": "WooCommerce Store API limited to the 'vini' and 'bollicine' categories (the whole shop has >6000 products, mostly spirits). Titles 'Producer Wine': producer guessed from repeated prefixes (flag). Shelf availability to verify.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.06488,
+    "lon": 7.53515
   },
   {
     "id": "pv_enoteca_caluso",
@@ -2776,7 +2976,9 @@
     "phone": "+39 011 983 1771",
     "notes": "WooCommerce Store API (whole shop; out-of-stock skipped). Upper-case titles 'DENOMINATION YEAR LABEL PRODUCER': producer guessed after the vintage (flag).",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.30338,
+    "lon": 7.88934
   },
   {
     "id": "pv_griglia22",
@@ -2790,7 +2992,9 @@
     "phone": "+39 333 205 7538",
     "notes": "Restaurant (owner's choice); the site confirms take-away for every bottle (take-away price to verify: list prices are the dining-room ones). HTML: wine / 'abv, vintage, Producer.' / price.",
     "publish": true,
-    "group": "piemonte"
+    "group": "piemonte",
+    "lat": 45.46789,
+    "lon": 7.8977
   },
   {
     "id": "pv_dal_zovo",
@@ -2831,7 +3035,9 @@
     "phone": "+39 388 724 9430",
     "notes": "Restaurant (owner's choice), asporto da verificare. Dining-room prices. Host shows a 'One moment' check: fetcher waits and retries once. Spirits skipped.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44687,
+    "lon": 10.98933
   },
   {
     "id": "pv_duca",
@@ -2845,7 +3051,9 @@
     "phone": "+39 045 594474",
     "notes": "Restaurant (owner's choice), asporto da verificare. Plain lines 'Wine Producer' without prices or separator: producer guessed (flag producer_guess on every row).",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44345,
+    "lon": 10.99939
   },
   {
     "id": "pv_giulietta_romeo",
@@ -2859,7 +3067,9 @@
     "phone": "+39 045 800 9177",
     "notes": "Restaurant (owner's choice), asporto da verificare. Same layout as Osteria al Duca: no prices, producer guessed (flag).",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44431,
+    "lon": 10.998
   },
   {
     "id": "pv_ostinati",
@@ -2875,7 +3085,9 @@
     "phone": "+39 389 293 1887",
     "notes": "Restaurant (owner's choice), asporto da verificare. 8-page text PDF from April 2024 still linked by the site: current assortment to verify. Dining-room prices. Unpublished: the online list dates from April 2024.",
     "publish": false,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.43598,
+    "lon": 10.99073
   },
   {
     "id": "pv_yard",
@@ -2890,7 +3102,9 @@
     "phone": "+39 045 464 5069",
     "notes": "Restaurant (owner's choice), asporto da verificare. 85-page text PDF; producer from the 'PRODUCER – Place' headings; by-the-glass section skipped. The menu page links several Wix PDFs with opaque names, so no pdf_link_pattern: update list_url when the list is replaced.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44125,
+    "lon": 10.99197
   },
   {
     "id": "pv_maddalene",
@@ -2904,7 +3118,9 @@
     "phone": "+39 371 325 1770",
     "notes": "Squarespace page: 'Wine vintage' / 'Producer, Zone' / take-away / table price. Take-away price used. Entries marked [IN ARRIVO] still listed (wine name = '[IN ARRIVO]' rows are few).",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.43944,
+    "lon": 11.01417
   },
   {
     "id": "pv_la_veronese",
@@ -2919,7 +3135,9 @@
     "phone": "+39 366 345 4382",
     "notes": "WooCommerce Store API (whole shop); producer from the brand; tastings, oil, vinegar, spirits skipped. Pick-up of single bottles to verify.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44825,
+    "lon": 11.00052
   },
   {
     "id": "pv_emporio_divino",
@@ -2934,7 +3152,9 @@
     "phone": "+39 045 801 2218",
     "notes": "Shopify /products.json; vendor is the shop, producer = last part of 'Wine - ... - Producer'. Boxes skipped. Shelf availability to verify.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.4356,
+    "lon": 10.99824
   },
   {
     "id": "pv_carducci",
@@ -2950,7 +3170,9 @@
     "phone": "+39 045 803 0604",
     "notes": "Restaurant (owner's choice), asporto da verificare. 120-page text PDF (October 2026): wine | producer | label | vintage | price. Dining-room prices.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44188,
+    "lon": 11.00414
   },
   {
     "id": "pv_oste_scuro",
@@ -2964,7 +3186,9 @@
     "type": "ristorante",
     "notes": "Restaurant (owner's choice), asporto da verificare. 95-page text PDF (October 2026). In the Champagne pages the producer opens the wine column: guessed (flag). The PDF is on Shopify's CDN with a version parameter: update list_url when the venue uploads a new list.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.43833,
+    "lon": 10.98768
   },
   {
     "id": "pv_pompiere",
@@ -2979,7 +3203,9 @@
     "phone": "+39 045 803 0537",
     "notes": "Restaurant (owner's choice), asporto da verificare. 45-page text PDF: wine | producer | vintage | price.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44195,
+    "lon": 10.99794
   },
   {
     "id": "pv_iris",
@@ -2995,7 +3221,9 @@
     "phone": "+39 045 415 8021",
     "notes": "Restaurant (owner's choice), asporto da verificare. The cantina page now links the October 2026 list (CARTA-VINI-OTT26.pdf), newer than the July file in the owner's list; pdf_link_pattern follows future renames. Lines 'Wine Vintage Producer Price' split on the vintage; the PDF text layer breaks some words and vintages ('20 22'), vintages repaired, a few names keep stray spaces.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.43984,
+    "lon": 11.0001
   },
   {
     "id": "pv_verona_antica",
@@ -3008,7 +3236,9 @@
     "type": "ristorante",
     "notes": "Restaurant (owner's choice), asporto da verificare (the Bottega at no. 12/A sells take-away). Free-text lines: producer guessed (flag). NOT PUBLISHED: only 42 rows and the producer is guessed from free text (several wrong splits such as 'Ex dry', 'Bio'); below the owner's bar of 40 reliable wine+producer pairs.",
     "publish": false,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.4438,
+    "lon": 11.00055
   },
   {
     "id": "pv_fregola",
@@ -3023,7 +3253,9 @@
     "phone": "+39 045 961 9763",
     "notes": "Restaurant (owner's choice), asporto da verificare. 10-page PDF 'Wine Producer price' with no separator: producer guessed from repeated names (flag); test row skipped.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.44349,
+    "lon": 11.00042
   },
   {
     "id": "pv_bottega_vino",
@@ -3036,7 +3268,9 @@
     "type": "ristorante",
     "notes": "Restaurant / historic wine bar (owner's choice), asporto da verificare. EnoWeb digital list (generic enoweb importer); several vintages and formats per wine.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.4416,
+    "lon": 10.99711
   },
   {
     "id": "pv_monte_baldo",
@@ -3051,6 +3285,1408 @@
     "phone": "+39 045 803 0579",
     "notes": "Restaurant / wine bar (owner's choice); take-away and delivery confirmed on the site. 12-page PDF dated November 2024, no prices: vintages and availability to verify. Unpublished: the online list dates from November 2024.",
     "publish": false,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.4446,
+    "lon": 10.99694
+  },
+  {
+    "id": "cs_trimani",
+    "name": "Trimani",
+    "page_url": "https://www.trimani.com/",
+    "list_url": "https://www.trimani.com/",
+    "importer": "trimani",
+    "fetcher": "trimani",
+    "city": "Roma",
+    "address": "Via Goito 20, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 446 9661",
+    "notes": "ASP catalogue (Markonet): one search per wine type kept in the session, pages elenco_articoli.asp?pag=N; names start with the producer (learnt from the list, flagged producer_guess). Some lines say 'disponibile su assegnazione'.",
+    "publish": true,
+    "census_n": "38",
+    "group": "roma",
+    "lat": 41.90626,
+    "lon": 12.50031
+  },
+  {
+    "id": "cs_costantini",
+    "name": "Enoteca Piero Costantini",
+    "page_url": "https://enotecacostantinipiero.it/",
+    "list_url": "https://enotecacostantinipiero.it/211-vini-rossi | https://enotecacostantinipiero.it/212-vini-bianchi | https://enotecacostantinipiero.it/151-Champagne | https://enotecacostantinipiero.it/186-Franciacorta | https://enotecacostantinipiero.it/185-Prosecco | https://enotecacostantinipiero.it/187-Spumanti",
+    "importer": "ps16",
+    "fetcher": "ps16",
+    "city": "Roma",
+    "address": "Piazza Cavour 16B, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 321 3210",
+    "notes": "PrestaShop 1.6 category pages (20 per page, ~200 pages, robots forbids n=/orderby=). No producer field: titles 'Appellation Producer Label 2021 0,75 lt.', producer = recurring word run after the appellation (producer_guess).",
+    "publish": true,
+    "census_n": "39",
+    "group": "roma",
+    "lat": 41.90557,
+    "lon": 12.47086
+  },
+  {
+    "id": "cs_vigneto",
+    "name": "Enoteca Vigneto",
+    "page_url": "https://www.enotecavigneto.it/",
+    "list_url": "https://drive.google.com/file/d/1zxlw1Y7RYlGev-NcEaCZSt0nl8Yh_6oi/view?usp=sharing",
+    "importer": null,
+    "city": "Roma",
+    "address": "Piazza dei Condottieri 26-27, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 2171 0136",
+    "notes": "SKIPPED: the take-away list (47-page PDF) is only on Google Drive and drive.google.com robots.txt disallows the download path (/uc). Same situation as 'nombra' in sources.json, which runs only by an explicit owner exception (ignore_robots). If Paolo grants the exception: list_url https://drive.google.com/uc?export=download&id=1zxlw1Y7RYlGev-NcEaCZSt0nl8Yh_6oi, pdf_link_pattern 'drive\\\\.google\\\\.com/file/d/', importer to be chosen after a look at the text (not downloaded).",
+    "publish": false,
+    "census_n": "40",
+    "group": "roma"
+  },
+  {
+    "id": "cs_vinice",
+    "name": "Vinice",
+    "page_url": "https://www.viniceenoteca.it/negozio/",
+    "list_url": "https://www.viniceenoteca.it/negozio/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Roma",
+    "address": "Via Budapest 19-21, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 6922 8519",
+    "notes": "WooCommerce Store API (generic woo_store).",
+    "publish": true,
+    "census_n": "41",
+    "group": "roma",
+    "lat": 41.82224,
+    "lon": 12.44872
+  },
+  {
+    "id": "cs_angolo_divino",
+    "name": "L'Angolo Divino",
+    "page_url": "https://www.angolodivino.it/vino-etichette-selezione-naturali-biologico/",
+    "list_url": "https://www.angolodivino.it/vino-etichette-selezione-naturali-biologico/",
+    "importer": "region_price_lines",
+    "fetcher": "divi_links",
+    "city": "Roma",
+    "address": "Via dei Balestrari 12, Roma",
+    "type": "wine bar",
+    "phone": "+39 06 686 4413",
+    "notes": "'Asporto' pages, one per region (links only in Divi et_link_options_data). Lines 'Wine “Label” Az. Producer 2019 (nat) € 40,00'; 'non disponibile' lines skipped. Take-away list.",
+    "publish": true,
+    "census_n": "63",
+    "group": "roma",
+    "lat": 41.89468,
+    "lon": 12.47221
+  },
+  {
+    "id": "cs_cardeto",
+    "name": "Enoteca Cardèto",
+    "page_url": "https://www.enoteca-cardeto.com/altri-vini/",
+    "list_url": "https://www.enoteca-cardeto.com/altri-vini/",
+    "importer": "data_cantina_cards",
+    "city": "Roma",
+    "address": "Via di Tor Vergata 10, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 2076 2231",
+    "notes": "HTML catalogue cards with data-cantina (producer). No prices online. The WooCommerce Store API is disallowed by robots.txt, so it is not used.",
+    "publish": true,
+    "census_n": "65",
+    "group": "roma",
+    "lat": 41.86197,
+    "lon": 12.62106
+  },
+  {
+    "id": "cs_armellini",
+    "name": "Enoteca Armellini",
+    "page_url": "https://www.enoteca-armellini.it/menu",
+    "list_url": "https://www.enoteca-armellini.it/menu",
+    "importer": "schema_menu",
+    "city": "Roma",
+    "address": "Piazza Mariano Armellini 15, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 8379 4671",
+    "notes": "schema.org Menu (JSON-LD) of the evening list: 'Wine “Label” Producer — Region'; producer at the end, guessed (producer_guess); 'Champagne'/'Franciacorta' lines with the producer first stay without producer. By-the-glass section skipped. Shelf bottles also sold at shop price (+8 € service on site).",
+    "publish": true,
+    "census_n": "66",
+    "group": "roma",
+    "lat": 41.91848,
+    "lon": 12.52283
+  },
+  {
+    "id": "cs_la_rocca_prati",
+    "name": "Enoteca La Rocca in Prati",
+    "page_url": "https://www.enotecalaroccainprati.it/shop/",
+    "list_url": "https://www.enotecalaroccainprati.it/shop/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Roma",
+    "address": "Via Cipro 75, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 9414 7985",
+    "notes": "WooCommerce Store API. NOT PUBLISHED: only ~24 wines with name + producer online (owner's minimum is 40).",
+    "publish": false,
+    "census_n": "67",
+    "group": "roma",
+    "lat": 41.90606,
+    "lon": 12.44567
+  },
+  {
+    "id": "cs_ambrogio",
+    "name": "Enoteca Ambrogio",
+    "page_url": "https://enotecambrogio.com/collections/all",
+    "list_url": "https://enotecambrogio.com/collections/all",
+    "importer": "shopify_title",
+    "fetcher": "shopify",
+    "city": "Siena",
+    "address": "Via Pantaneto 72, Siena",
+    "type": "enoteca",
+    "notes": "Shopify; vendor is the shop itself, producer taken from the title ('Wine – Producer', recurring suffixes, else the words after the appellation, producer_guess). Tastings/gift items filtered.",
+    "publish": true,
+    "census_n": "177",
+    "group": "toscana",
+    "lat": 43.31789,
+    "lon": 11.3353
+  },
+  {
+    "id": "cs_di_piazza",
+    "name": "Enoteca di Piazza",
+    "page_url": "https://enotecadipiazza.com/negozio/",
+    "list_url": "https://enotecadipiazza.com/negozio/",
+    "importer": null,
+    "city": "Montalcino",
+    "address": "Piazza Garibaldi 4, Montalcino",
+    "type": "enoteca",
+    "phone": "+39 0577 848104",
+    "notes": "SKIPPED: the shop pages answer with a bot-challenge page ('One moment, please') and the Store API returns HTTP 500. Parser ready if it opens: importer woo_loop, fetcher woo_loop.",
+    "publish": false,
+    "census_n": "178",
+    "group": "toscana"
+  },
+  {
+    "id": "cs_san_giorgio",
+    "name": "Enoteca San Giorgio",
+    "page_url": "https://enotecamontalcino.it/",
+    "list_url": "https://enotecamontalcino.it/it/vendita/brunello-di-montalcino-p1 | https://enotecamontalcino.it/it/vendita/brunello-di-montalcino-riserva-p2 | https://enotecamontalcino.it/it/vendita/brunello-riserva-selezione-p3 | https://enotecamontalcino.it/it/vendita/rosso-di-montalcino-p4 | https://enotecamontalcino.it/it/vendita/rosso-di-montalcino-selezione-p5 | https://enotecamontalcino.it/it/vendita/santantimo-doc-p6 | https://enotecamontalcino.it/it/vendita/moscadello-di-montalcino-p7 | https://enotecamontalcino.it/it/vendita/vini-di-montalcino-igt-p8 | https://enotecamontalcino.it/it/vendita/vino-rosso-p30 | https://enotecamontalcino.it/it/vendita/vino-bianco-p31 | https://enotecamontalcino.it/it/vendita/vino-ros-p32 | https://enotecamontalcino.it/it/vendita/vino-passito-p50 | https://enotecamontalcino.it/it/vendita/bollicine-p51",
+    "importer": "offer_cards",
+    "fetcher": "paged",
+    "city": "Montalcino",
+    "address": "Via Soccorso Saloni 7, Montalcino",
+    "type": "enoteca",
+    "phone": "+39 348 784 3689",
+    "notes": "Shop category pages (cards 'Label 2020 Producer / Appellation', size, price). When the card shows only 'Estate 2020' the estate is taken as producer (producer_guess).",
+    "publish": true,
+    "census_n": "179",
+    "group": "toscana",
+    "lat": 43.05664,
+    "lon": 11.49154
+  },
+  {
+    "id": "cs_grotta_brunello",
+    "name": "Grotta del Brunello",
+    "page_url": "https://www.grottadelbrunello.it/enoteca-grotta-del-brunello",
+    "list_url": "https://www.grottadelbrunello.it/brunello-di-montalcino?limit=100 | https://www.grottadelbrunello.it/vini-rossi?limit=100 | https://www.grottadelbrunello.it/vini-bianchi-e-rosati?limit=100",
+    "importer": "opencart_grid",
+    "fetcher": "paged",
+    "city": "Montalcino",
+    "address": "Via Costa Garibaldi 3, Montalcino",
+    "type": "enoteca",
+    "phone": "+39 0577 847177",
+    "notes": "OpenCart category grids; names 'Brunello di Montalcino D.O.C.G. Producer' -> producer at the end (producer_guess). No vintages in the names.",
+    "publish": true,
+    "census_n": "180",
+    "group": "toscana",
+    "lat": 43.0674,
+    "lon": 11.5184,
+    "geo_approx": true
+  },
+  {
+    "id": "cs_pierangioli",
+    "name": "Enoteca Pierangioli",
+    "page_url": "https://www.enotecapierangioli.com/i-nostri-vini/",
+    "list_url": "https://www.enotecapierangioli.com/i-nostri-vini/",
+    "importer": "woo_plus",
+    "fetcher": "woo_store",
+    "city": "Montalcino",
+    "address": "Piazza del Popolo 16, Montalcino",
+    "type": "enoteca",
+    "phone": "+39 0577 849113",
+    "notes": "WooCommerce Store API; titles are only the appellation ('BRUNELLO DI MONTALCINO'): producer from the product slug (flag producer_from_slug, may include the label). Gift boxes filtered.",
+    "publish": true,
+    "census_n": "181",
+    "group": "toscana",
+    "lat": 43.05857,
+    "lon": 11.4899
+  },
+  {
+    "id": "cs_casa_porciatti",
+    "name": "Casa Porciatti",
+    "page_url": "https://casaporciatti.it/shop/negozio/",
+    "list_url": "https://casaporciatti.it/shop/negozio/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Radda in Chianti",
+    "address": "Piazza IV Novembre 1, Radda in Chianti",
+    "type": "enoteca",
+    "phone": "+39 0577 738055",
+    "notes": "WooCommerce Store API with a producer attribute (generic woo_store). Access was reported intermittent; it worked at the test.",
+    "publish": true,
+    "census_n": "182",
+    "group": "toscana",
+    "lat": 43.48635,
+    "lon": 11.37255,
+    "geo_approx": true
+  },
+  {
+    "id": "cs_meucci",
+    "name": "Enoteca Meucci",
+    "page_url": "https://enotecameucci.it/it/l-enoteca.html",
+    "list_url": "https://enotecameucci.it/it/shop/italia.html?page={page} | https://enotecameucci.it/it/shop/francia.html?page={page}",
+    "importer": "vino_shop_cards",
+    "fetcher": "paged",
+    "city": "Cortona",
+    "address": "Località Riccio 71, Cortona",
+    "type": "enoteca",
+    "phone": "+39 333 196 5439",
+    "notes": "NOT RUNNING YET: the shop pages answer with more than 100 HTTP headers and python requests (http.client) refuses the response ('got more than 100 headers'); curl reads them fine. Parser tested on a page saved with curl (cards with producer, appellation, price, size). Needs a fetch path that tolerates the headers (e.g. raising http.client._MAXHEADERS in the fetcher) - owner/dev decision. Shop pages (GET form, ?page=N, 12 wines per page; capped at 60 pages per country by the shared MAX_PAGES). Use the host without www: www.enotecameucci.it answers with >100 HTTP headers and requests refuses it.",
+    "publish": false,
+    "census_n": "183",
+    "group": "toscana",
+    "lat": 43.26425,
+    "lon": 12.0291,
+    "geo_approx": true
+  },
+  {
+    "id": "cs_molesini",
+    "name": "Molesini Market",
+    "page_url": "https://www.molesini-market.com/winestore_it.php",
+    "list_url": "https://www.molesini-market.com/search-results_it.php?cat=1 | https://www.molesini-market.com/search-results_it.php?cat=2 | https://www.molesini-market.com/search-results_it.php?cat=3 | https://www.molesini-market.com/search-results_it.php?cat=4 | https://www.molesini-market.com/search-results_it.php?cat=5",
+    "importer": "class_cells_table",
+    "fetcher": "paged",
+    "city": "Cortona",
+    "address": "Piazza della Repubblica 22, Cortona",
+    "type": "enoteca",
+    "phone": "+39 0575 62544",
+    "notes": "Category result tables (white, red, rosé, sparkling, vin santo; spirits excluded) with separate wine / price / vintage / producer columns.",
+    "publish": true,
+    "census_n": "184",
+    "group": "toscana",
+    "lat": 43.27495,
+    "lon": 11.98535
+  },
+  {
+    "id": "cs_vanni",
+    "name": "Enoteca Vanni",
+    "page_url": "https://www.enotecavanni.it/negozio/",
+    "list_url": "https://www.enotecavanni.it/negozio/",
+    "importer": "div_table_shop",
+    "fetcher": "paged",
+    "city": "Lucca",
+    "address": "Piazza San Salvatore 7, Lucca",
+    "type": "enoteca",
+    "phone": "+39 0583 491902",
+    "notes": "WooCommerce with a custom table loop (colour | producer | wine | price | region), pages followed by the next link. The site warns the catalogue is being updated: prices/availability to be rechecked. One connection reset at the first try; worked on retry.",
+    "publish": true,
+    "census_n": "185",
+    "group": "toscana",
+    "lat": 43.84406,
+    "lon": 10.50259
+  },
+  {
+    "id": "cs_stelt",
+    "name": "STELT",
+    "page_url": "https://tomkat.it/en/pages/stelt",
+    "list_url": "https://steltwines.com/collections/all",
+    "importer": "shopify",
+    "fetcher": "shopify",
+    "city": "Lucca",
+    "address": "Via Borgo Giannotti 305, Lucca",
+    "type": "enoteca",
+    "notes": "Shopify (generic): vendor = producer. Online orders can be collected at the shop.",
+    "publish": true,
+    "census_n": "186",
+    "group": "toscana",
+    "lat": 43.85106,
+    "lon": 10.50718
+  },
+  {
+    "id": "cs_tomkat",
+    "name": "Tomkat",
+    "page_url": "https://tomkat.it/en/pages/carta-dei-vini",
+    "list_url": "https://tomkat.it/en/pages/carta-dei-vini",
+    "importer": "tomkat_list",
+    "city": "Lucca",
+    "address": "Via Calderia 12, Lucca",
+    "type": "wine bar",
+    "notes": "Wine list in a Shopify page section ('Producer – Wine 2023', price, grapes). Take-away purchase confirmed by the venue (via STELT); prices shown are the list prices, a take-away price is not published.",
+    "publish": true,
+    "census_n": "187",
+    "group": "toscana",
+    "lat": 43.84371,
+    "lon": 10.50249
+  },
+  {
+    "id": "cs_sergio",
+    "name": "Enoteca Sergio",
+    "page_url": "https://www.enotecasergio.it/a-casa-tua/",
+    "list_url": "https://www.enotecasergio.it/categorie/vini-rossi/?pagina={page0} | https://www.enotecasergio.it/categorie/vini-bianchi/?pagina={page0} | https://www.enotecasergio.it/categorie/vini-rosati/?pagina={page0} | https://www.enotecasergio.it/categorie/bollicine/?pagina={page0} | https://www.enotecasergio.it/categorie/vini-dolci/?pagina={page0}",
+    "importer": "card_body_shop",
+    "fetcher": "paged",
+    "city": "Viareggio",
+    "address": "Via Giuseppe Zanardelli 151/A, Viareggio",
+    "type": "enoteca",
+    "phone": "+39 0584 963750",
+    "notes": "Category pages '?pagina=N' (0-based) with producer, wine, size, appellation, price.",
+    "publish": true,
+    "census_n": "188",
+    "group": "toscana",
+    "lat": 43.86975,
+    "lon": 10.24784
+  },
+  {
+    "id": "cs_bacchus",
+    "name": "Bacchus Enoteca",
+    "page_url": "https://bacchusenoteca.com/",
+    "list_url": "https://bacchusenoteca.com/collections/vini",
+    "importer": "shopify_vendor",
+    "fetcher": "shopify",
+    "city": "Pisa",
+    "address": "Via Mascagni 1, Pisa",
+    "type": "enoteca",
+    "phone": "+39 050 500560",
+    "notes": "Shopify collection 'Vini' (generic shopify_vendor: vendor = producer). Availability may differ from the shop in real time.",
+    "publish": true,
+    "census_n": "189",
+    "group": "toscana",
+    "geo_approx": true,
+    "lat": 43.66575,
+    "lon": 10.3624
+  },
+  {
+    "id": "cs_barderi",
+    "name": "Enoteca Barderi",
+    "page_url": "https://barderi.it/",
+    "list_url": "https://barderi.it/collections/all",
+    "importer": "shopify_title",
+    "fetcher": "shopify",
+    "city": "Pontedera",
+    "address": "Piazza Concordia 7/8, Pontedera",
+    "type": "enoteca",
+    "phone": "+39 0587 52049",
+    "notes": "Shopify; wines have the shop as vendor, producer taken from the title (producer_guess on many rows). Spirits/accessories filtered.",
+    "publish": true,
+    "census_n": "190",
+    "group": "toscana",
+    "lat": 43.66494,
+    "lon": 10.63919
+  },
+  {
+    "id": "cs_tognoni",
+    "name": "Enoteca Tognoni",
+    "page_url": "https://www.enotecatognoni.com/negozio/",
+    "list_url": "https://www.enotecatognoni.com/negozio/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Castagneto Carducci",
+    "address": "Via Lauretta 5, Castagneto Carducci",
+    "type": "enoteca",
+    "phone": "+39 393 715 1781",
+    "notes": "WooCommerce Store API with producer attribute. Bolgheri is a frazione of Castagneto Carducci. Few vintages in titles.",
+    "publish": true,
+    "census_n": "191",
+    "group": "toscana",
+    "lat": 43.17285,
+    "lon": 10.6095,
+    "geo_approx": true
+  },
+  {
+    "id": "cs_imieivini",
+    "name": "Enoteca Morelli / I Miei Vini",
+    "page_url": "https://www.enotecamorellisergio.it/home.html",
+    "list_url": "https://imieivini.it/shop/",
+    "importer": "woo_plus",
+    "fetcher": "woo_store",
+    "city": "Livorno",
+    "address": "Via Uberto Mondolfi 57, Livorno",
+    "type": "enoteca",
+    "phone": "+39 0586 502308",
+    "notes": "WooCommerce Store API ('Producer – Wine 2025' titles). The host sometimes answers a bot challenge to fast sequences: the first test run was blocked, the second (1.5 s pacing) went through.",
+    "publish": true,
+    "census_n": "192",
+    "group": "toscana",
+    "lat": 43.50293,
+    "lon": 10.32774
+  },
+  {
+    "id": "cs_scansanese",
+    "name": "Enoteca Scansanese",
+    "page_url": "https://enotecascansanese.com/33-vini",
+    "list_url": "https://enotecascansanese.com/33-vini",
+    "importer": null,
+    "city": "Scansano",
+    "address": "Via XX Settembre 15/17, Scansano",
+    "type": "enoteca",
+    "notes": "SKIPPED: every page answers with a bot-challenge page ('One moment, please'). PrestaShop: generic prestashop importer/fetcher should fit once reachable.",
+    "publish": false,
+    "census_n": "193",
+    "group": "toscana"
+  },
+  {
+    "id": "cs_da_david",
+    "name": "Enoteca da David",
+    "page_url": "https://enotecadadavid.it/servizi/",
+    "list_url": "https://enotecadadavid.it/categoria-prodotto/vini-rossi/",
+    "importer": "woo_plus",
+    "fetcher": "woo_store",
+    "city": "Pistoia",
+    "address": "Via Giosuè Carducci 37, Pistoia",
+    "type": "enoteca",
+    "phone": "+39 0573 25600",
+    "notes": "WooCommerce Store API (whole shop, ~1,500 products; spirits filtered). woo_plus tidies trailing commas of 'WINE 2022, PRODUCER' titles.",
+    "publish": true,
+    "census_n": "194",
+    "group": "toscana",
+    "lat": 43.87823,
+    "lon": 10.76772
+  },
+  {
+    "id": "cs_divina_enoteca",
+    "name": "La Divina Enoteca",
+    "page_url": "https://ladivinaenoteca.it/prodotti/vini",
+    "list_url": "https://ladivinaenoteca.it/prodotti/vini",
+    "importer": null,
+    "city": "Firenze",
+    "address": "Via Panicale 19/R, Firenze",
+    "type": "enoteca",
+    "notes": "SKIPPED: every page (also robots.txt) answers HTTP 403 to the bot.",
+    "publish": false,
+    "census_n": "195",
+    "group": "toscana"
+  },
+  {
+    "id": "cs_gambi",
+    "name": "Enoteca Gambi",
+    "page_url": "https://www.enotecagambi.it/c/vini-pregiati/vini-bianchi-italiani/",
+    "list_url": "https://www.enotecagambi.it/c/vini-pregiati/vini-bianchi-italiani/",
+    "importer": "woo_plus",
+    "fetcher": "woo_store",
+    "city": "Firenze",
+    "address": "Via Senese 21/R, Firenze",
+    "type": "enoteca",
+    "phone": "+39 055 012 1545",
+    "notes": "WooCommerce Store API (~5,300 products = Italian + English copies; woo_plus drops the copies). HTML pages answered 503 at the probe, the API worked. Producer guessed from title/description (producer_guessed) on most rows: quality medium.",
+    "publish": true,
+    "census_n": "196",
+    "group": "toscana",
+    "lat": 43.7597,
+    "lon": 11.24156
+  },
+  {
+    "id": "cs_alessi",
+    "name": "Enoteca Alessi",
+    "page_url": "https://www.enotecaalessi.it/pages/enoteca-alessi",
+    "list_url": "https://www.enotecaalessi.it/collections/vini",
+    "importer": "shopify_title",
+    "fetcher": "shopify",
+    "city": "Firenze",
+    "address": "Via delle Oche 27R, Firenze",
+    "type": "enoteca",
+    "phone": "+39 055 214966",
+    "notes": "Shopify collection 'Vini' (~2,500); vendor is the shop, titles 'PRODUCER WINE 2020' -> producer learnt from repeated prefixes. Shelf stock to be checked.",
+    "publish": true,
+    "census_n": "197",
+    "group": "toscana",
+    "lat": 43.7722,
+    "lon": 11.25586
+  },
+  {
+    "id": "cs_bussotti",
+    "name": "Enoteca Bussotti",
+    "page_url": "https://www.enotecabussotti.it/e-shop-enoteca/",
+    "list_url": "https://www.enotecabussotti.it/?pdf-catalog=full",
+    "importer": "upper_mid_pdf",
+    "is_pdf": true,
+    "city": "Firenze",
+    "address": "Via San Gallo 161R, Firenze",
+    "type": "enoteca",
+    "phone": "+39 055 483091",
+    "notes": "54-page text PDF generated by the shop ('APPELLATION PRODUCER LABEL 2021 € 11,00', region headings). No producer column: producer = recurring word run after the appellation (producer_guess), medium quality.",
+    "publish": true,
+    "census_n": "198",
+    "group": "toscana",
+    "lat": 43.78187,
+    "lon": 11.2601
+  },
+  {
+    "id": "cs_obsequium",
+    "name": "Obsequium",
+    "page_url": "https://www.obsequium.it/it/shop-online-2/",
+    "list_url": "https://www.obsequium.it/it/shop-online-2/page:{page}/",
+    "importer": "entry_cards_shop",
+    "fetcher": "paged",
+    "city": "Firenze",
+    "address": "Borgo San Jacopo 17/39, Firenze",
+    "type": "enoteca",
+    "phone": "+39 055 216849",
+    "notes": "Shop pages '/page:N/' with appellation, wine and producer (link to the producer page) and price. Accessories skipped.",
+    "publish": true,
+    "census_n": "199",
+    "group": "toscana",
+    "lat": 43.7679,
+    "lon": 11.25126
+  },
+  {
+    "id": "cs_4leoni",
+    "name": "Enoteca 4 Leoni",
+    "page_url": "https://www.4leoni.it/wine-shop-online-4-leoni/",
+    "list_url": "https://www.4leoni.it/categoria-prodotto/tipo/vino-rosso/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Firenze",
+    "address": "Via dello Sprone 15/R, Firenze",
+    "type": "enoteca",
+    "phone": "+39 055 493 9246",
+    "notes": "WooCommerce Store API (generic woo_store; promo boxes filtered).",
+    "publish": true,
+    "census_n": "200",
+    "group": "toscana",
+    "lat": 43.76738,
+    "lon": 11.25038
+  },
+  {
+    "id": "cs_vineria_moderna",
+    "name": "Vineria Moderna",
+    "page_url": "https://www.vineriamoderna.it/",
+    "list_url": "https://www.vineriamoderna.it/vini-rossi?page={page} | https://www.vineriamoderna.it/vini-bianchi?page={page} | https://www.vineriamoderna.it/vini-rosati?page={page} | https://www.vineriamoderna.it/bollicine?page={page} | https://www.vineriamoderna.it/champagne?page={page} | https://www.vineriamoderna.it/spumanti?page={page} | https://www.vineriamoderna.it/vini-dolci?page={page}",
+    "importer": "gridbox_store",
+    "fetcher": "paged",
+    "city": "Firenze",
+    "address": "Via Arnolfo 13/A, Firenze",
+    "type": "enoteca",
+    "phone": "+39 055 286203",
+    "notes": "Joomla Gridbox store: category pages '?page=N', producer = 'aziende' category of each product. In-shop availability to be checked.",
+    "publish": true,
+    "census_n": "201",
+    "group": "toscana",
+    "lat": 43.76673,
+    "lon": 11.27615
+  },
+  {
+    "id": "cs_marconcini",
+    "name": "Enoteca Marconcini",
+    "page_url": "https://www.enotecamarconcini.it/condizioni-di-vendita.php",
+    "list_url": "https://www.enotecamarconcini.it/catalogo-prodotti/5-13-13/Vini-Rossi.html | https://www.enotecamarconcini.it/catalogo-prodotti/5-10-10/Vini-Bianchi.html | https://www.enotecamarconcini.it/catalogo-prodotti/5-12-12/Vini-Ros--.html | https://www.enotecamarconcini.it/catalogo-prodotti/5-14-14/Spumanti-e-Champagne.html | https://www.enotecamarconcini.it/catalogo-prodotti/5-11-11/Vini-da-Dessert.html",
+    "importer": "brand_class_tiles",
+    "fetcher": "paged",
+    "city": "Firenze",
+    "address": "Via dell'Ariento, Firenze",
+    "type": "enoteca",
+    "phone": "+39 055 284771",
+    "notes": "Catalogue tiles: producer from the tile's brand class, price from data-price. Shop at Mercato Centrale (spazi 84-88) / Via dell'Ariento: no house number on the site, to be completed before geocoding.",
+    "publish": true,
+    "census_n": "202",
+    "group": "toscana",
+    "lat": 43.77576,
+    "lon": 11.25336
+  },
+  {
+    "id": "cs_bstation",
+    "name": "B-Station",
+    "page_url": "https://www.bstation.it/enoteca-firenze-vendita-vini/",
+    "list_url": "https://menu.bstation.it/",
+    "importer": null,
+    "city": "Firenze",
+    "address": "Via Romana 126/R, Firenze",
+    "type": "wine bar",
+    "phone": "+39 055 224077",
+    "notes": "SKIPPED: menu.bstation.it robots.txt disallows the whole site to our bot.",
+    "publish": false,
+    "census_n": "203",
+    "group": "toscana"
+  },
+  {
+    "id": "cs_violetta",
+    "name": "Enoteca Violetta",
+    "page_url": "https://thehoxton.com/it/italy/florence/enoteca-violetta-bar/",
+    "list_url": "https://thehoxton.com/wp-content/uploads/sites/5/2025/01/EV-Wine-List-Autunno-2026.pdf",
+    "importer": "comma_pdf",
+    "is_pdf": true,
+    "pdf_link_pattern": "EV-Wine-List.*\\.pdf",
+    "city": "Firenze",
+    "address": "Via San Gallo 97, Firenze",
+    "type": "wine bar",
+    "phone": "+39 055 098 6070",
+    "notes": "24-page text PDF 'Producer, Wine  price' + 'vintage, grapes'; 'By the Glass' sections skipped, 'By the Bottle' kept. On-site prices; take-away not verified (asporto da verificare). Seasonal file name: rediscovered from the page.",
+    "publish": true,
+    "census_n": "204",
+    "group": "toscana",
+    "lat": 43.78224,
+    "lon": 11.26054
+  },
+  {
+    "id": "cs_angolo_del_mare",
+    "name": "L'Angolo del Mare",
+    "page_url": "https://www.langolodelmare.com/site/vini.php",
+    "list_url": "https://www.langolodelmare.com/site/vini.php",
+    "importer": null,
+    "city": "Firenze",
+    "address": "Viale Edmondo De Amicis 1/R, Firenze",
+    "type": "ristorante",
+    "phone": "+39 055 626 6019",
+    "notes": "SKIPPED: the HTML list gives wine names without producers; the PDF with producers (/app/admin/vini/vini-pdf.php) is disallowed by robots.txt. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": false,
+    "census_n": "205",
+    "group": "toscana"
+  },
+  {
+    "id": "cs_risanamento",
+    "name": "Enoteca Al Risanamento",
+    "page_url": "https://alrisanamento.it/categoria-prodotto/vini/",
+    "list_url": "https://alrisanamento.it/categoria-prodotto/vini/",
+    "importer": null,
+    "city": "Bologna",
+    "address": "Via Zamboni 57, Bologna",
+    "type": "enoteca",
+    "phone": "+39 051 006 2532",
+    "notes": "SKIPPED: page 1 opens but page 2 and the Store API answer HTTP 403 to the bot (24 wines only on page 1). Parser ready: importer woo_loop, fetcher woo_loop ('Wine, Producer' titles).",
+    "publish": false,
+    "census_n": "208",
+    "group": "emilia"
+  },
+  {
+    "id": "cs_carusi",
+    "name": "Enoteca Carusi",
+    "page_url": "https://carusi.it/categoria-prodotto/vino/",
+    "list_url": "https://carusi.it/categoria-prodotto/vino/",
+    "importer": null,
+    "city": "Bologna",
+    "address": "Via Matteotti 6/G, Bologna",
+    "type": "enoteca",
+    "notes": "SKIPPED: every page answers with a bot-challenge page ('One moment, please').",
+    "publish": false,
+    "census_n": "209",
+    "group": "emilia"
+  },
+  {
+    "id": "cs_dioniso",
+    "name": "Enoteca Dioniso",
+    "page_url": "https://www.enotecadioniso.net/negozio",
+    "list_url": "https://www.enotecadioniso.net/negozio",
+    "importer": "wix_store",
+    "fetcher": "wix_store",
+    "city": "Bologna",
+    "address": "Via delle Belle Arti 3/A, Bologna",
+    "type": "enoteca",
+    "phone": "+39 051 262303",
+    "notes": "Wix Stores gallery ('?page=N' rendered server-side); titles 'Appellation \"Label\" - Producer 2020'. Sold-out items kept without price (flag sold_out).",
+    "publish": true,
+    "census_n": "210",
+    "group": "emilia",
+    "lat": 44.49737,
+    "lon": 11.34779
+  },
+  {
+    "id": "cs_enoteca_italiana",
+    "name": "Enoteca Italiana",
+    "page_url": "https://enotecaitaliana.it/",
+    "list_url": "https://enotecaitaliana.it/wine-shop/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Bologna",
+    "address": "Via Marsala 2/B, Bologna",
+    "type": "enoteca",
+    "phone": "+39 051 235989",
+    "notes": "WooCommerce Store API (generic woo_store); producer guessed from titles (producer_guessed).",
+    "publish": true,
+    "census_n": "211",
+    "group": "emilia",
+    "lat": 44.49744,
+    "lon": 11.34473
+  },
+  {
+    "id": "cs_favalli",
+    "name": "Vineria Favalli",
+    "page_url": "https://www.vineriafavalli.it/tutti-i-vini/",
+    "list_url": "https://www.vineriafavalli.it/tutti-i-vini/",
+    "importer": "magento2_grid",
+    "fetcher": "magento2",
+    "city": "Bologna",
+    "address": "Via Santo Stefano 5/A, Bologna",
+    "type": "enoteca",
+    "phone": "+39 051 295821",
+    "notes": "Magento 2 grid ('?p=N'); producer at the end of 'Appellation Label Producer 2024' names (producer_guess).",
+    "publish": true,
+    "census_n": "212",
+    "group": "emilia",
+    "lat": 44.48804,
+    "lon": 11.35222
+  },
+  {
+    "id": "cs_vinoteca_bologna",
+    "name": "Vinoteca Bologna",
+    "page_url": "https://www.vinotecabologna.it/il-menu-della-vinoteca/cosa-ordino-da-bere/",
+    "list_url": "https://www.vinotecabologna.it/il-menu-della-vinoteca/cosa-ordino-da-bere/",
+    "importer": "html_table",
+    "city": "Bologna",
+    "address": "Via Giuseppe Grabinski 2/D, Bologna",
+    "type": "wine bar",
+    "phone": "+39 051 233342",
+    "notes": "HTML tables Vino/Dettagli/Cantina/Anno/Prezzo/Stato ('Ultima!' -> flag last_bottles; zero-alcohol section skipped). NOT PUBLISHED: about 32 wines at the test, below the 40 minimum.",
+    "publish": false,
+    "census_n": "213",
+    "group": "emilia",
+    "lat": 44.49826,
+    "lon": 11.33875
+  },
+  {
+    "id": "cs_camera_con_vista",
+    "name": "Camera con Vista",
+    "page_url": "https://www.cameraconvista.it/en/lista-vini",
+    "list_url": "https://www.cameraconvista.it/en/lista-vini",
+    "importer": "name_meta_prices",
+    "city": "Bologna",
+    "address": "Via Santo Stefano 14/2A, Bologna",
+    "type": "wine bar",
+    "phone": "+39 051 224268",
+    "notes": "React list: wine, 'Producer · PLACE', glass and bottle prices (bottle = last). On-site prices; asporto da verificare.",
+    "publish": true,
+    "census_n": "214",
+    "group": "emilia",
+    "lat": 44.48954,
+    "lon": 11.35077
+  },
+  {
+    "id": "cs_vini_ditalia_1954",
+    "name": "Osteria Vini d'Italia 1954",
+    "page_url": "https://osteriaviniditaliabologna.it/carta-dei-vini/",
+    "list_url": "https://osteriaviniditaliabologna.it/carta-dei-vini/",
+    "importer": "html_table",
+    "city": "Bologna",
+    "address": "Via Emilia Levante 142, Bologna",
+    "type": "ristorante",
+    "notes": "HTML table rows 'wine | producer | 20 €' under section rows (generic html_table). On-site prices. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "215",
+    "group": "emilia",
+    "lat": 44.48085,
+    "lon": 11.38222
+  },
+  {
+    "id": "cs_bar_vittorio_emanuele",
+    "name": "Bar Vittorio Emanuele",
+    "page_url": "https://barvittorioemanuele.it/carta-dei-vini/",
+    "list_url": "https://barvittorioemanuele.it/carta-dei-vini/",
+    "importer": "qode_pricing",
+    "city": "Bologna",
+    "address": "Piazza Maggiore 1, Bologna",
+    "type": "wine bar",
+    "phone": "+39 051 265796",
+    "notes": "NOT PUBLISHED: 39 distinct wines with producer at the test (40 rows), just below the 40 minimum. Theme 'pricing' items: wine, price 'bottle / glass*', producer in the description (champagne items reversed). On-site prices; asporto da verificare. Right at the 40-wine threshold: recheck.",
+    "publish": false,
+    "census_n": "216",
+    "group": "emilia",
+    "lat": 44.49403,
+    "lon": 11.34306
+  },
+  {
+    "id": "cs_corbezzoli",
+    "name": "Corbezzoli",
+    "page_url": "https://www.corbezzoli.com/cantina/",
+    "list_url": "https://www.corbezzoli.com/wp-content/uploads/2026/09/Carta-Vini-2026-Aggiornata-4.pdf",
+    "importer": "line_list_pdf",
+    "is_pdf": true,
+    "pdf_link_pattern": "Carta-Vini.*\\.pdf",
+    "city": "Bologna",
+    "address": "Via Altura 11/Bis, Bologna",
+    "type": "ristorante",
+    "phone": "+39 051 056 2651",
+    "notes": "16-page text PDF 'Producer Wine ... € 29' (generic line_list_pdf, producer split learnt from the list). Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "217",
+    "group": "emilia",
+    "lat": 44.4686,
+    "lon": 11.39505
+  },
+  {
+    "id": "cs_sacerno",
+    "name": "Da Sacerno",
+    "page_url": "https://www.sacerno.it/cantina-vini/",
+    "list_url": "https://www.sacerno.it/cantina-vini/carta-vini-da-sacerno.pdf",
+    "importer": "producer_header_euro_pdf",
+    "is_pdf": true,
+    "pdf_link_pattern": "carta-vini.*\\.pdf",
+    "city": "Bologna",
+    "address": "Via Nazario Sauro 23/A, Bologna",
+    "type": "ristorante",
+    "phone": "+39 051 646 9050",
+    "notes": "At the first download (probe) the PDF opened and the parser gave ~280 rows; the second request (final test) got a bot-challenge page ('One moment, please') instead of the PDF: intermittent, the pipeline keeps the last valid rows. 27-page PDF grouped by letter-spaced producer headers ('F E R R A R I · TRENTO'), item lines '“Label” · Brut · 2010', price on its own line. Some grape lines can end up as names. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "218",
+    "group": "emilia",
+    "lat": 44.49565,
+    "lon": 11.33906
+  },
+  {
+    "id": "cs_i_portici",
+    "name": "I Portici",
+    "page_url": "https://www.iporticihotel.com/cucina-d-autore/ristorante/",
+    "list_url": "https://www.iporticihotel.com/media/1iblz0tc/ristorante_carta_vini.pdf",
+    "importer": "producer_header_pdf",
+    "is_pdf": true,
+    "pdf_link_pattern": "carta_vini.*\\.pdf",
+    "city": "Bologna",
+    "address": "Via dell'Indipendenza 69, Bologna",
+    "type": "ristorante",
+    "phone": "+39 051 42185",
+    "notes": "122-page PDF: producer headers, indented '2020 Wine DOC € 18,00' items. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "219",
+    "group": "emilia",
+    "lat": 44.50189,
+    "lon": 11.34475
+  },
+  {
+    "id": "cs_la_porta",
+    "name": "La Porta Restaurant",
+    "page_url": "https://www.laportadibologna.it/",
+    "list_url": "https://www.laportadibologna.it/wp-content/uploads/2026/03/CARTA-DEI-VINI-06-Marzo-2026.pdf",
+    "importer": "producer_header_pdf",
+    "is_pdf": true,
+    "pdf_link_pattern": "CARTA-DEI-VINI.*\\.pdf",
+    "city": "Bologna",
+    "address": "Piazza Vieira de Mello 4, Bologna",
+    "type": "ristorante",
+    "notes": "65-page PDF (March 2026): upper-case producer headers, '2019 WINE grapes € 64' items. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "220",
+    "group": "emilia",
+    "lat": 44.51145,
+    "lon": 11.35735
+  },
+  {
+    "id": "cs_amare",
+    "name": "aMare",
+    "page_url": "https://www.amarebologna.it/cartavini.pdf",
+    "list_url": "https://www.amarebologna.it/cartavini.pdf",
+    "importer": null,
+    "city": "Bologna",
+    "address": "Via Frassinago 2/C, Bologna",
+    "type": "ristorante",
+    "phone": "+39 051 003 2156",
+    "notes": "SKIPPED: the PDF answers HTTP 404 and the home page links no wine list. The list allows taking away the bottle opened at the table; sale of closed bottles to be verified. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": false,
+    "census_n": "221",
+    "group": "emilia"
+  },
+  {
+    "id": "cs_le_stanze",
+    "name": "Le Stanze Cafè",
+    "page_url": "https://www.lestanzecafe.it/wordpress/carta-dei-vini/",
+    "list_url": "https://www.lestanzecafe.it/wordpress/carta-dei-vini/",
+    "importer": "bullet_pipe_list",
+    "city": "Bologna",
+    "address": "Via del Borgo di San Pietro 1, Bologna",
+    "type": "wine bar",
+    "phone": "+39 051 228767",
+    "notes": "Parser tested on the page downloaded at the probe (46 rows); two later requests got 'connection reset' from the host - recheck. '• Label | Appellation Producer [35,00€]' lines: producer = words after the appellation (producer_guess). On-site prices; asporto da verificare.",
+    "publish": true,
+    "census_n": "222",
+    "group": "emilia",
+    "lat": 44.49818,
+    "lon": 11.34791
+  },
+  {
+    "id": "cs_bitone",
+    "name": "Ristorante Bitone",
+    "page_url": "https://www.ristorantebitone.it/carta-dei-vini/",
+    "list_url": "https://www.ristorantebitone.it/wp-content/uploads/2020/11/Bitone-carta-vini.pdf",
+    "importer": null,
+    "city": "Bologna",
+    "address": "Via Emilia Levante 111, Bologna",
+    "type": "ristorante",
+    "phone": "+39 051 546110",
+    "notes": "SKIPPED: the only list is a 2020 PDF made of images (no text layer; no OCR in the pipeline). Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": false,
+    "census_n": "223",
+    "group": "emilia"
+  },
+  {
+    "id": "cs_belledonne",
+    "name": "Enoteca Belledonne",
+    "page_url": "https://www.enotecabelledonne.eu/",
+    "list_url": "https://www.enotecabelledonne.eu/negozio/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Napoli",
+    "address": "Vico Belledonne a Chiaia 18, Napoli",
+    "type": "enoteca",
+    "phone": "+39 081 403162",
+    "notes": "WooCommerce Store API (generic woo_store); producer guessed from titles. No vintages in titles. Take-away and city delivery.",
+    "publish": true,
+    "census_n": "246",
+    "group": "campania",
+    "lat": 40.83513,
+    "lon": 14.23943
+  },
+  {
+    "id": "cs_scherillo",
+    "name": "Scherillo Vini e Distillati",
+    "page_url": "https://scherilloviniedistillati.it/ritiro-in-enoteca/",
+    "list_url": "https://scherilloviniedistillati.it/product-category/vino-rosso/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Napoli",
+    "address": "Via Francesco Solimena 93/B, Napoli",
+    "type": "enoteca",
+    "notes": "WooCommerce Store API with producer attribute; online orders can be collected at the shop.",
+    "publish": true,
+    "census_n": "247",
+    "group": "campania",
+    "lat": 40.84466,
+    "lon": 14.23037
+  },
+  {
+    "id": "cs_continisio",
+    "name": "Enoteca Continisio",
+    "page_url": "https://www.enotecacontinisio.it/dove-siamo/",
+    "list_url": "https://www.enotecacontinisio.it/selezione-vino/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Napoli",
+    "address": "Via Francesco Crispi 38/40, Napoli",
+    "type": "enoteca",
+    "phone": "+39 081 420 7066",
+    "notes": "WooCommerce Store API; producer guessed from titles (producer_guessed); boxes filtered.",
+    "publish": true,
+    "census_n": "248",
+    "group": "campania",
+    "lat": 40.90111,
+    "lon": 14.21858
+  },
+  {
+    "id": "cs_veritas_napoli",
+    "name": "Veritas",
+    "page_url": "https://www.veritasrestaurant.it/cantina/",
+    "list_url": "https://www.veritasrestaurant.it/cantina/",
+    "importer": "dash_blocks_lines",
+    "city": "Napoli",
+    "address": "Corso Vittorio Emanuele 141, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 660585",
+    "notes": "Free-text blocks closed by a price; 'Label / – Producer' (Champagne) or 'Producer – Wine' (guessed). All bottles of the list are sold to take away at 20% less than the on-site price shown. Ristorante ammesso per scelta di Paolo.",
+    "publish": true,
+    "census_n": "249",
+    "group": "campania",
+    "lat": 40.83631,
+    "lon": 14.22684
+  },
+  {
+    "id": "cs_altogrado",
+    "name": "Altogrado Vineria · Paisiello",
+    "page_url": "https://www.altogradovineria.it/",
+    "list_url": "https://www.leggimenu.it/menu/altogradovineria/232049",
+    "importer": "leggimenu",
+    "fetcher": "leggimenu",
+    "city": "Napoli",
+    "address": "Via Don Luigi Sturzo 11, Napoli",
+    "type": "wine bar",
+    "phone": "+39 081 068 6432",
+    "notes": "leggimenu.it: wine categories of the menu, producer on the first description line. Shared list with the Jannelli venue (assortment to be verified); asporto da verificare.",
+    "publish": true,
+    "census_n": "250",
+    "group": "campania",
+    "lat": 40.84833,
+    "lon": 14.22568
+  },
+  {
+    "id": "cs_botteca",
+    "name": "Bottecà",
+    "page_url": "https://www.bottecanapoli.com/",
+    "list_url": "https://www.bottecanapoli.com/wp-content/uploads/2025/12/MENU-vini.pdf",
+    "importer": null,
+    "city": "Napoli",
+    "address": "Via Santa Teresa a Chiaia 46, Napoli",
+    "type": "wine bar",
+    "phone": "+39 081 1776 7364",
+    "notes": "SKIPPED: 7-page PDF published as images (no text layer; no OCR in the pipeline).",
+    "publish": false,
+    "census_n": "251",
+    "group": "campania"
+  },
+  {
+    "id": "cs_staj_vomero",
+    "name": "Staj · Vomero",
+    "page_url": "https://staj.it/menu-vomero/",
+    "list_url": "https://staj.it/vomero/dabere.pdf",
+    "importer": "footer_producer_pdf",
+    "is_pdf": true,
+    "city": "Napoli",
+    "address": "Via Gian Lorenzo Bernini 87/C, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 1838 6377",
+    "notes": "Drinks PDF: 'Wine \"Appellation\" 2022  30,00 €', grapes, then 'Producer // Region'; items without that line (non-wine 'Triple A' drinks) are skipped. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "252",
+    "group": "campania",
+    "lat": 40.87644,
+    "lon": 14.34602
+  },
+  {
+    "id": "cs_staj_chiaia",
+    "name": "Staj · Chiaia",
+    "page_url": "https://staj.it/menu-chiaia/",
+    "list_url": "https://staj.it/chiaia/dabere.pdf",
+    "importer": "footer_producer_pdf",
+    "is_pdf": true,
+    "city": "Napoli",
+    "address": "Via Bisignano 27, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 379 9194",
+    "notes": "Same layout as Staj Vomero. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "253",
+    "group": "campania",
+    "lat": 40.83478,
+    "lon": 14.24049
+  },
+  {
+    "id": "cs_trattoria_golfo",
+    "name": "Trattoria del Golfo",
+    "page_url": "https://trattoriadelgolfo.net/contatti",
+    "list_url": "https://trattoriadelgolfo.net/carta-dei-vini",
+    "importer": "dish_cards",
+    "city": "Napoli",
+    "address": "Via Santa Brigida 56, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 1924 7380",
+    "notes": "Wine cards with data-prezzo and 'Wine · Producer'. No vintages. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "254",
+    "group": "campania",
+    "lat": 40.83894,
+    "lon": 14.25052
+  },
+  {
+    "id": "cs_fresco_cantina",
+    "name": "Fresco · La Cantina",
+    "page_url": "https://frescotrattoria.it/location/napoli-la-cantina/",
+    "list_url": "https://frescotrattoria.it/location/napoli-la-cantina/napoli-la-cantina-menu/napoli-la-cantina-menu-ita-wine-list/",
+    "importer": "elementor_desc_producer",
+    "city": "Napoli",
+    "address": "Via Calabritto 7, Napoli",
+    "type": "ristorante",
+    "notes": "Elementor price list: wine, price, 'Region, Producer'. Glass-only items skipped. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "255",
+    "group": "campania",
+    "lat": 40.83353,
+    "lon": 14.24133
+  },
+  {
+    "id": "cs_fresco_partenope",
+    "name": "Fresco · Via Partenope",
+    "page_url": "https://frescotrattoria.it/location/napoli-via-partenope/",
+    "list_url": "https://frescotrattoria.it/location/napoli-via-partenope/napoli-via-partenope-menu/napoli-via-partenope-menu-ita-wine/",
+    "importer": "elementor_desc_producer",
+    "city": "Napoli",
+    "address": "Via Partenope 8, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 658 2823",
+    "notes": "Same layout as Fresco La Cantina. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "256",
+    "group": "campania",
+    "lat": 40.83044,
+    "lon": 14.24468
+  },
+  {
+    "id": "cs_cantinella",
+    "name": "La Cantinella",
+    "page_url": "https://lacantinella.it/cantina-vini-napoli/",
+    "list_url": "https://lacantinella.it/wp-content/uploads/2025/11/Rossi.pdf-1.pdf | https://lacantinella.it/wp-content/uploads/2025/11/Bianchi.pdf.pdf | https://lacantinella.it/wp-content/uploads/2025/11/Bollicine.pdf.pdf",
+    "importer": "tail_line_pdf",
+    "fetcher": "pdf_list",
+    "city": "Napoli",
+    "address": "Via Cuma 42, Napoli",
+    "type": "ristorante",
+    "notes": "NOT PUBLISHED: 37 distinct wines with a (guessed) producer, below the 40 minimum; some lines name no producer at all. Three one-page PDFs (reds, whites, sparkling) 'Appellation Label Producer 2020 € 35': producer guessed at the end of the line. The index page answered 503 at the probe. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": false,
+    "census_n": "257",
+    "group": "campania",
+    "lat": 40.83277,
+    "lon": 14.24985
+  },
+  {
+    "id": "cs_george",
+    "name": "George · Grand Hotel Parker's",
+    "page_url": "https://www.georgerestaurant.it/menu",
+    "list_url": "https://www.grandhotelparkers.it/download/Wine-List.pdf",
+    "importer": "producer_header_pdf",
+    "is_pdf": true,
+    "city": "Napoli",
+    "address": "Corso Vittorio Emanuele 135, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 761 2474",
+    "notes": "42-page PDF: upper-case producer headers, 'Wine  2015  510' items, extra vintages on their own lines. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "258",
+    "group": "campania",
+    "lat": 40.83722,
+    "lon": 14.23001
+  },
+  {
+    "id": "cs_caruso",
+    "name": "Caruso Roof Garden · Grand Hotel Vesuvio",
+    "page_url": "https://www.vesuvio.it/caruso/",
+    "list_url": "https://www.vesuvio.it/wp-content/uploads/2026/11/carta-vini-rev.-11.11.26.pdf",
+    "importer": "dash_line_pdf",
+    "is_pdf": true,
+    "pdf_link_pattern": "carta-vini.*\\.pdf",
+    "city": "Napoli",
+    "address": "Via Partenope 45, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 764 0044",
+    "notes": "30-page PDF (rev. 11/11/2026) 'Producer - Wine 2019   110'. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "259",
+    "group": "campania",
+    "lat": 40.83044,
+    "lon": 14.24468
+  },
+  {
+    "id": "cs_vinari",
+    "name": "Vinarì",
+    "page_url": "https://enotecavinari.it/wines",
+    "list_url": "https://enotecavinari.it/wines.json",
+    "importer": "wines_json",
+    "city": "Napoli",
+    "address": "Vico Belledonne a Chiaia 2, Napoli",
+    "type": "wine bar",
+    "notes": "Static wines.json behind the catalogue page: producer, wine, vintage, take-away and on-site price. price_bottle = take-away price (flag takeaway_price), as per Paolo's rule.",
+    "publish": true,
+    "census_n": "260",
+    "group": "campania",
+    "lat": 40.83507,
+    "lon": 14.23956
+  },
+  {
+    "id": "cs_scagliola",
+    "name": "Enoteca Wine Bar Scagliola",
+    "page_url": "https://www.enotecascagliola.com/",
+    "list_url": "https://www.enotecascagliola.com/pagina-vuota-11-1 | https://www.enotecascagliola.com/vini-mondo-1 | https://www.enotecascagliola.com/pagina-vuota-1-1 | https://www.enotecascagliola.com/vini-italiani-1 | https://www.enotecascagliola.com/magnum-1",
+    "importer": "wix_store",
+    "fetcher": "wix_store",
+    "city": "Napoli",
+    "address": "Via San Pietro a Maiella 15, Napoli",
+    "type": "enoteca",
+    "notes": "Wix Stores category galleries (Campania, world, Champagne, Italy, magnum). Titles have no fixed order: producer guessed (producer_guess), medium quality. Sold-out items flagged.",
+    "publish": true,
+    "census_n": "261",
+    "group": "campania",
+    "lat": 40.84962,
+    "lon": 14.25263
+  },
+  {
+    "id": "cs_persika",
+    "name": "Persika",
+    "page_url": "https://persika.it/",
+    "list_url": "https://drive.google.com/file/d/1iRKOt-qi340MLHn1Or6evcZ3qL1E7ozC/view",
+    "importer": null,
+    "city": "Napoli",
+    "address": "Via Giovanni Bausan 5, Napoli",
+    "type": "ristorante",
+    "phone": "+39 081 658 2350",
+    "notes": "SKIPPED: the list is only on Google Drive; drive.google.com robots.txt disallows the download path (owner exception needed, as for 'nombra'). Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": false,
+    "census_n": "262",
+    "group": "campania"
+  },
+  {
+    "id": "cs_land_of_wines",
+    "name": "Land of Wines",
+    "page_url": "https://landofwines.com/enoteca-bari/",
+    "list_url": "https://landofwines.com/product-category/vini-rossi/",
+    "importer": "woo_store",
+    "fetcher": "woo_store",
+    "city": "Bari",
+    "address": "Via Niccolò Piccinni 34, Bari",
+    "type": "enoteca",
+    "phone": "+39 080 796 8008",
+    "notes": "WooCommerce Store API with producer attribute (whole shop, ~2,150 products). Free pick-up of online orders in Bari.",
+    "publish": true,
+    "census_n": "263",
+    "group": "puglia",
+    "lat": 41.12527,
+    "lon": 16.87014
+  },
+  {
+    "id": "cs_enoteca_del_centro",
+    "name": "Enoteca del Centro",
+    "page_url": "https://shop.enotecadelcentro.it/collections/tutti-i-i-vini",
+    "list_url": "https://shop.enotecadelcentro.it/collections/tutti-i-i-vini",
+    "importer": "shopify",
+    "fetcher": "shopify",
+    "city": "Bari",
+    "address": "Via Roberto da Bari 110, Bari",
+    "type": "enoteca",
+    "phone": "+39 342 098 9922",
+    "notes": "Shopify collection 'tutti i vini' (generic shopify: vendor = producer). Pick-up of online orders to be verified.",
+    "publish": true,
+    "census_n": "264",
+    "group": "puglia",
+    "lat": 41.12163,
+    "lon": 16.86839
+  },
+  {
+    "id": "cs_vinarius",
+    "name": "Enoteca Vinarius De Pasquale",
+    "page_url": "https://www.enotecavinarius.it/chi-siamo",
+    "list_url": "https://www.enotecavinarius.it/negozio/370-vini-italiani | https://www.enotecavinarius.it/negozio/388-vini-esteri | https://www.enotecavinarius.it/negozio/208-champagne | https://www.enotecavinarius.it/negozio/354-spumanti",
+    "importer": "vm_products",
+    "fetcher": "vm_results",
+    "city": "Bari",
+    "address": "Viale Europa 16/C, Bari",
+    "type": "enoteca",
+    "phone": "+39 080 926 0200",
+    "notes": "VirtueMart: parent categories list regions; pages 'results,1-150'. Names 'Wine Appellation Producer' -> producer at the end (producer_guess).",
+    "publish": true,
+    "census_n": "265",
+    "group": "puglia",
+    "lat": 41.1235,
+    "lon": 16.80987
+  },
+  {
+    "id": "cs_est",
+    "name": "Est! Vineria con cucina",
+    "page_url": "https://www.vineriaest.com/",
+    "list_url": "https://est.vinipad.net/weblist.php?lang=8&pagetitle=la+carta+di+Est",
+    "importer": "vinipad",
+    "fetcher": "vinipad",
+    "city": "Bari",
+    "address": "Via Gioacchino Toma 81, Bari",
+    "type": "wine bar",
+    "phone": "+39 080 990 4796",
+    "notes": "Vinipad web list (JSON endpoint weblistdata, 60 items a call): producer, vintage, bottle and take-away prices; price_bottle = take-away price (flag takeaway_price).",
+    "publish": true,
+    "census_n": "266",
+    "group": "puglia",
+    "lat": 41.10863,
+    "lon": 16.87613
+  },
+  {
+    "id": "cs_enomezcla",
+    "name": "EnoMezcla",
+    "page_url": "https://enomezcla.com/it/menu-enomezcla",
+    "list_url": "https://wine.enomezcla.it/EM",
+    "importer": "hagakure_json",
+    "fetcher": "hagakure",
+    "city": "Bari",
+    "address": "Lungomare Araldo di Crollalanza 3, Bari",
+    "type": "wine bar",
+    "phone": "+39 080 859 9299",
+    "notes": "Digital list served by the public JSON API admin.hagakuregroup.it/api/pwa/EM/wines (producer_name, year, bottle and take-away price); price_bottle = take-away price when given.",
+    "publish": true,
+    "census_n": "267",
+    "group": "puglia",
+    "lat": 41.12489,
+    "lon": 16.87428
+  },
+  {
+    "id": "cs_alma",
+    "name": "Alma Calici e Radici",
+    "page_url": "https://almavineria.it/",
+    "list_url": "https://netflare.it/tool/netflare/alma/menu/menu.php?cod_menu=2",
+    "importer": "netflare_menu",
+    "city": "Bari",
+    "address": "Via XXIV Maggio 34, Bari",
+    "type": "wine bar",
+    "notes": "netflare.it bottle menu: 'Label, Producer' or the producer alone + appellation line (producer_guess when no comma). Take-away conditions to be verified.",
+    "publish": true,
+    "census_n": "268",
+    "group": "puglia",
+    "lat": 41.0873,
+    "lon": 16.99938
+  },
+  {
+    "id": "cs_chaperon",
+    "name": "Chaperon Vineria",
+    "page_url": "https://www.leggimenu.it/menu/chaperonvineria",
+    "list_url": "https://www.leggimenu.it/menu/chaperonvineria",
+    "importer": "leggimenu",
+    "fetcher": "leggimenu",
+    "city": "Bari",
+    "address": "Corso Giuseppe Mazzini 18, Bari",
+    "type": "wine bar",
+    "phone": "+39 328 897 0106",
+    "notes": "NOT PUBLISHED: 30 wines with a producer at the test (several names carry no producer), below the 40 minimum. leggimenu.it: names 'Producer LABEL' / 'LABEL Producer', producer guessed for many rows. On-site prices; asporto da verificare.",
+    "publish": false,
+    "census_n": "269",
+    "group": "puglia",
+    "lat": 41.12521,
+    "lon": 16.85377
+  },
+  {
+    "id": "cs_la_vineria_bari",
+    "name": "La Vineria",
+    "page_url": "https://www.leggimenu.it/menu/lavineriamenu/",
+    "list_url": "https://www.leggimenu.it/menu/lavineriamenu/",
+    "importer": "leggimenu",
+    "fetcher": "leggimenu",
+    "city": "Bari",
+    "address": "Via Matteo Renato Imbriani 78, Bari",
+    "type": "wine bar",
+    "phone": "+39 080 558 3489",
+    "notes": "leggimenu.it with a 'Cantina:' field. On-site prices; asporto da verificare.",
+    "publish": true,
+    "census_n": "270",
+    "group": "puglia",
+    "lat": 41.12236,
+    "lon": 16.87493
+  },
+  {
+    "id": "cs_mezcla",
+    "name": "Mezcla · International Kitchen & Mixology Bar",
+    "page_url": "https://www.mezclabari.it/menu/wine/",
+    "list_url": "https://www.mezclabari.it/menu/wine/",
+    "importer": "elementor_title_producer",
+    "city": "Bari",
+    "address": "Via Giuseppe Bozzi 53, Bari",
+    "type": "ristorante",
+    "phone": "+39 080 698 2113",
+    "notes": "Elementor price list 'Producer Wine 2023 (region)'; producer learnt from the list. By-the-glass section skipped. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "271",
+    "group": "puglia",
+    "lat": 41.12364,
+    "lon": 16.87447
+  },
+  {
+    "id": "cs_giampaolo",
+    "name": "Ristorante Giampaolo",
+    "page_url": "https://www.ristorantegiampaolo.it/vini/",
+    "list_url": "https://www.ristorantegiampaolo.it/vini/",
+    "importer": "nectar_menu",
+    "city": "Bari",
+    "address": "Via Francesco Lombardi 18, Bari",
+    "type": "ristorante",
+    "notes": "HTML list (WPBakery 'food menu' items under '<h4><strong>Producer</strong> (Region)</h4>'). The 24-page PDF has the same content. No vintages. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "272",
+    "group": "puglia",
+    "lat": 41.12627,
+    "lon": 16.86475
+  },
+  {
+    "id": "cs_radicale",
+    "name": "Radicale Restaurant",
+    "page_url": "https://radicalerestaurant.it/carta-vini/",
+    "list_url": "https://radicalerestaurant.it/carta-vini/",
+    "importer": "year_price_name_lines",
+    "city": "Bari",
+    "address": "Via Nicolò Putignani 71, Bari",
+    "type": "ristorante",
+    "notes": "Three lines per wine: vintage, price, 'PRODUCER – REGION – WINE'. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": true,
+    "census_n": "273",
+    "group": "puglia",
+    "lat": 41.12343,
+    "lon": 16.86915
   }
 ]

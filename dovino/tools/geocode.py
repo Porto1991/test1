@@ -4,6 +4,7 @@ Usage: python tools/geocode.py            # only what is missing
 Writes sources.json (lat, lon) and cities.json ({city: [[south, west], [north, east]]}).
 """
 import json
+import re
 import time
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "DovinoBot/0.1 (prototype; daily wine-list check)"}
+BIG = {"Milano", "Roma", "Torino", "Napoli", "Bologna", "Firenze", "Bari", "Verona", "Genova"}
 URL = "https://nominatim.openstreetmap.org/search"
 
 
@@ -44,12 +46,22 @@ def main() -> None:
         res = ask(street=street, city=city)
         if not res:
             res = ask(q=s["address"])
+        if not res and re.search(r"\d", street):
+            res = ask(street=re.sub(r"\s*\d+\w*(/\w+)?\s*$", "", street), city=city)
         if res:
             lat, lon = float(res[0]["lat"]), float(res[0]["lon"])
             if b and not (b[0][0] - 0.05 <= lat <= b[1][0] + 0.05 and b[0][1] - 0.05 <= lon <= b[1][1] + 0.05):
-                print("OUTSIDE CITY, skipped", s["id"], s["address"], lat, lon)
-                continue
+                print("OUTSIDE CITY", s["id"], s["address"], lat, lon)
+                if city in BIG:
+                    continue
+                lat, lon = (b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2
+                s["geo_approx"] = True
             s["lat"], s["lon"] = round(lat, 5), round(lon, 5)
+        elif b and city not in BIG:
+            # small town: its centre is close enough for a map pin and a distance
+            s["lat"], s["lon"] = round((b[0][0] + b[1][0]) / 2, 5), round((b[0][1] + b[1][1]) / 2, 5)
+            s["geo_approx"] = True
+            print("TOWN CENTRE", s["id"], s["address"])
         else:
             print("NOT FOUND", s["id"], s["address"])
     (ROOT / "sources.json").write_text(json.dumps(sources, ensure_ascii=False, indent=2))
