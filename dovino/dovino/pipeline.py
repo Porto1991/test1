@@ -24,6 +24,15 @@ from .shops import SHOP_FETCHERS, SHOP_IMPORTERS, _is_not_wine
 
 ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS, **ROMA_IMPORTERS}
 ALL_FETCHERS = {**SHOP_FETCHERS, **ROMA_FETCHERS}
+
+# Region modules (dovino/region_*.py) each expose REGION_IMPORTERS and REGION_FETCHERS.
+import importlib  # noqa: E402
+import pkgutil  # noqa: E402
+for _m in pkgutil.iter_modules([str(Path(__file__).resolve().parent)]):
+    if _m.name.startswith("region_"):
+        _mod = importlib.import_module(f"dovino.{_m.name}")
+        ALL_IMPORTERS.update(getattr(_mod, "REGION_IMPORTERS", {}))
+        ALL_FETCHERS.update(getattr(_mod, "REGION_FETCHERS", {}))
 from .match import build_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
