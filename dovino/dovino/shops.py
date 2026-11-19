@@ -83,6 +83,21 @@ PACKED_RX = re.compile(r"\b(?:con|in|e)\s+(?:scatola|astuccio|cassetta(?: di)?(?
                        r"\bconfezione legno\b|\bcassetta legno\b", re.I)
 
 
+WINE_HINT_RX = re.compile(
+    r"\bvin[oiu]?\b|\bvini\b|\bwine|\bdocg?\b|\bigt\b|\bigp\b|\baoc\b|\bdop\b|champagne|spumant|bollicin|franciacorta|prosecco|"
+    r"\btrento\b|cr[eé]mant|\bcava\b|\bbrut\b|pas dos|passito|\brosso\b|\bbianco\b|\brosato\b|\borange\b|macerat|"
+    r"barolo|barbaresco|brunello|chianti|amarone|valpolicella|bolgheri|nebbiolo|sangiovese|barbera|dolcetto|aglianico|"
+    r"primitivo|montepulciano|cesanese|verdicchio|vermentino|fiano|greco|falanghina|chardonnay|sauvignon|riesling|pinot|"
+    r"merlot|cabernet|syrah|grenache|chenin|gamay|tempranillo|malvasia|moscato|lambrusco|etna|cannonau|trebbiano|"
+    r"grillo|frappato|nerello|lagrein|teroldego|ribolla|friulano|garganega|soave|lugana|timorasso|bourgogne|bordeaux|"
+    r"chablis|sancerre|beaujolais|rioja|\bmagnum\b|\b75\s?cl\b|\b0[.,]75\b", re.I)
+
+
+def _looks_like_wine(*texts: str) -> bool:
+    """Positive check for mixed shops (food, gifts, tea, merchandise next to wine)."""
+    return any(WINE_HINT_RX.search(_norm(t or "")) for t in texts)
+
+
 def _is_not_wine(*texts: str) -> bool:
     return any(NOT_WINE_RX.search(PACKED_RX.sub(" ", _norm(t or ""))) for t in texts)
 
@@ -225,6 +240,8 @@ def _shopify_generic(venue_id: str, raw: bytes, producer_fn, skip_fn=None, wine_
         if _is_not_wine(title, ptype) or (skip_fn and skip_fn(p, title, tags)):
             continue
         if _format(title) == 700:          # 70 cl = spirits/liqueurs
+            continue
+        if not _looks_like_wine(ptype, " ".join(tags), title, p.get("body", "")[:200]):
             continue
         wine, producer = producer_fn(p, title)
         if wine_fn:
@@ -487,6 +504,8 @@ def woo_store(venue_id: str, raw: bytes) -> list[WineRow]:
         if any(WOO_SKIP_CATS.search(c) for c in cats) and not any(re.search(r"\bvin|champagne|spumant|bollicin|franciacorta|trento", c, re.I) for c in cats):
             continue
         if _is_not_wine(name) or _format(name) == 700:
+            continue
+        if not _looks_like_wine(" ".join(cats), name, p.get("short", "")):
             continue
         producer, guessed = None, False
         for k, v in (p.get("attributes") or {}).items():

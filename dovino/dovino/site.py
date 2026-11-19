@@ -33,6 +33,17 @@ AROUND_KM = 10          # radius for "N vini intorno a te" (not shown to users)
 NOINDEX = False         # preview deploys: keep search engines out until launch
 BASE = ""
 COMPANY: dict = {}
+CITIES: list[str] = []                      # cities on the site, from sources.json
+CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice"}
+
+
+def city_name(c: str, lang: str) -> str:
+    return CITY_EN.get(c, c) if lang == "en" else c
+
+
+def cities_txt(lang: str) -> str:
+    names = [city_name(c, lang) for c in CITIES]
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f' {T[lang]["and"]} ' + names[-1]
 
 e = html.escape
 
@@ -98,9 +109,16 @@ def sheets(lang: str) -> str:
 <p class="note" style="margin:0 0 12px">{t["pos_note"]}</p>
 <button type="button" id="geo" style="width:100%">{t["use_mine"]}</button>
 <p class="sheet-or">{t["or_address"]}</p>
-<form id="addrForm" class="addr"><input id="addr" type="text" autocomplete="street-address" placeholder="{e(t["address_ph"])}" aria-label="{e(t["or_address"])}"><button type="submit">{t["address_go"]}</button></form>
+<form id="addrForm" class="addr">{city_select(lang)}<input id="addr" type="text" autocomplete="street-address" placeholder="{e(t["address_ph"])}" aria-label="{e(t["or_address"])}"><button type="submit">{t["address_go"]}</button></form>
 <p class="addr-msg" id="addrMsg" aria-live="polite"></p>
 <div class="sheet-actions"><button type="button" class="ghost" id="posClear">{t["pos_clear"]}</button><button type="button" class="ghost" data-close>{t["close"]}</button></div></dialog>"""
+
+
+def city_select(lang: str) -> str:
+    if len(CITIES) < 2:
+        return ""
+    opts = "".join(f'<option value="{e(c)}">{e(city_name(c, lang))}</option>' for c in CITIES)
+    return f'<select id="addrCity" aria-label="{T[lang]["city_label"]}">{opts}</select>'
 
 
 def posline(lang: str) -> str:
@@ -201,7 +219,7 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
 <noscript><p><a href="carte.html">{t["noscript"]}</a></p></noscript>"""
     head = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">'
     scripts = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>'
-    return page(lang, "index.html", t["home_title"], t["home_desc"], body, home=True, head=head, scripts=scripts)
+    return page(lang, "index.html", t["home_title"].format(cities=cities_txt(lang)), t["home_desc"].format(cities=cities_txt(lang)), body, home=True, head=head, scripts=scripts)
 
 
 def build_venues(lang: str, venues: list[dict]) -> str:
@@ -212,7 +230,7 @@ def build_venues(lang: str, venues: list[dict]) -> str:
         f'<span>{e(v.get("address") or "")} · {t["n_wines"].format(n=num(v["n"], lang))}{" · " + t["no_prices"] if v["labels_only"] else ""}</span>'
         f'<em class="dist"></em></div>' for v in venues)
     body = f'<h1>{t["venues_h1"]}</h1><div class="list venues" id="venues">{items}</div>'
-    return page(lang, "enoteche.html", t["venues_title"], t["venues_desc"], body)
+    return page(lang, "enoteche.html", t["venues_title"].format(cities=cities_txt(lang)), t["venues_desc"].format(cities=cities_txt(lang)), body)
 
 
 CARTA_JS = """<script>
@@ -259,12 +277,13 @@ def build_carta(lang: str, v: dict, rows: list[dict]) -> str:
 <p class="addr">{e(v.get("address") or "")} · {t["n_wines"].format(n=num(len(rows), lang))}</p>{src}{labels}</section>
 <div class="search"><input id="f" type="search" placeholder="{t["search_in_carta"]}" aria-label="{t["search_in_carta"]}"></div>
 <div class="toc">{toc}</div>{"".join(parts)}"""
-    return page(lang, f'carta/{v["id"]}.html', t["carta_title"].format(name=v["name"]),
-                t["carta_desc"].format(name=v["name"], n=len(rows), date=d), body, scripts=CARTA_JS)
+    return page(lang, f'carta/{v["id"]}.html', t["carta_title"].format(name=v["name"], city=city_name(v["city"], lang)),
+                t["carta_desc"].format(name=v["name"], n=len(rows), date=d, city=city_name(v["city"], lang)), body, scripts=CARTA_JS)
 
 
-def build_vino(lang: str, name: str, producer: str, listings: list[dict], vmap: dict, fname: str) -> str:
+def build_vino(lang: str, name: str, producer: str, listings: list[dict], vmap: dict, fname: str, city: str) -> str:
     t = T[lang]
+    city = city_name(city, lang)
     listings = sorted(listings, key=lambda r: ((r["price_bottle"] or r["price_glass"]) is None, r["price_bottle"] or r["price_glass"] or 0))
     cards = []
     for r in listings:
@@ -282,10 +301,10 @@ def build_vino(lang: str, name: str, producer: str, listings: list[dict], vmap: 
                      f'<a class="btn ghost small" style="margin-top:8px" href="../carta/{v["id"]}.html?w={q}">{t["open_carta"]}</a></div>{price}</div></article>')
     n_ven = len({r["venue_id"] for r in listings})
     title = f"{nice(name)} {nice(producer)}".strip()
-    body = f"""<h1>{t["vino_h1"].format(wine=e(title))}</h1>
-<p class="lead">{t["vino_lead"].format(n=n_ven)}</p>{"".join(cards)}
+    body = f"""<h1>{t["vino_h1"].format(wine=e(title), city=city)}</h1>
+<p class="lead">{t["vino_lead"].format(n=n_ven, city=city)}</p>{"".join(cards)}
 <p><a class="btn" href="../index.html?q={e(title)}">{t["search_near"]}</a></p>"""
-    return page(lang, f"vino/{fname}", t["vino_title"].format(wine=title), t["vino_desc"].format(wine=title, n=n_ven), body)
+    return page(lang, f"vino/{fname}", t["vino_title"].format(wine=title, city=city), t["vino_desc"].format(wine=title, n=n_ven, city=city), body)
 
 
 def build_static(lang: str, key: str) -> str:
@@ -299,11 +318,17 @@ def build_static(lang: str, key: str) -> str:
 
 def build_cartas(lang: str, venues: list[dict], vino_links: list) -> str:
     t = T[lang]
-    cartas = "".join(f'<a href="carta/{v["id"]}.html"><b>{t["carta_h1"].format(name=e(v["name"]))}</b> '
-                     f'<span>· {t["n_wines"].format(n=num(v["n"], lang))} · {t["checked_on"].format(date=date_fmt(v["checked"], lang))}</span></a>' for v in venues)
-    vini = "".join(f'<a href="vino/{f}"><b>{e(x)}</b> <span>· {t["n_venues"].format(n=n)}</span></a>' for x, f, n in vino_links[:400])
-    return page(lang, "carte.html", t["cartas_title"], t["cartas_desc"],
-                f'<h1>{t["cartas_h1"]}</h1><div class="list">{cartas}</div><h2>{t["cartas_multi"]}</h2><div class="list">{vini}</div>')
+    parts = []
+    for c in CITIES:
+        cartas = "".join(f'<a href="carta/{v["id"]}.html"><b>{t["carta_h1"].format(name=e(v["name"]))}</b> '
+                         f'<span>· {t["n_wines"].format(n=num(v["n"], lang))} · {t["checked_on"].format(date=date_fmt(v["checked"], lang))}</span></a>'
+                         for v in venues if v["city"] == c)
+        vini = "".join(f'<a href="vino/{f}"><b>{e(x)}</b> <span>· {t["n_venues"].format(n=n)}</span></a>'
+                       for x, f, n, vc in [y for y in vino_links if y[3] == c][:300])
+        parts.append(f'<h2>{e(city_name(c, lang))}</h2><div class="list">{cartas}</div>'
+                     f'<h3>{t["cartas_multi"]}</h3><div class="list">{vini}</div>')
+    return page(lang, "carte.html", t["cartas_title"].format(cities=cities_txt(lang)), t["cartas_desc"].format(cities=cities_txt(lang)),
+                f'<h1>{t["cartas_h1"]}</h1>{"".join(parts)}')
 
 
 REDIRECTS = """# Home page language (Netlify): an explicit choice wins, then the IP country.
@@ -340,8 +365,10 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
         venues.append({"id": vid, "name": s["name"], "lat": s.get("lat"), "lon": s.get("lon"), "address": s.get("address"),
                        "type": s.get("type"), "phone": s.get("phone"),
                        "checked": max(r["checked_at"] or "" for r in rows), "url": s.get("page_url") or s["list_url"],
-                       "labels_only": bool(s.get("labels_only")), "n": len(rows)})
-    venues.sort(key=lambda v: (v["labels_only"], -v["n"]))
+                       "labels_only": bool(s.get("labels_only")), "n": len(rows), "city": s.get("city") or "Milano"})
+    global CITIES
+    CITIES = sorted({v["city"] for v in venues}, key=lambda c: (c != "Milano", c))
+    venues.sort(key=lambda v: (CITIES.index(v["city"]), v["labels_only"], -v["n"]))
     vidx = {v["id"]: i for i, v in enumerate(venues)}
     vmap = {v["id"]: v for v in venues}
 
@@ -354,11 +381,15 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     for r in index:
         by_wine[r["wine_id"]].append(r)
     vino_links = []
-    for wid, ls in by_wine.items():
-        if len({r["venue_id"] for r in ls}) >= 2:
-            first = ls[0]
-            fname = f'{slug((first["producer"] or "") + " " + first["wine"])}-{wid}.html'
-            vino_links.append((nice(f'{first["wine"]} {first["producer"] or ""}'), fname, len({r["venue_id"] for r in ls}), first, ls))
+    for wid, all_ls in by_wine.items():
+        by_city: dict[str, list[dict]] = collections.defaultdict(list)
+        for r in all_ls:
+            by_city[vmap[r["venue_id"]]["city"]].append(r)
+        for c, ls in by_city.items():
+            if len({r["venue_id"] for r in ls}) >= 2:          # one page per city: "Dove trovare X a <città>"
+                first = ls[0]
+                fname = f'{slug((first["producer"] or "") + " " + first["wine"])}-{slug(c)}-{wid}.html'
+                vino_links.append((nice(f'{first["wine"]} {first["producer"] or ""}'), fname, len({r["venue_id"] for r in ls}), first, ls, c))
     vino_links.sort(key=lambda x: (-x[2], x[0].lower()))
 
     urls = []
@@ -367,15 +398,15 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
         w = lambda rel, s: (p / rel).write_text(s)   # noqa: E731
         w("index.html", build_home(lang, venues, len(rows)))
         w("enoteche.html", build_venues(lang, venues))
-        w("carte.html", build_cartas(lang, venues, [(a, b, c) for a, b, c, _, _ in vino_links]))
+        w("carte.html", build_cartas(lang, venues, [(a, b, c, city) for a, b, c, _, _, city in vino_links]))
         for key in PAGES[lang]:
             w(f"{key}.html", build_static(lang, key))
         for v in venues:
             w(f'carta/{v["id"]}.html', build_carta(lang, v, by_venue[v["id"]]))
-        for _, fname, _, first, ls in vino_links:
-            w(f"vino/{fname}", build_vino(lang, first["wine"], first["producer"] or "", ls, vmap, fname))
+        for _, fname, _, first, ls, city in vino_links:
+            w(f"vino/{fname}", build_vino(lang, first["wine"], first["producer"] or "", ls, vmap, fname, city))
         urls += [prefix(lang) + x for x in ["", "enoteche.html", "carte.html", *(f"{k}.html" for k in PAGES[lang]),
-                                             *(f'carta/{v["id"]}.html' for v in venues), *(f"vino/{f}" for _, f, _, _, _ in vino_links)]]
+                                             *(f'carta/{v["id"]}.html' for v in venues), *(f"vino/{f}" for _, f, _, _, _, _ in vino_links)]]
 
     (SITE / "_redirects").write_text(REDIRECTS)
     if BASE:

@@ -62,15 +62,16 @@
       const q = $('#addr').value.trim();
       if (!q) return;
       msg.textContent = T.searching;
+      const sel = $('#addrCity'), city = sel ? sel.value : 'Milano';
       // OpenStreetMap Nominatim, biased to Milan
       const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=it&addressdetails=1'
-        + '&viewbox=9.04,45.54,9.28,45.38&accept-language=' + DV.lang + '&q=' + encodeURIComponent(/milan/i.test(q) ? q : q + ', Milano');
+        + '&accept-language=' + DV.lang + '&q=' + encodeURIComponent(q + ', ' + city);
       fetch(u).then((r) => r.json()).then((res) => {
         if (!res.length) { msg.textContent = T.addrNotFound; return; }
         const a = res[0].address || {};
         const label = [a.road || a.pedestrian || a.square || res[0].name, a.house_number].filter(Boolean).join(' ') || res[0].display_name.split(',')[0];
         msg.textContent = '';
-        setPos({ label, lat: +res[0].lat, lon: +res[0].lon });
+        setPos({ label, lat: +res[0].lat, lon: +res[0].lon, city });
         sheet.close();
       }).catch(() => { msg.textContent = T.addrNotFound; });
     };

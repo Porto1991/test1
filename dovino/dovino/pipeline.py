@@ -18,9 +18,11 @@ import subprocess
 
 from .fetch import FetchResult, StateStore, fetch, polite_sleep, rediscover_pdf
 from .importers import IMPORTERS
+from .roma import ROMA_FETCHERS, ROMA_IMPORTERS
 from .shops import SHOP_FETCHERS, SHOP_IMPORTERS
 
-ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS}
+ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS, **ROMA_IMPORTERS}
+ALL_FETCHERS = {**SHOP_FETCHERS, **ROMA_FETCHERS}
 from .match import build_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +34,7 @@ def prev_rows_exist(store: StateStore, vid: str) -> bool:
     return bool(store.load(vid, "rows"))
 
 
-def run(offline: Path | None = None) -> dict:
+def run(offline: Path | None = None, only_city: str | None = None) -> dict:
     sources = json.loads((ROOT / "sources.json").read_text())
     store = StateStore(DATA / "state")
     raw_dir = DATA / "raw"
@@ -53,9 +55,14 @@ def run(offline: Path | None = None) -> dict:
         if src.get("publish") is False and not prev_rows_exist(store, vid):
             v.update(status="unpublished", reason=src.get("notes"))
             continue
-        is_pdf = src.get("is_pdf") or src["list_url"].lower().endswith(".pdf")
+        is_pdf = bool(src.get("is_pdf") or (src["list_url"].lower().endswith(".pdf") and not src.get("fetcher")))
         prev_state = store.load(vid, "state") or {}
         prev_rows = store.load(vid, "rows") or []
+        if only_city and (src.get("city") or "Milano") != only_city:
+            # partial run (--city): keep the other cities as they were last checked
+            all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
+            v.update(fetch="not_checked", rows=len(prev_rows))
+            continue
 
         # ---- 1-2: fetch (conditional) --------------------------------------
         if offline:
@@ -75,7 +82,7 @@ def run(offline: Path | None = None) -> dict:
                 key = (src["fetcher"], src["list_url"])
                 if key not in fetched:
                     try:
-                        fetched[key] = SHOP_FETCHERS[src["fetcher"]](src["list_url"])
+                        fetched[key] = ALL_FETCHERS[src["fetcher"]](src["list_url"])
                     except Exception as e:      # network, robots, blocked: keep last valid rows
                         fetched[key] = e
                 out = fetched[key]
@@ -123,6 +130,10 @@ def run(offline: Path | None = None) -> dict:
 
         # ---- 3: import + diff ---------------------------------------------
         rows = [r.to_dict() for r in ALL_IMPORTERS[src["importer"]](vid, body)]
+        if src.get("fetcher"):
+            # online shop catalogues mix wine with other goods: keep only rows with a producer
+            # (Paolo's minimum: wine name + producer)
+            rows = [r for r in rows if r.get("producer")]
         d = diff_rows(prev_rows, rows)
         v["rows"] = len(rows)
         v["change"] = "nessuna" if d.empty else d.summary()
@@ -186,9 +197,12 @@ def run(offline: Path | None = None) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", type=Path)
+    ap.add_argument("--city", help="check only this city's sources; keep the others as they are")
     a = ap.parse_args()
-    rep = run(a.offline)
+    rep = run(a.offline, a.city)
     for v in rep["venues"]:
+        if v.get("fetch") == "not_checked":
+            continue
         print({k: v.get(k) for k in ("id", "fetch", "rows", "change", "blocked", "grounded_pct",
                                       "with_vintage_pct", "flags", "reason") if k in v})
     c = rep["catalog"]
