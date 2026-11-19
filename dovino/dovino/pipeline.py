@@ -55,7 +55,13 @@ def prev_rows_exist(store: StateStore, vid: str) -> bool:
     return bool(store.load(vid, "rows"))
 
 
-def run(offline: Path | None = None, only_city: str | None = None) -> dict:
+def group_of(src: dict) -> str:
+    """Daily-run group a source belongs to (groups are checked in parallel)."""
+    return src.get("group") or {"Milano": "milano", "Roma": "roma"}.get(src.get("city") or "Milano", "altro")
+
+
+def run(offline: Path | None = None, only_city: str | None = None, only_group: str | None = None,
+        index_only: bool = False) -> dict:
     sources = json.loads((ROOT / "sources.json").read_text())
     store = StateStore(DATA / "state")
     raw_dir = DATA / "raw"
@@ -79,7 +85,8 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
         is_pdf = bool(src.get("is_pdf") or (src["list_url"].lower().endswith(".pdf") and not src.get("fetcher")))
         prev_state = store.load(vid, "state") or {}
         prev_rows = store.load(vid, "rows") or []
-        if only_city and (src.get("city") or "Milano") != only_city:
+        if index_only or (only_city and (src.get("city") or "Milano") != only_city) \
+                or (only_group and group_of(src) != only_group):
             # partial run (--city): keep the other cities as they were last checked
             all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
             v.update(fetch="not_checked", rows=len(prev_rows))
@@ -231,8 +238,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", type=Path)
     ap.add_argument("--city", help="check only this city's sources; keep the others as they are")
+    ap.add_argument("--group", help="check only this group's sources (milano, roma, nord, centro-sud...)")
+    ap.add_argument("--index-only", action="store_true", help="check nothing: rebuild the index from stored rows")
+    ap.add_argument("--list-groups", action="store_true", help="print the groups as JSON and exit")
     a = ap.parse_args()
-    rep = run(a.offline, a.city)
+    if a.list_groups:
+        srcs = json.loads((ROOT / "sources.json").read_text())
+        print(json.dumps(sorted({group_of(x) for x in srcs if x.get("importer")})))
+        return
+    rep = run(a.offline, a.city, a.group, a.index_only)
     for v in rep["venues"]:
         if v.get("fetch") == "not_checked":
             continue
