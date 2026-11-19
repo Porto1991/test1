@@ -215,8 +215,8 @@
     "address": "Località Riccio 71, Cortona",
     "type": "enoteca",
     "phone": "+39 333 196 5439",
-    "notes": "Shop pages (GET form, ?page=N, 12 wines per page; capped at 60 pages per country by the shared MAX_PAGES). Use the host without www: www.enotecameucci.it answers with >100 HTTP headers and requests refuses it.",
-    "publish": true,
+    "notes": "NOT RUNNING YET: the shop pages answer with more than 100 HTTP headers and python requests (http.client) refuses the response ('got more than 100 headers'); curl reads them fine. Parser tested on a page saved with curl (cards with producer, appellation, price, size). Needs a fetch path that tolerates the headers (e.g. raising http.client._MAXHEADERS in the fetcher) - owner/dev decision. Shop pages (GET form, ?page=N, 12 wines per page; capped at 60 pages per country by the shared MAX_PAGES). Use the host without www: www.enotecameucci.it answers with >100 HTTP headers and requests refuses it.",
+    "publish": false,
     "census_n": "183"
   },
   {
@@ -664,8 +664,8 @@
     "address": "Piazza Maggiore 1, Bologna",
     "type": "wine bar",
     "phone": "+39 051 265796",
-    "notes": "Theme 'pricing' items: wine, price 'bottle / glass*', producer in the description (champagne items reversed). On-site prices; asporto da verificare. Right at the 40-wine threshold: recheck.",
-    "publish": true,
+    "notes": "NOT PUBLISHED: 39 distinct wines with producer at the test (40 rows), just below the 40 minimum. Theme 'pricing' items: wine, price 'bottle / glass*', producer in the description (champagne items reversed). On-site prices; asporto da verificare. Right at the 40-wine threshold: recheck.",
+    "publish": false,
     "census_n": "216"
   },
   {
@@ -696,7 +696,7 @@
     "address": "Via Nazario Sauro 23/A, Bologna",
     "type": "ristorante",
     "phone": "+39 051 646 9050",
-    "notes": "27-page PDF grouped by letter-spaced producer headers ('F E R R A R I · TRENTO'), item lines '“Label” · Brut · 2010', price on its own line. Some grape lines can end up as names. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "notes": "At the first download (probe) the PDF opened and the parser gave ~280 rows; the second request (final test) got a bot-challenge page ('One moment, please') instead of the PDF: intermittent, the pipeline keeps the last valid rows. 27-page PDF grouped by letter-spaced producer headers ('F E R R A R I · TRENTO'), item lines '“Label” · Brut · 2010', price on its own line. Some grape lines can end up as names. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
     "publish": true,
     "census_n": "218"
   },
@@ -755,7 +755,7 @@
     "address": "Via del Borgo di San Pietro 1, Bologna",
     "type": "wine bar",
     "phone": "+39 051 228767",
-    "notes": "'• Label | Appellation Producer [35,00€]' lines: producer = words after the appellation (producer_guess). On-site prices; asporto da verificare.",
+    "notes": "Parser tested on the page downloaded at the probe (46 rows); two later requests got 'connection reset' from the host - recheck. '• Label | Appellation Producer [35,00€]' lines: producer = words after the appellation (producer_guess). On-site prices; asporto da verificare.",
     "publish": true,
     "census_n": "222"
   },
@@ -941,8 +941,8 @@
     "city": "Napoli",
     "address": "Via Cuma 42, Napoli",
     "type": "ristorante",
-    "notes": "Three one-page PDFs (reds, whites, sparkling) 'Appellation Label Producer 2020 € 35': producer guessed at the end of the line. The index page answered 503 at the probe. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
-    "publish": true,
+    "notes": "NOT PUBLISHED: 37 distinct wines with a (guessed) producer, below the 40 minimum; some lines name no producer at all. Three one-page PDFs (reds, whites, sparkling) 'Appellation Label Producer 2020 € 35': producer guessed at the end of the line. The index page answered 503 at the probe. Ristorante: ammesso solo eccezionalmente (scelta di Paolo); asporto da verificare.",
+    "publish": false,
     "census_n": "257"
   },
   {
@@ -1116,8 +1116,8 @@
     "address": "Corso Giuseppe Mazzini 18, Bari",
     "type": "wine bar",
     "phone": "+39 328 897 0106",
-    "notes": "leggimenu.it: names 'Producer LABEL' / 'LABEL Producer', producer guessed for many rows. On-site prices; asporto da verificare.",
-    "publish": true,
+    "notes": "NOT PUBLISHED: 30 wines with a producer at the test (several names carry no producer), below the 40 minimum. leggimenu.it: names 'Producer LABEL' / 'LABEL Producer', producer guessed for many rows. On-site prices; asporto da verificare.",
+    "publish": false,
     "census_n": "269"
   },
   {
