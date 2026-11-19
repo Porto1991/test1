@@ -8,9 +8,11 @@
   const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
   const EXAMPLES = ['Barolo', 'Brunello', 'Sassicaia', 'Franciacorta', 'Etna Rosso', 'Chablis', 'Mascarello', 'Champagne', 'Amarone'];
   const STOP = new Set(['di', 'del', 'della', 'dei', 'delle', 'd', 'la', 'il', 'le', 'lo', 'i', 'e', 'a', 'da', 'doc', 'docg', 'igt', 'igp', 'aoc', 'vino', 'vini', 'wine', 'the', 'of']);
-  const MILAN = [45.4642, 9.19];
   const NUM = DV.lang === 'it' ? 'it-IT' : 'en-GB';
-  const state = { q: '', pos: null, annata: '', maxPrice: '', maxKm: '', priced: '', sort: 'dist', view: 'list', shown: 40 };
+  const ALL_TYPES = ['enoteca', 'wine bar', 'ristorante'];
+  function loadTypes() { try { const t = JSON.parse(localStorage.getItem('dovino.types')); if (Array.isArray(t) && t.length) return new Set(t); } catch (e) { /* ignore */ } return new Set(ALL_TYPES); }
+  function saveTypes(t) { try { localStorage.setItem('dovino.types', JSON.stringify([...t])); } catch (e) { /* ignore */ } }
+  const state = { q: '', pos: null, annata: '', maxPrice: '', maxKm: '', priced: '', sort: 'dist', view: 'list', shown: 40, types: loadTypes() };
   let DATA = null, ROWS = [], map = null, layer = null, onPos = () => {};
 
   const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -78,6 +80,44 @@
     setPos(loadPos());
   }
 
+  /* ---------- map locked to the user's city (Paolo 19/11, point 4) ---------- */
+  const TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const TILE_ATTR = '&copy; OpenStreetMap';
+  function userCity() {
+    const names = Object.keys(DV.cities || {});
+    if (!names.length) return null;
+    if (!state.pos) return names[0];
+    let best = names[0], bd = Infinity;
+    for (const c of names) {
+      const b = DV.cities[c].bounds; if (!b) continue;
+      if (state.pos.lat >= b[0][0] && state.pos.lat <= b[1][0] && state.pos.lon >= b[0][1] && state.pos.lon <= b[1][1]) return c;
+      const d = km(state.pos.lat, state.pos.lon, (b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2);
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  }
+  function cityMap(el) {
+    const m = L.map(el, { scrollWheelZoom: false, minZoom: 11, maxBoundsViscosity: 1 });
+    L.tileLayer(TILES, { maxZoom: 19, attribution: TILE_ATTR }).addTo(m);
+    const badge = L.control({ position: 'topright' });
+    badge.onAdd = () => { const d = L.DomUtil.create('div', 'mapbadge'); m._badge = d; return d; };
+    badge.addTo(m);
+    m._layer = L.layerGroup().addTo(m);
+    return m;
+  }
+  function lockToCity(m, city, pts, count) {
+    const b = DV.cities[city] && DV.cities[city].bounds;
+    if (b) { m.setMaxBounds(L.latLngBounds(b).pad(0.05)); }
+    m._badge.textContent = fmt(count === 1 ? T.inCity1 : T.inCity, { n: count, c: DV.cities[city].name });
+    if (pts.length) m.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
+    else if (b) m.fitBounds(b);
+    setTimeout(() => m.invalidateSize(), 50);
+  }
+  const inBounds = (city, lat, lon) => {
+    const b = DV.cities[city] && DV.cities[city].bounds;
+    return !b || (lat >= b[0][0] && lat <= b[1][0] && lon >= b[0][1] && lon <= b[1][1]);
+  };
+
   /* ---------- enoteche.html: venues ordered by distance ---------- */
   function initVenues() {
     const box = $('#venues'), items = [...box.children];
@@ -89,7 +129,33 @@
         a.querySelector('.dist').textContent = a._d == null ? '' : kmTxt(a._d);
       });
       if (p) items.slice().sort((a, b) => (a._d == null) - (b._d == null) || a._d - b._d).forEach((a) => box.appendChild(a));
+      if (vmap) drawVenuesMap();
     };
+    let vmap = null;
+    function drawVenuesMap() {
+      if (!window.L) return;
+      if (!vmap) vmap = cityMap('vmap');
+      const city = userCity(), pts = [];
+      vmap._layer.clearLayers();
+      if (state.pos) L.marker([state.pos.lat, state.pos.lon], { icon: L.divIcon({ className: '', html: `<span class="pin me">${T.you}</span>` }) }).addTo(vmap._layer);
+      items.forEach((a) => {
+        const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
+        if (isNaN(lat) || a.dataset.city !== city) return;
+        const name = a.querySelector('a b').textContent, vt = a.querySelector('.vt'), link = a.querySelector('a').getAttribute('href');
+        const addr = a.querySelector('.maplink');
+        L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<span class="dot"></span>', iconSize: [16, 16] }) })
+          .bindPopup(`<b>${esc(name)}</b><br>${vt ? esc(vt.firstChild ? vt.firstChild.textContent || '' : '') : ''}${addr ? '<br>' + addr.outerHTML : ''}<br><a href="${link}">${T.openCarta}</a>`)
+          .addTo(vmap._layer);
+        pts.push([lat, lon]);
+      });
+      lockToCity(vmap, city, pts, pts.length);
+    }
+    document.querySelectorAll('#vtabs button').forEach((b) => b.onclick = () => {
+      const isMap = b.dataset.view === 'map';
+      document.querySelectorAll('#vtabs button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      box.hidden = isMap; $('#vmap').hidden = !isMap; $('#vmapNote').hidden = !isMap;
+      if (isMap) drawVenuesMap();
+    });
     initPos();
     if (!state.pos) $('#posSheet').showModal();
   }
@@ -131,7 +197,9 @@
     const maxP = state.maxPrice ? +state.maxPrice : null, maxK = state.maxKm && state.pos ? +state.maxKm : null;
     const byDist = state.sort === 'dist' && state.pos;
     const seen = new Set(), hits = [];
+    const allTypes = state.types.size === ALL_TYPES.length;
     for (const r of ROWS) {
+      if (!allTypes && !state.types.has(DATA.venues[r.v].type || 'enoteca')) continue;
       let ok = true, inWine = true;
       for (const t of toks) {
         if (!tokMatch(t, r.words, r.str)) { ok = false; break; }
@@ -165,7 +233,7 @@
     const r = h.r, v = DATA.venues[r.v];
     const sub = [nice(r.p), r.y || T.vintageNd, fmtName(r.f)].filter(Boolean).join(' · ');
     let price;
-    if (r.pb != null) price = `<div class="price">${euro(r.pb)}<small>${T.bottle}${r.pg != null ? ' · ' + T.glass + ' ' + euro(r.pg) : ''}</small></div>`;
+    if (r.pb != null) price = `<div class="price">${euro(r.pb)}<small>${T.bottle}</small></div>`;
     else if (r.pg != null) price = `<div class="price">${euro(r.pg)}<small>${T.byGlass}</small></div>`;
     else price = `<div class="price nd">${T.priceNd}</div>`;
     const link = `carta/${v.id}.html?w=${encodeURIComponent(r.w)}`;
@@ -184,6 +252,7 @@
     if (state.maxPrice) labels.push(['maxPrice', fmt(T.upTo, { p: state.maxPrice })]);
     if (state.maxKm) labels.push(['maxKm', state.maxKm < 1 ? fmt(T.withinM, { n: state.maxKm * 1000 }) : fmt(T.withinKm, { n: state.maxKm })]);
     if (state.priced) labels.push(['priced', T.onlyPriced]);
+    if (state.types.size < ALL_TYPES.length) labels.push(['types', [...state.types].map((x) => T.types[x]).join(' · ')]);
     $('#active').innerHTML = labels.map(([k, t]) => `<button type="button" class="chip on" data-k="${k}" aria-label="${esc(T.removeFilter + ': ' + t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join('');
     document.querySelectorAll('#filterBtn,#filterBtn2').forEach((b) => b.classList.toggle('has', labels.length > 0));
     $('#filterBtn2').textContent = labels.length ? fmt(T.filtersN, { n: labels.length }) : T.filters;
@@ -194,11 +263,13 @@
   function renderAround(hasQuery) {
     const el = $('#around');
     if (!state.pos || hasQuery || !ROWS.length) { el.hidden = true; return; }
-    const n = ROWS.reduce((s, r) => s + (r.d != null && r.d <= DV.aroundKm ? 1 : 0), 0);
+    let n = 0; const vs = new Set();
+    for (const r of ROWS) if (r.d != null && r.d <= DV.aroundKm) { n++; vs.add(r.v); }
+    const nv = vs.size;
     el.hidden = false;
     clearInterval(aroundTimer);
     const t0 = performance.now(), dur = 900;
-    const draw = (k) => { el.textContent = k === 1 ? T.around1 : fmt(T.around, { n: k.toLocaleString(NUM) }); };
+    const draw = (k) => { el.textContent = fmt(k === 1 ? T.around1 : T.around, { v: nv, n: k.toLocaleString(NUM) }); };
     aroundTimer = setInterval(() => {
       const p = Math.min(1, (performance.now() - t0) / dur), k = Math.round(n * (1 - Math.pow(1 - p, 3)));
       draw(k); if (p >= 1) clearInterval(aroundTimer);
@@ -243,28 +314,23 @@
 
   function drawMap(res) {
     if (!window.L) return;
-    const c = state.pos ? [state.pos.lat, state.pos.lon] : MILAN;
-    if (!map) {
-      map = L.map('map', { scrollWheelZoom: false }).setView(c, 13);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-      layer = L.layerGroup().addTo(map);
-    }
-    setTimeout(() => map.invalidateSize(), 50);
-    layer.clearLayers();
-    const pts = [];
-    if (state.pos) { pts.push(c); L.marker(c, { icon: L.divIcon({ className: '', html: `<span class="pin me">${T.you}</span>` }) }).addTo(layer); }
+    if (!map) map = cityMap('map');
+    const city = userCity(), pts = [];
+    map._layer.clearLayers();
+    const c = state.pos ? [state.pos.lat, state.pos.lon] : null;
+    if (c && inBounds(city, c[0], c[1])) L.marker(c, { icon: L.divIcon({ className: '', html: `<span class="pin me">${T.you}</span>` }) }).addTo(map._layer);
     DATA.venues.forEach((v, i) => {
       const hit = res.venues.get(i);
-      if (v.lat == null || !hit) return;
+      if (v.lat == null || !hit || v.city !== city) return;
       const label = hit.min != null ? fmt(T.from, { p: euro(hit.min) }) : fmt(T.nWines, { n: hit.n });
-      const d = state.pos ? kmTxt(km(c[0], c[1], v.lat, v.lon)) + ' · ' : '';
+      const d = c ? kmTxt(km(c[0], c[1], v.lat, v.lon)) + ' · ' : '';
       const tl = typeLine(v);
       L.marker([v.lat, v.lon], { icon: L.divIcon({ className: '', html: `<span class="pin">${label}</span>` }) })
         .bindPopup(`<b>${esc(v.name)}</b>${tl ? '<br>' + esc(tl) : ''}<br>${esc(v.address || '')}<br>${d}${fmt(T.nResults, { n: hit.n })}<br><a href="carta/${v.id}.html?w=${encodeURIComponent(state.q)}">${T.openCarta}</a>`)
-        .addTo(layer);
+        .addTo(map._layer);
       pts.push([v.lat, v.lon]);
     });
-    if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
+    lockToCity(map, city, pts, pts.length);
   }
 
   function rotatePlaceholder(inp) {
@@ -282,8 +348,25 @@
     $('#filterBtn').onclick = $('#filterBtn2').onclick = () => fsheet.showModal();
     for (const id of ['annata', 'maxPrice', 'maxKm', 'priced']) $('#' + id).onchange = (e) => { state[id] = e.target.value; state.shown = 40; render(); };
     $('#sort').onchange = (e) => { state.sort = e.target.value; render(); };
-    $('#reset').onclick = () => { for (const id of ['annata', 'maxPrice', 'maxKm', 'priced']) { state[id] = ''; $('#' + id).value = ''; } render(); };
-    $('#active').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b) return; state[b.dataset.k] = ''; $('#' + b.dataset.k).value = ''; render(); };
+    $('#reset').onclick = () => {
+      for (const id of ['annata', 'maxPrice', 'maxKm', 'priced']) { state[id] = ''; $('#' + id).value = ''; }
+      state.types = new Set(ALL_TYPES); saveTypes(state.types); syncTypeChips(); render();
+    };
+    $('#active').onclick = (e) => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      if (b.dataset.k === 'types') { state.types = new Set(ALL_TYPES); saveTypes(state.types); syncTypeChips(); }
+      else { state[b.dataset.k] = ''; $('#' + b.dataset.k).value = ''; }
+      render();
+    };
+    // venue type: several at once, at least one always on, remembered for later searches
+    function syncTypeChips() { document.querySelectorAll('#typeChips .tchip').forEach((c) => c.setAttribute('aria-pressed', state.types.has(c.dataset.type))); }
+    syncTypeChips();
+    $('#typeChips').onclick = (e) => {
+      const c = e.target.closest('.tchip'); if (!c) return;
+      const t = c.dataset.type;
+      if (state.types.has(t)) { if (state.types.size > 1) state.types.delete(t); } else state.types.add(t);
+      saveTypes(state.types); syncTypeChips(); state.shown = 40; render();
+    };
     fsheet.addEventListener('close', () => { if (state.maxKm && !state.pos) $('#posSheet').showModal(); });
     document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { state.view = b.dataset.view; render(); });
     onPos = () => {

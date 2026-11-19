@@ -18,6 +18,7 @@ import collections
 import html
 import json
 import re
+import urllib.parse
 import shutil
 from pathlib import Path
 
@@ -34,6 +35,8 @@ NOINDEX = False         # preview deploys: keep search engines out until launch
 BASE = ""
 COMPANY: dict = {}
 CITIES: list[str] = []                      # cities on the site, from sources.json
+# Map limits per city (municipality bounding box): the map never leaves the user's city.
+CITY_BOUNDS = {"Milano": [[45.386, 9.040], [45.536, 9.278]], "Roma": [[41.655, 12.234], [42.141, 12.856]]}
 CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice"}
 
 
@@ -150,7 +153,8 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
             for l2 in LANGS:
                 links += f'<link rel="alternate" hreflang="{l2}" href="{e((BASE + "/" + prefix(l2) + path).replace("/index.html", "/"))}">'
             links += f'<link rel="alternate" hreflang="x-default" href="{e((BASE + "/en/" + path).replace("/index.html", "/"))}">'
-    cfg = json.dumps({"lang": lang, "root": up, "home": up + prefix(lang), "aroundKm": AROUND_KM, "t": t["js"]}, ensure_ascii=False)
+    cfg = json.dumps({"lang": lang, "root": up, "home": up + prefix(lang), "aroundKm": AROUND_KM, "t": t["js"],
+                      "cities": {c: {"name": city_name(c, lang), "bounds": CITY_BOUNDS.get(c)} for c in CITIES}}, ensure_ascii=False)
     if home:
         header = ""
     else:
@@ -201,8 +205,8 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
 {searchbar(lang, "", True)}
 <div class="active" id="active"></div>
 <p class="around" id="around" hidden></p>
-{posline(lang)}
 <p class="nearby"><a href="enoteche.html">{t["nearby_link"]}</a></p>
+{posline(lang)}
 </div>
 <div class="bar" id="bar" hidden><span id="count"></span>
 <span class="bar-r"><button type="button" class="ghost small" id="filterBtn2">{t["filters"]}</button>
@@ -210,7 +214,8 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
 <div class="tabs" id="tabs" hidden><button type="button" data-view="list" aria-pressed="true">{t["list"]}</button><button type="button" data-view="map" aria-pressed="false">{t["map"]}</button></div>
 <div id="results" aria-live="polite"></div>
 <div id="map" hidden></div>
-<dialog id="filterSheet" class="sheet"><h2>{t["filters"]}</h2>
+<dialog id="filterSheet" class="sheet"><h2>{t["filters"]}</h2><p class="note" style="margin:-4px 0 6px">{t["filters_note"]}</p>
+<label>{t["venue_types"]}</label><div class="typechips" id="typeChips">{"".join(f'<button type="button" class="tchip" data-type="{k}" aria-pressed="true">{e(lbl)}</button>' for k, lbl in t["type_chips"])}</div>
 <label for="annata">{t["vintage"]}</label><select id="annata"><option value="">{t["any"]}</option></select>
 <label for="maxPrice">{t["max_price"]}</label><select id="maxPrice"><option value="">{t["any"]}</option>{prices}</select>
 <label for="maxKm">{t["distance"]}</label><select id="maxKm"><option value="">{t["any"]}</option>{dists}</select>
@@ -222,15 +227,29 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
     return page(lang, "index.html", t["home_title"].format(cities=cities_txt(lang)), t["home_desc"].format(cities=cities_txt(lang)), body, home=True, head=head, scripts=scripts)
 
 
+def maps_link(v: dict) -> str:
+    """Address that opens the venue in the phone's maps app."""
+    if not v.get("address"):
+        return ""
+    q = urllib.parse.quote(f'{v["name"]}, {v["address"]}')
+    return (f'<a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query={q}" target="_blank" rel="noopener">'
+            f'{ICON_PIN}{e(v["address"])}</a>')
+
+
 def build_venues(lang: str, venues: list[dict]) -> str:
     t = T[lang]
     items = "".join(
-        f'<div class="ven" data-lat="{v["lat"] or ""}" data-lon="{v["lon"] or ""}">'
+        f'<div class="ven" data-lat="{v["lat"] or ""}" data-lon="{v["lon"] or ""}" data-city="{e(v["city"])}">'
         f'<a href="carta/{v["id"]}.html"><b>{e(v["name"])}</b></a><span class="vt">{venue_meta(v, lang, True)}</span>'
-        f'<span>{e(v.get("address") or "")} · {t["n_wines"].format(n=num(v["n"], lang))}{" · " + t["no_prices"] if v["labels_only"] else ""}</span>'
+        f'<span>{maps_link(v)} · {t["n_wines"].format(n=num(v["n"], lang))}{" · " + t["no_prices"] if v["labels_only"] else ""}</span>'
         f'<em class="dist"></em></div>' for v in venues)
-    body = f'<h1>{t["venues_h1"]}</h1><div class="list venues" id="venues">{items}</div>'
-    return page(lang, "enoteche.html", t["venues_title"].format(cities=cities_txt(lang)), t["venues_desc"].format(cities=cities_txt(lang)), body)
+    body = f"""<h1>{t["venues_h1"]}</h1><p class="lead">{t["venues_sub"]}</p>
+<div class="tabs" id="vtabs"><button type="button" data-view="list" aria-pressed="true">{t["list"]}</button><button type="button" data-view="map" aria-pressed="false">{t["map"]}</button></div>
+<div class="list venues" id="venues">{items}</div><div id="vmap" class="vmap" hidden></div><p class="note" id="vmapNote" hidden>{t["map_note"]}</p>"""
+    head = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">'
+    scripts = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>'
+    return page(lang, "enoteche.html", t["venues_title"].format(cities=cities_txt(lang)), t["venues_desc"].format(cities=cities_txt(lang)),
+                body, head=head, scripts=scripts)
 
 
 CARTA_JS = """<script>
@@ -262,9 +281,7 @@ def build_carta(lang: str, v: dict, rows: list[dict]) -> str:
         for r in rs:
             sub = " · ".join(x for x in (nice(r["producer"]), nice(r.get("region")), fmt_name(r["format_ml"])) if x)
             pb, pg = r["price_bottle"], r["price_glass"]
-            price = euro(pb) if pb is not None else (euro(pg) + f'<small>{t["glass"]}</small>' if pg is not None else "")
-            if pb is not None and pg is not None:
-                price += f'<small>{t["glass"]} {euro(pg)}</small>'
+            price = euro(pb) if pb is not None else ""
             trs.append(f'<tr><td class="n"><b>{e(nice(r["wine"]))}</b><span>{e(sub)}</span></td>'
                        f'<td class="y">{r["vintage"] or ""}</td><td class="e">{price}</td></tr>')
         parts.append(f'<h2 class="sec" id="s{i}">{e(sec)} <span class="tag">{len(rs)}</span></h2><table class="carta">{"".join(trs)}</table>')
@@ -274,7 +291,7 @@ def build_carta(lang: str, v: dict, rows: list[dict]) -> str:
            f'<a href="{e(v["url"])}" rel="nofollow noopener">{t["original"]}</a></p>')
     body = f"""<section class="venue-head"><h1>{t["carta_h1"].format(name=e(v["name"]))}</h1>
 <p class="vt">{venue_meta(v, lang, True)}</p>
-<p class="addr">{e(v.get("address") or "")} · {t["n_wines"].format(n=num(len(rows), lang))}</p>{src}{labels}</section>
+<p class="addr">{maps_link(v)} · {t["n_wines"].format(n=num(len(rows), lang))}</p>{src}{labels}</section>
 <div class="search"><input id="f" type="search" placeholder="{t["search_in_carta"]}" aria-label="{t["search_in_carta"]}"></div>
 <div class="toc">{toc}</div>{"".join(parts)}"""
     return page(lang, f'carta/{v["id"]}.html', t["carta_title"].format(name=v["name"], city=city_name(v["city"], lang)),
@@ -347,6 +364,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     NOINDEX, BASE = noindex, base_url.rstrip("/")
     COMPANY = json.loads((ROOT / "company.json").read_text())
     index = json.loads((OUT / "index.json").read_text())
+    from .pipeline import keep_row
+    index = [r for r in index if keep_row(r)]       # also applied in the pipeline; kept here for older indexes
     sources = {s["id"]: s for s in json.loads((ROOT / "sources.json").read_text())}
     if SITE.exists():
         shutil.rmtree(SITE)

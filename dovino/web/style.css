@@ -193,3 +193,18 @@ article.text h2{font-size:17px}
 .vt a.tel{display:block;margin-top:1px;text-decoration:none;font-weight:500}
 .addr{flex-wrap:wrap}
 .addr select{font:inherit;padding:10px;border:1.5px solid var(--filo-forte);border-radius:10px;background:#fff;color:inherit}
+
+/* Paolo 19/11 */
+.typechips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 4px}
+.tchip{background:transparent;color:var(--bordeaux-2);border:1.5px solid var(--bordeaux);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
+.tchip[aria-pressed=true]::before{content:"✓ ";font-weight:600}
+.tchip[aria-pressed=false]{color:var(--inchiostro-3);border-color:var(--filo-forte);font-weight:500}
+a.maplink{color:var(--inchiostro-2);text-decoration:underline;text-decoration-color:var(--filo-forte);text-underline-offset:2px;display:inline-flex;align-items:center;gap:3px}
+a.maplink svg{width:14px;height:14px;color:var(--ocra);flex:0 0 auto}
+.vmap{height:62vh;min-height:340px;border-radius:14px;border:1px solid var(--filo);margin:10px 0;z-index:0}
+.mapbadge{background:var(--carta);border:1px solid var(--filo-forte);border-radius:999px;padding:4px 10px;font:600 12px var(--sans);color:var(--inchiostro)}
+.dot{display:block;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--bordeaux);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+#vtabs{margin:6px 0 4px}
+.around{margin-top:18px}
+.nearby{margin-top:8px}
+.nearby a{text-decoration:underline;text-decoration-color:var(--filo-forte);text-underline-offset:3px}
