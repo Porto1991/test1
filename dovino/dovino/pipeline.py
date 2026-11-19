@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,7 +20,7 @@ import subprocess
 from .fetch import FetchResult, StateStore, fetch, polite_sleep, rediscover_pdf
 from .importers import IMPORTERS
 from .roma import ROMA_FETCHERS, ROMA_IMPORTERS
-from .shops import SHOP_FETCHERS, SHOP_IMPORTERS
+from .shops import SHOP_FETCHERS, SHOP_IMPORTERS, _is_not_wine
 
 ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS, **ROMA_IMPORTERS}
 ALL_FETCHERS = {**SHOP_FETCHERS, **ROMA_FETCHERS}
@@ -28,6 +29,24 @@ from .match import build_catalog
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 OUT = ROOT / "out"
+
+
+GLASS_SECTION = re.compile(r"calice|al bicchiere|by the glass|mescita", re.I)
+NOT_WINE_SECTION = re.compile(r"distillat|birr|beer|cocktail|liquori\b|liqueur|amari\b|spirit|grapp|gin\b|rum\b|whisk|analcolic|"
+                              r"soft drink|caff[eè]|gastronom|food|cucina|gift|regal|degustaz|vermouth|sake", re.I)
+GLASS_NAME = re.compile(r"^\s*(calice|bicchiere|glass of)\b", re.I)
+
+
+def keep_row(r: dict) -> bool:
+    """Bottles of wine only: no by-the-glass offers, spirits, beer, food, gift cards or tastings."""
+    if r.get("price_bottle") is None and r.get("price_glass") is not None:
+        return False                                   # by-the-glass only
+    sec = r.get("section") or ""
+    if GLASS_SECTION.search(sec) and r.get("price_bottle") is None:
+        return False
+    if NOT_WINE_SECTION.search(sec) or GLASS_NAME.search(r["wine"]):
+        return False
+    return not _is_not_wine(r["wine"])
 
 
 def prev_rows_exist(store: StateStore, vid: str) -> bool:
@@ -168,6 +187,10 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
         all_rows += [dict(r, checked_at=now) for r in rows]
 
     # ---- 5: index + matching ----------------------------------------------
+    # Paolo 19/11 (6, 7): bottles only, and nothing that is not wine
+    before = len(all_rows)
+    all_rows = [r for r in all_rows if keep_row(r)]
+    report["dropped_glass_or_not_wine"] = before - len(all_rows)
     meta = {x["id"]: x for x in sources}
     all_rows = [dict(r, venue_name=meta[r["venue_id"]]["name"], lat=meta[r["venue_id"]].get("lat"),
                      lon=meta[r["venue_id"]].get("lon"), address=meta[r["venue_id"]].get("address"),

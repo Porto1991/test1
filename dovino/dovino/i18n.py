@@ -12,7 +12,12 @@ T = {
         "filters": "Filtri",
         "pos_not_set": "Posizione non impostata",
         "set": "Imposta",
-        "nearby_link": "Guarda le enoteche vicino a te",
+        "nearby_link": "Guarda tutti i wine shop su Dovino",
+        "venues_sub": "Le enoteche e i wine bar con la carta dei vini online, dal più vicino.",
+        "venue_types": "Tipo di locale",
+        "type_chips": [("enoteca", "Enoteche"), ("wine bar", "Wine bar"), ("ristorante", "Ristoranti")],
+        "filters_note": "Restano attivi anche per le ricerche successive.",
+        "map_note": "Posizioni indicative.",
         "count_bar": "Ordina",
         "sort_dist": "Vicinanza",
         "sort_price": "Prezzo",
@@ -101,7 +106,8 @@ T = {
             "onlyPriced": "Solo con prezzo", "removeFilter": "Togli filtro", "geoNo": "Il tuo browser non permette di rilevare la posizione.",
             "geoFail": "Non è stato possibile rilevare la posizione. Prova a scrivere un indirizzo.", "detecting": "Rilevo la posizione…",
             "useMine": "Usa la mia posizione", "addrNotFound": "Indirizzo non trovato. Prova ad aggiungere il numero civico o la città.",
-            "searching": "Cerco…", "around": "{n} vini intorno a te", "around1": "1 vino intorno a te", "you": "Tu", "nWines": "{n} vini",
+            "searching": "Cerco…", "around": "{v} wine shop e {n} vini intorno a te", "around1": "{v} wine shop e 1 vino intorno a te",
+            "inCity": "{n} locali a {c}", "inCity1": "1 locale a {c}", "allTypes": "Tutti i locali", "you": "Tu", "nWines": "{n} vini",
             "nResults": "{n} risultati", "from": "da {p}", "loadErr": "Non riesco a caricare i dati. Riprova tra poco.",
             "types": {"enoteca": "Enoteca", "wine bar": "Wine bar", "ristorante": "Ristorante"},
             "takeaway": "verifica se l'asporto è disponibile",
@@ -115,7 +121,12 @@ T = {
         "filters": "Filters",
         "pos_not_set": "Location not set",
         "set": "Set",
-        "nearby_link": "See wine bars and shops near you",
+        "nearby_link": "See all wine shops on Dovino",
+        "venues_sub": "Wine shops and wine bars with their wine list online, nearest first.",
+        "venue_types": "Type of venue",
+        "type_chips": [("enoteca", "Wine shops"), ("wine bar", "Wine bars"), ("ristorante", "Restaurants")],
+        "filters_note": "They stay on for your next searches too.",
+        "map_note": "Approximate positions.",
         "count_bar": "Sort",
         "sort_dist": "Distance",
         "sort_price": "Price",
@@ -204,7 +215,8 @@ T = {
             "onlyPriced": "Only with price", "removeFilter": "Remove filter", "geoNo": "Your browser cannot detect your location.",
             "geoFail": "Your location could not be detected. Try typing an address.", "detecting": "Detecting your location…",
             "useMine": "Use my location", "addrNotFound": "Address not found. Try adding the street number or the city.",
-            "searching": "Searching…", "around": "{n} wines near you", "around1": "1 wine near you", "you": "You", "nWines": "{n} wines",
+            "searching": "Searching…", "around": "{v} wine shops and {n} wines near you", "around1": "{v} wine shops and 1 wine near you",
+            "inCity": "{n} venues in {c}", "inCity1": "1 venue in {c}", "allTypes": "All venues", "you": "You", "nWines": "{n} wines",
             "nResults": "{n} results", "from": "from {p}", "loadErr": "The data could not be loaded. Please try again shortly.",
             "types": {"enoteca": "Wine shop", "wine bar": "Wine bar", "ristorante": "Restaurant"},
             "takeaway": "check whether takeaway is available",
@@ -222,11 +234,11 @@ PAGES = {
 <p>Dovino è un motore di ricerca per chi cerca una bottiglia precisa: scrivi il vino e ti diciamo quali enoteche e wine bar intorno a te ce l'hanno in carta, a che prezzo e a che distanza.</p>
 <h2>Da dove vengono i dati</h2>
 <p>Dovino legge le carte dei vini che i locali pubblicano già online (sul proprio sito o su piattaforme di menu digitali), le ricontrolla ogni giorno e le mostra tutte nello stesso formato. Di ogni carta indichiamo la fonte e la data dell'ultimo controllo.</p>
-<p>Riportiamo solo dati fattuali: vino, produttore, annata, formato e prezzo. Non copiamo descrizioni, foto o impaginazione delle carte originali.</p>
+<p>Riportiamo solo dati fattuali su vini in bottiglia: vino, produttore, annata, formato e prezzo. Non copiamo descrizioni, foto o impaginazione delle carte originali.</p>
 <h2>Cosa non sappiamo</h2>
 <p>Dovino non verifica la disponibilità: una bottiglia presente nella carta online può essere terminata. Per questo scriviamo sempre «presente nella carta online» e mai «disponibile». Prima di andare, chiedi conferma al locale.</p>
 <h2>Quanto costa</h2>
-<p>Dovino è gratuito per chi cerca. I locali non devono iscriversi né fare nulla per comparire.</p>
+<p>Dovino è gratuito per chi cerca e per i locali. I locali non devono iscriversi né fare nulla per comparire.</p>
 <p><a href="carte.html">Tutte le carte su Dovino</a></p>"""),
         "for-venues": ("Hai un'enoteca?", """
 <p>Se la tua enoteca o il tuo wine bar pubblica la carta dei vini online, potrebbe essere già su Dovino: la presenza è gratuita e non richiede alcuna iscrizione.</p>
@@ -268,11 +280,11 @@ PAGES = {
 <p>Dovino is a search engine for people looking for a specific bottle: type the wine and we tell you which wine shops and wine bars near you have it on their list, at what price and how far away.</p>
 <h2>Where the data comes from</h2>
 <p>Dovino reads the wine lists that venues already publish online (on their own website or on digital menu platforms), checks them again every day and shows them all in the same format. For each list we show the source and the date of the last check.</p>
-<p>We only show factual data: wine, producer, vintage, format and price. We do not copy descriptions, photos or the layout of the original lists.</p>
+<p>We only show factual data about bottled wines: wine, producer, vintage, format and price. We do not copy descriptions, photos or the layout of the original lists.</p>
 <h2>What we don't know</h2>
 <p>Dovino does not check availability: a bottle on the online list may have sold out. That is why we always say "on the online wine list" and never "available". Ask the venue before you go.</p>
 <h2>What it costs</h2>
-<p>Dovino is free for people searching. Venues don't need to sign up or do anything to appear.</p>
+<p>Dovino is free for people searching and for venues. Venues don't need to sign up or do anything to appear.</p>
 <p><a href="carte.html">All the wine lists on Dovino</a></p>"""),
         "for-venues": ("Own a wine bar?", """
 <p>If your wine shop or wine bar publishes its wine list online, it may already be on Dovino: being listed is free and needs no sign-up.</p>
