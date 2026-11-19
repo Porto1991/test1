@@ -13,7 +13,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     defaults:
       run:
         working-directory: dovino
@@ -63,9 +63,20 @@ jobs:
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID || '9ea4cbda-9b0c-44bb-a1d1-61fbc14acef4' }}
         run: |
           cd site && zip -qr ../site.zip . && cd ..
-          curl -sSf -X POST -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/zip" \
+          ls -la site.zip
+          id=$(curl -sSf -X POST -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/zip" \
             --data-binary @site.zip "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys" \
-            | python -c "import json,sys; d=json.load(sys.stdin); print('deploy', d['id'], d['state'])"
+            | python -c "import json,sys; print(json.load(sys.stdin)['id'])")
+          echo "deploy $id"
+          # wait until Netlify has processed the upload; fail the job if it does not go live
+          for i in $(seq 1 60); do
+            st=$(curl -sSf -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/deploys/$id" \
+              | python -c "import json,sys; d=json.load(sys.stdin); print(d['state'], d.get('error_message') or '')")
+            echo "$st"
+            case "$st" in ready*) exit 0;; error*|rejected*) exit 1;; esac
+            sleep 20
+          done
+          echo "deploy not ready after 20 minutes"; exit 1
 
       - name: Run report
         if: always()
