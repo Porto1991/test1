@@ -27,11 +27,11 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 
-from .fetch import UA, TIMEOUT, allowed_by_robots, _robots
+from .fetch import UA, allowed_by_robots, _robots
 from .model import WineRow
-from .shops import (LITRE_RX, _is_region, NON_WINE_SECTION_RX, PAUSE, Blocked, _get, _is_not_wine, _norm, _pdf_pages,
-                    _pdf_text, _row, _section_from_words, _soup)
-from .textutil import clean_space, find_vintage, parse_price, strip_accents
+from .shops import (PAUSE, _get, _is_not_wine, _is_region, _pdf_pages, _pdf_text, _row, _section_from_words,
+                    _soup)
+from .textutil import clean_space, parse_price, strip_accents
 
 ZW_RX = re.compile(r"[​‌‍⁠﻿­]")
 
@@ -86,6 +86,7 @@ HOUSE_WORDS = {
     "masseria", "villa", "vigneti", "vignai", "famiglia", "clos", "mas", "cave", "abbazia", "feudo", "feudi",
     "baglio", "borgo", "casa", "ca'", "ca’", "cà", "terre", "marchesi", "conte", "conti", "principe", "fratelli",
     "f.lli", "fll", "weinbau", "weinhof", "quinta", "herdade", "monastero", "colle", "colli", "corte",
+    "poggio", "santa", "san", "sant'", "sant’", "monte",
 }
 PARTICLES = {"di", "de", "del", "della", "dei", "degli", "delle", "des", "du", "d'", "d’", "da", "dal", "e", "&",
              "et", "von", "van", "der", "la", "le", "les", "lo", "il", "i", "l'", "l’", "y", "do", "dos"}
@@ -649,7 +650,8 @@ def card_menu_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
                                 heads[t][-1] = (heads[t][-1][0], heads[t][-1][1], True)
                     continue
                 if re.match(r"(BAR|COCKTAIL|GINTONIC|GIN$|RUM|VODKA|WHISK|VERMOUTH|AMAR|GRAPP|TEQUILA|COGNAC|"
-                            r"SIGNATURE|SPRITZ|FOOD|DOLCI$|DESSERT)", flat) and not part.rstrip().endswith(","):
+                            r"SIGNATURE|SPRITZ|FOOD|DOLCI$|DESSERT)", flat) and not part.rstrip().endswith(",") \
+                        and "€" not in part and not CARD_REGION.match(part):
                     for t in targets:
                         heads[t].append((n, None, False))
                     continue
@@ -695,7 +697,392 @@ def card_menu_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+# ==========================================================================
+# 9. Cantina e Cucina: one-page two-column PDF,
+#    'Wine Producer [2018] - Region 12,5%   € 24,00' (price sometimes on the
+#    next line). Producer = last name-like word(s) before ' - Region'.
+# ==========================================================================
+CC_ITEM = re.compile(r"(?P<body>[A-ZÀ-Ý][^€]*?)\s+-\s+(?P<region>[A-Za-zÀ-ÿ'’ ]+?)\s+(?:0[.,]75\s+)?"
+                     r"(?P<abv>\d{1,2}(?:[.,]\d)?\s?%)(?:\s*\(\d+\))?(?:\s*€\s*(?P<price>\d{1,4}(?:,\d{2})?))?")
+
+
+def _producer_from_end(name: str) -> tuple[str, str | None]:
+    toks = name.split()
+    tail = []
+    while toks and not toks[-1][:1].isupper():          # 'Lambrusco Panzon sparkling&sweet'
+        tail.insert(0, toks.pop())
+    if tail and toks:
+        w, p = _producer_from_end(" ".join(toks))
+        return clean_space(f"{w} {' '.join(tail)}"), p
+    if len(toks) < 2:
+        return name, None
+    n = 1
+    while n < len(toks) - 1 and (_k(toks[-n - 1]) in HOUSE_WORDS | PARTICLES | FIRST_NAMES):
+        n += 1
+    if _is_wine_word(toks[-1]):
+        return name, None
+    return " ".join(toks[:-n]), " ".join(toks[-n:])
+
+
+def dash_region_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    lines = [ZW_RX.sub("", l).rstrip() for l in _pdf_text(raw).splitlines()]
+    rows = []
+    heads: dict[int, tuple[str, bool]] = {}           # side (0 left, 1 right) -> (section, glass)
+    pending: list[tuple[int, int, dict, str]] = []    # items waiting for a price on a later line
+    for li, line in enumerate(lines):
+        if not line.strip():
+            continue
+        for hm in re.finditer(r"(?:(?:TOP\s+)?VINI\s+\w+|\w+ al Bicchiere|Bere per dimenticare|Birr\w+[^\n]*?|Amari|"
+                              r"Espresso|Moscato d’Asti)(?=\s{2,}|\s*\(|$)", line):
+            side = 0 if hm.start() < 100 else 1
+            h = hm.group(0)
+            if re.search(r"vin|bicchiere", h, re.I) and not re.search(r"birr", h, re.I):
+                heads[side] = (h.title(), "bicchiere" in h.lower())
+            else:
+                heads[side] = ("", False)
+        for m in CC_ITEM.finditer(line):
+            side = 0 if m.start() < 100 else 1
+            sec, glass = heads.get(side, ("", False))
+            if not sec:
+                continue
+            d = {"body": m.group("body"), "region": m.group("region"), "sec": sec, "glass": glass,
+                 "raw": m.group(0)}
+            if m.group("price"):
+                d["price"] = parse_price(m.group("price"))
+                rows.append(d)
+            else:
+                pending.append((li, m.start(), d, ""))
+        for pm in re.finditer(r"€\s*(\d{1,4},\d{2})", line):
+            # a lone price for an item written on a line above in the same column
+            before = line[:pm.start()]
+            if CC_ITEM.search(before[max(0, pm.start() - 80):]):
+                continue
+            for k, (pli, pcol, d, _) in enumerate(pending):
+                if pli < li <= pli + 3 and abs(pcol - pm.start()) < 90 and (pcol < 100) == (pm.start() < 130):
+                    d["price"] = parse_price(pm.group(1))
+                    rows.append(d)
+                    pending.pop(k)
+                    break
+    out = []
+    for d in rows:
+        body = re.sub(r"^Vino della Casa\s+", "", d["body"]).strip()
+        wine, producer = _producer_from_end(re.sub(r"\s+(?:19|20)\d{2}$", "", body))
+        yr = re.search(r"(?:19|20)\d{2}$", body)
+        r = _row(venue_id, d["sec"], wine + (f" {yr.group(0)}" if yr else ""), producer, d["raw"],
+                 price=None if d["glass"] else d.get("price"), glass=d.get("price") if d["glass"] else None,
+                 region=d["region"].strip())
+        out.append(_guess_row(r, bool(producer)))
+    return out
+
+
+# ==========================================================================
+# 10. Il Locale: WordPress plugin 'il-locale-carta-vini' with a public REST
+#     endpoint /wp-json/ilcv/v1/wines (JSON: nome, cantina, annata, prezzo,
+#     prezzo_calice, stato). The fetcher reads the endpoint from the page.
+# ==========================================================================
+def _sleep_for(url: str) -> None:
+    """Wait PAUSE seconds, or the site's Crawl-delay when it asks for more."""
+    p = urlparse(url)
+    rp = _robots.get(f"{p.scheme}://{p.netloc}")
+    delay = None
+    try:
+        delay = rp.crawl_delay(UA) if rp else None
+    except Exception:
+        delay = None
+    time.sleep(max(PAUSE, float(delay or 0)))
+
+
+def ilcv_fetch(list_url: str) -> bytes:
+    s = requests.Session()
+    html = _get(list_url, s).text
+    m = re.search(r'data-rest-url="([^"]+)"', html)
+    rest = m.group(1) if m else urljoin(list_url, "/wp-json/ilcv/v1/")
+    mode = (re.search(r'data-mode="([^"]+)"', html) or [None, "ristorante"])[1]
+    items, page = [], 1
+    while page <= 30:
+        url = f"{rest}wines?mode={mode}&page={page}&per_page=100"
+        _sleep_for(url)
+        r = _get(url, s)
+        r.raise_for_status()
+        d = r.json()
+        items += d.get("items") or []
+        if not d.get("items") or len(items) >= int(d.get("total") or 0):
+            break
+        page += 1
+    return json.dumps({"items": items}, ensure_ascii=False).encode()
+
+
+def ilcv_json(venue_id: str, raw: bytes) -> list[WineRow]:
+    rows = []
+    for it in json.loads(raw).get("items", []):
+        if it.get("stato") in ("sold_out", "unavailable", "soldout"):
+            continue
+        name = clean_space(it.get("nome") or "")
+        cat = clean_space(it.get("categoria") or "")
+        if not name or _is_not_wine(name, cat):
+            continue
+        annata = str(it.get("annata") or "")
+        glass = it.get("prezzo_calice") if it.get("calice_disponibile") else None
+        fmt_txt = it.get("formato") or ""
+        r = _row(venue_id, cat, name + (f" {annata}" if annata and annata not in name else ""),
+                 it.get("cantina"), f'{name} | {it.get("cantina")} | {annata} | {fmt_txt} | {it.get("prezzo")} | '
+                                    f'calice {it.get("prezzo_calice")} | {it.get("stato")}',
+                 price=it.get("prezzo"), glass=glass, region=it.get("regione") or None,
+                 fmt_src=_fmt_fix(f"{fmt_txt} {name}"))
+        if it.get("stato") == "last_bottles":
+            r.flags.append("last_bottles")
+        rows.append(r)
+    return rows
+
+
+# ==========================================================================
+# 11. Several PDFs linked from one page (NOSTRO: by-the-glass list + sparkling
+#     list). The fetcher finds the links on the page each time, so renamed
+#     uploads are picked up; the importer parses each PDF.
+# ==========================================================================
+def linked_pdfs_fetch(list_url: str, pattern: str = r"carta|vini|bolle|wine") -> bytes:
+    s = requests.Session()
+    html = _get(list_url, s).text
+    rx = re.compile(pattern, re.I)
+    urls = []
+    for href in re.findall(r'href="([^"]+\.pdf)"', html, re.I):
+        u = urljoin(list_url, href)
+        if rx.search(u.rsplit("/", 1)[-1]) and u not in urls:
+            urls.append(u)
+    pdfs = []
+    for u in urls:
+        _sleep_for(u)
+        r = _get(u, s)
+        r.raise_for_status()
+        pdfs.append({"url": u, "b64": base64.b64encode(r.content).decode()})
+    return json.dumps({"pdfs": pdfs}).encode()
+
+
+def _pdf_blobs(raw: bytes) -> list[bytes]:
+    if raw[:4] == b"%PDF":
+        return [raw]
+    try:
+        return [base64.b64decode(p["b64"]) for p in json.loads(raw)["pdfs"]]
+    except (ValueError, KeyError, TypeError):
+        return []
+
+
+EMOJI_RX = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]")
+NOSTRO_PAIR = re.compile(r"(?:^|\s)(\d{1,2})\s+(\d{2,3})\s*$|\bn\.?d\.?\s*$")
+NOSTRO_PRICE = re.compile(r"\s{2,}(?:(\d{1,4})\s*€|nsd|n\.d\.)\s*$")
+
+
+def nostro_pdfs(venue_id: str, raw: bytes) -> list[WineRow]:
+    rows = []
+    for pdf in _pdf_blobs(raw):
+        lines = [EMOJI_RX.sub("", ZW_RX.sub("", l)).rstrip() for l in _pdf_text(pdf).splitlines()]
+        lines = [l for l in lines if l.strip()]
+        text = "\n".join(lines)
+        if "mescita" in text.lower():
+            section = ""
+            for i, ln in enumerate(lines):
+                t = clean_space(ln)
+                h = re.match(r"^(Bollicine|Bianchi|Rosati|Rossi|Orange|Macerati|Dolci|Passiti)\s*/", t)
+                if h:
+                    section = h.group(1)
+                    continue
+                parts = [x.strip() for x in re.split(r"\s*–\s*", t) if x.strip()]
+                if len(parts) < 2 or not parts[1][:1].isupper() or DETAIL_WORDS.search(parts[1]) \
+                        or re.search(r"gr/l|%", parts[0]):
+                    continue
+                glass = bottle = None
+                for nxt in lines[i:i + 4]:
+                    pm = NOSTRO_PAIR.search(nxt)
+                    if pm:
+                        if pm.group(1):
+                            glass, bottle = float(pm.group(1)), float(pm.group(2))
+                        break
+                parts[-1] = NOSTRO_PAIR.sub("", parts[-1]).strip()
+                wine = parts[0]
+                producer = parts[1] if len(parts) >= 3 or "," not in parts[1] else None
+                region = parts[2] if len(parts) >= 3 else (parts[1] if producer is None else None)
+                rows.append(_row(venue_id, f"{section} (calice)" if section else "Calice", wine, producer, t,
+                                 price=bottle, glass=glass, region=region))
+        else:
+            section, sub = "", None
+            for ln in lines:
+                t = clean_space(ln)
+                pm = NOSTRO_PRICE.search(ln)
+                if not pm:
+                    if len(t) < 45 and not re.search(r"\d|–|,", t) and "BOLLE" not in t:
+                        if re.search(r"metodo|champagne", t, re.I) and not sub:
+                            section = t
+                        elif re.search(r"metodo", t, re.I):
+                            section, sub = t, None
+                        else:
+                            sub = t
+                    continue
+                body = clean_space(ln[:pm.start()])
+                if "–" in body:
+                    zone, body = [x.strip() for x in body.split("–", 1)]
+                else:
+                    zone = None
+                if "," in body:
+                    producer, wine = [x.strip() for x in body.split(",", 1)]
+                else:
+                    wine, producer, guessed = ProducerSplitter([]).split(body)
+                price = float(pm.group(1)) if pm.group(1) else None
+                r = _row(venue_id, section or "Bollicine", wine, producer, t, price=price, region=zone or sub)
+                if price is None:
+                    r.flags.append("not_available")
+                rows.append(r)
+    return rows
+
+
+# ==========================================================================
+# 12. Vineria Bonelli: server-rendered list, one <a class="cv-wine-row"> per
+#     wine: <h3>wine</h3><p>Producer · 2016 · Territory</p>. No prices are
+#     published ("prezzi non esposti in questa versione pubblica").
+# ==========================================================================
+def bonelli_html(venue_id: str, raw: bytes) -> list[WineRow]:
+    soup = _soup(raw)
+    rows = []
+    for a in soup.select("a.cv-wine-row"):
+        h = a.find("h3")
+        p = a.select_one(".cv-wine-main > p") or a.find("p")
+        if not h:
+            continue
+        wine = _z(h.get_text(" "))
+        meta = [x.strip() for x in _z(p.get_text(" ")).split("·")] if p else []
+        producer = meta[0] if meta else None
+        year = meta[1] if len(meta) > 1 else ""
+        terr = meta[2] if len(meta) > 2 and "aggiornamento" not in meta[2] else None
+        color = (a.get("data-color") or "").strip()
+        if _is_not_wine(wine) or re.search(r"distillat|liquor|birr", color, re.I):
+            continue
+        side = a.select_one(".cv-wine-side span")
+        grapes = _z(side.get_text()) if side else None
+        if grapes and (grapes.lower() in {"rosso", "bianco", "spumante", "rosato", "dolce", "bianco dolce"}
+                       or "aggiornamento" in grapes):
+            grapes = None
+        rows.append(_row(venue_id, color.title() or "Vini", wine + (f" {year}" if re.fullmatch(r"\d{4}", year) else ""),
+                         producer, f"{wine} | {' · '.join(meta)} | {color} | {a.get('href')}",
+                         region=terr, grapes=grapes, fmt_src=_fmt_fix(wine)))
+    return rows
+
+
+# ==========================================================================
+# 13. Bernabei (Magento/Hyvä shop, three Rome shops sharing one online
+#     catalogue): listing pages '?p=N' (allowed by robots.txt, Crawl-delay 10
+#     honoured). Tiles: producer, title with vintage, '75 cl / 13,5%', price.
+# ==========================================================================
+def magento_pages_fetch(list_url: str, max_pages: int = 250) -> bytes:
+    s = requests.Session()
+    pages, seen = [], set()
+    for page in range(1, max_pages + 1):
+        url = list_url if page == 1 else f"{list_url}{'&' if '?' in list_url else '?'}p={page}"
+        if page > 1:
+            if not allowed_by_robots(url):
+                break                  # robots.txt (as fetch.py reads it) forbids the next page
+            _sleep_for(url)
+        r = _get(url, s)
+        if r.status_code == 404:
+            break
+        r.raise_for_status()
+        ids = set(re.findall(r'data-sku="([^"]+)"', r.text))
+        if not ids or ids <= seen:
+            break                      # past the last page Magento repeats the last one
+        seen |= ids
+        pages.append({"url": url, "html": r.text})
+    return json.dumps({"pages": pages}, ensure_ascii=False).encode()
+
+
+def _pages_html(raw: bytes) -> list[str]:
+    try:
+        return [p["html"] for p in json.loads(raw)["pages"]]
+    except (ValueError, KeyError, TypeError):
+        return [raw.decode("utf-8", errors="replace")]
+
+
+def magento_tiles(venue_id: str, raw: bytes) -> list[WineRow]:
+    rows, seen = [], set()
+    for html in _pages_html(raw):
+        soup = _soup(html)
+        for form in soup.select("form.product-item"):
+            sku = form.get("data-sku")
+            if sku in seen:
+                continue
+            seen.add(sku)
+            a = form.select_one("div.line-clamp-2 a")
+            if not a:
+                continue
+            title = _z(a.get_text(" "))
+            box = a.find_parent("div", class_="line-clamp-2")
+            prev = box.find_previous_sibling("div") if box else None
+            producer = _z(prev.get_text(" ")) if prev else None
+            info = box.find_next_sibling("div") if box else None
+            info_t = _z(info.get_text(" ")) if info else ""
+            reg = form.select_one("span.text-primary-light")
+            region = _z(reg.get_text()) if reg else None
+            pr = form.find(string=re.compile(r"\d+,\d{2}\s*€"))
+            price = parse_price(str(pr)) if pr else None
+            if _is_not_wine(title) or re.search(r"\b(?:gin|rum|whisk|grappa|amaro|vodka|cognac)\b", info_t, re.I):
+                continue
+            wine = title
+            if producer:
+                w = clean_space(re.sub(r"\s*\b" + re.escape(producer) + r"\b\s*", " ", title, flags=re.I))
+                wine = w or title
+            rows.append(_row(venue_id, _section_from_words(title), wine, producer,
+                             f"{sku} | {title} | {producer} | {info_t} | {region} | {price}",
+                             price=price, vintage_src=title, fmt_src=f"{info_t} {title}",
+                             region=region.split(",")[-1].strip() if region else None))
+    return rows
+
+
+# ==========================================================================
+# 14. Wix Restaurants "Menus" widget (Crash): data-hook="section.container"
+#     with section.name and items (item.name / item.description / item.price).
+#     Crash describes wines as 'Name' + 'Producer - Region'.
+# ==========================================================================
+def wix_restaurant_menu(venue_id: str, raw: bytes) -> list[WineRow]:
+    soup = _soup(raw)
+    rows = []
+    for sec in soup.select('[data-hook="section.container"]'):
+        sn = sec.select_one('[data-hook="section.name"]')
+        section = _z(sn.get_text()) if sn else ""
+        if not re.search(r"vin[oi]|bollicin|champagne|spumant|calice|wine", section, re.I) \
+                or re.search(r"cocktail|birr|sake|analcol", section, re.I):
+            continue
+        glass = bool(re.search(r"calice|glass", section, re.I))
+        for it in sec.select('[data-hook="item.root"]'):
+            ne = it.select_one('[data-hook="item.name"]')
+            de = it.select_one('[data-hook="item.description"]')
+            pe = it.select_one('[data-hook="item.price"]')
+            name = _z(ne.get_text()) if ne else ""
+            desc = _z(de.get_text(" ")) if de else ""
+            if not name or _is_not_wine(name, desc):
+                continue
+            if re.search(r"liquor|distillat|amar", section, re.I) and not any(
+                    _k(t) in WINE_WORDS or _k(t) in {"porto", "marsala", "madeira", "sherry", "tawny", "colheita"}
+                    for t in re.split(r"[\s,]+", name)):
+                continue                                 # mixed 'Vini dolci e liquori': keep the wines only
+            parts = [x.strip() for x in re.split(r"\s+[-–]\s+|,\s+", desc, maxsplit=1)]
+            producer, region = (parts[0], parts[1] if len(parts) > 1 else None) if desc else (None, None)
+            if "," in name:                     # 'Recioto della Valpolicella, Musella, 2017' / 'Sauternes, Chateau Gallien'
+                segs = [x.strip() for x in name.split(",") if x.strip()]
+                yrs = [x for x in segs[1:] if re.fullmatch(r"(?:19|20)\d{2}", x)]
+                others = [x for x in segs[1:] if x not in yrs]
+                if others:
+                    name = " ".join([segs[0]] + yrs)
+                    producer, region = others[0], desc or None
+            price = parse_price(pe.get_text()) if pe else None
+            rows.append(_row(venue_id, section.title(), name, producer, f"{name} | {desc} | {pe.get_text() if pe else ''}",
+                             price=None if glass else price, glass=price if glass else None, region=region))
+    return rows
+
+
 ROMA_IMPORTERS = {
+    "wix_restaurant_menu": wix_restaurant_menu,
+    "magento_tiles": magento_tiles,
+    "bonelli_html": bonelli_html,
+    "nostro_pdfs": nostro_pdfs,
+    "ilcv_json": ilcv_json,
+    "dash_region_pdf": dash_region_pdf,
     "card_menu_pdf": card_menu_pdf,
     "cartavinidigitale": cartavinidigitale,
     "wix_paragraph_menu": wix_paragraph_menu,
@@ -704,4 +1091,11 @@ ROMA_IMPORTERS = {
     "colosseo_html": colosseo_html,
     "vinificio_html": vinificio_html,
     "line_list_pdf": line_list_pdf,
+}
+
+# Sources that need more than one request (key = "fetcher" in sources_roma.json).
+ROMA_FETCHERS = {
+    "ilcv": ilcv_fetch,
+    "linked_pdfs": linked_pdfs_fetch,
+    "magento_pages": magento_pages_fetch,
 }

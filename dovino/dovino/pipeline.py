@@ -18,9 +18,11 @@ import subprocess
 
 from .fetch import FetchResult, StateStore, fetch, polite_sleep, rediscover_pdf
 from .importers import IMPORTERS
+from .roma import ROMA_FETCHERS, ROMA_IMPORTERS
 from .shops import SHOP_FETCHERS, SHOP_IMPORTERS
 
-ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS}
+ALL_IMPORTERS = {**IMPORTERS, **SHOP_IMPORTERS, **ROMA_IMPORTERS}
+ALL_FETCHERS = {**SHOP_FETCHERS, **ROMA_FETCHERS}
 from .match import build_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -80,7 +82,7 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
                 key = (src["fetcher"], src["list_url"])
                 if key not in fetched:
                     try:
-                        fetched[key] = SHOP_FETCHERS[src["fetcher"]](src["list_url"])
+                        fetched[key] = ALL_FETCHERS[src["fetcher"]](src["list_url"])
                     except Exception as e:      # network, robots, blocked: keep last valid rows
                         fetched[key] = e
                 out = fetched[key]
