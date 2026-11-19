@@ -781,10 +781,11 @@
     "fetcher": "woo_store",
     "city": "Roma",
     "type": "enoteca",
-    "notes": "Online shop catalogue (generic importer). Found by the Rome census.",
+    "notes": "Online shop catalogue (generic importer). Found by the Rome census. Mostly cheese/food shop; few wines with reliable producer: unpublished.",
     "address": "Via Po 66, Roma",
     "lat": 41.91597,
-    "lon": 12.49711
+    "lon": 12.49711,
+    "publish": false
   },
   {
     "id": "magazzino_scipioni",
@@ -920,10 +921,11 @@
     "fetcher": "shopify",
     "city": "Roma",
     "type": "enoteca",
-    "notes": "Online shop catalogue (generic importer). Found by the Rome census.",
+    "notes": "Online shop catalogue (generic importer). Found by the Rome census. Online shop sells merchandise; no wines with producer: unpublished.",
     "address": "Via di Donna Olimpia 22, Roma",
     "lat": 41.87913,
-    "lon": 12.4511
+    "lon": 12.4511,
+    "publish": false
   },
   {
     "id": "parsifal",

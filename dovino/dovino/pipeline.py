@@ -130,6 +130,10 @@ def run(offline: Path | None = None, only_city: str | None = None) -> dict:
 
         # ---- 3: import + diff ---------------------------------------------
         rows = [r.to_dict() for r in ALL_IMPORTERS[src["importer"]](vid, body)]
+        if src.get("fetcher"):
+            # online shop catalogues mix wine with other goods: keep only rows with a producer
+            # (Paolo's minimum: wine name + producer)
+            rows = [r for r in rows if r.get("producer")]
         d = diff_rows(prev_rows, rows)
         v["rows"] = len(rows)
         v["change"] = "nessuna" if d.empty else d.summary()
