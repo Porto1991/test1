@@ -304,7 +304,8 @@ def build_vino(lang: str, name: str, producer: str, listings: list[dict], vmap: 
     body = f"""<h1>{t["vino_h1"].format(wine=e(title), city=city)}</h1>
 <p class="lead">{t["vino_lead"].format(n=n_ven, city=city)}</p>{"".join(cards)}
 <p><a class="btn" href="../index.html?q={e(title)}">{t["search_near"]}</a></p>"""
-    return page(lang, f"vino/{fname}", t["vino_title"].format(wine=title, city=city), t["vino_desc"].format(wine=title, n=n_ven, city=city), body)
+    return page(lang, f"vino/{fname}", t["vino_title"].format(wine=title, city=city), t["vino_desc"].format(wine=title, n=n_ven, city=city),
+                body, alt=False)
 
 
 def build_static(lang: str, key: str) -> str:
@@ -323,7 +324,8 @@ def build_cartas(lang: str, venues: list[dict], vino_links: list) -> str:
         cartas = "".join(f'<a href="carta/{v["id"]}.html"><b>{t["carta_h1"].format(name=e(v["name"]))}</b> '
                          f'<span>· {t["n_wines"].format(n=num(v["n"], lang))} · {t["checked_on"].format(date=date_fmt(v["checked"], lang))}</span></a>'
                          for v in venues if v["city"] == c)
-        vini = "".join(f'<a href="vino/{f}"><b>{e(x)}</b> <span>· {t["n_venues"].format(n=n)}</span></a>'
+        vdir = "vino/" if lang == "it" else "../vino/"
+        vini = "".join(f'<a href="{vdir}{f}"><b>{e(x)}</b> <span>· {t["n_venues"].format(n=n)}</span></a>'
                        for x, f, n, vc in [y for y in vino_links if y[3] == c][:300])
         parts.append(f'<h2>{e(city_name(c, lang))}</h2><div class="list">{cartas}</div>'
                      f'<h3>{t["cartas_multi"]}</h3><div class="list">{vini}</div>')
@@ -403,10 +405,10 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
             w(f"{key}.html", build_static(lang, key))
         for v in venues:
             w(f'carta/{v["id"]}.html', build_carta(lang, v, by_venue[v["id"]]))
-        for _, fname, _, first, ls, city in vino_links:
+        for _, fname, _, first, ls, city in (vino_links if lang == "it" else []):   # wine pages: Italian only (size)
             w(f"vino/{fname}", build_vino(lang, first["wine"], first["producer"] or "", ls, vmap, fname, city))
         urls += [prefix(lang) + x for x in ["", "enoteche.html", "carte.html", *(f"{k}.html" for k in PAGES[lang]),
-                                             *(f'carta/{v["id"]}.html' for v in venues), *(f"vino/{f}" for _, f, _, _, _, _ in vino_links)]]
+                                             *(f'carta/{v["id"]}.html' for v in venues), *(f"vino/{f}" for _, f, _, _, _, _ in (vino_links if lang == "it" else []))]]
 
     (SITE / "_redirects").write_text(REDIRECTS)
     if BASE:
