@@ -2197,22 +2197,18 @@ def x_dk_troiscochons(venue_id: str, raw: bytes) -> list[WineRow]:
 
 
 def x_loegismose_fetch(list_url: str) -> bytes:
-    """Løgismose web shop (Next.js): every page of the wine category,
-    keeping only the product list embedded in __NEXT_DATA__."""
-    from urllib.parse import urlencode
+    """Løgismose web shop (Next.js): the product list embedded in
+    __NEXT_DATA__ of the category page. Only the first 18 products are
+    server-rendered (the 'page' parameter is ignored; further pages come
+    from a POST search endpoint of the shop, not used here)."""
     s = requests.Session()
-    products, page, pages = [], 1, 1
-    while page <= min(pages, 150):
-        url = f"{list_url.split('?')[0]}?{urlencode({'page': page})}"
-        html = _pget(url, s).text
-        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
-        if not m:
-            raise Blocked(f"no product data at {url}")
-        ip = json.loads(m.group(1))["props"]["pageProps"]["initialProducts"][0]
-        pages = int(ip.get("TotalProductPages") or 1)
-        products += ip.get("Products") or []
-        page += 1
-    return json.dumps({"products": products}, ensure_ascii=False).encode()
+    html = _pget(list_url, s).text
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+    if not m:
+        raise Blocked(f"no product data at {list_url}")
+    ip = json.loads(m.group(1))["props"]["pageProps"]["initialProducts"][0]
+    return json.dumps({"products": ip.get("Products") or [], "total": ip.get("TotalProductCount")},
+                      ensure_ascii=False).encode()
 
 
 def x_loegismose(venue_id: str, raw: bytes) -> list[WineRow]:

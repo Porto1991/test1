@@ -760,9 +760,9 @@
     "type": "enoteca",
     "currency": "DKK",
     "country": "DK",
-    "publish": true,
+    "publish": false,
     "census_n": "300",
-    "notes": "Web shop without login (Next.js): every page of the wine category (fetcher x_loegismose, ~89 pages of 18, >= 1.5 s apart). Brand = producer; price = 'CurrentPrice', the non-member price (Paolo). Tasting boxes, bag-in-box, gift boxes and spirits skipped. Catalogue of the whole shop, not the Nordre Toldbod stock."
+    "notes": "Web shop without login (Next.js). Importer ready (brand = producer, price = 'CurrentPrice' = non-member price as Paolo asks; tasting boxes, bag-in-box, gift boxes, spirits skipped), but only the first 18 of ~1,594 products are in the server-rendered page: the 'page' parameter is ignored and further pages come from the shop's POST search endpoint (/endpoints/loegismose/v1/product/search), not used. publish false until a paginated source is agreed. Catalogue of the whole shop, not the Nordre Toldbod stock."
   },
   {
     "id": "x_champagnekaelderen",
