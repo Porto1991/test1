@@ -2089,3 +2089,39 @@ def x_dk_pirlo(venue_id: str, raw: bytes) -> list[WineRow]:
                         region=(region or sub or "").title() or None,
                         fmt=1500 if "magnum" in section.lower() else None, guessed=guessed))
     return rows
+
+
+def x_dk_montergade(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Møntergade: per wine 'vintage' / 'Producer - "Cuvée" Style [MG|6L]' /
+    'Village, Region' / 'DKK 1,350'. Disgorgement dates in brackets are
+    ignored (Paolo). Names without ' - ' get the producer from the repeated
+    name prefix (ProducerSplitter)."""
+    lines = _html_lines(raw)
+    items, section = [], "?"
+    for i, l in enumerate(lines):
+        m = re.fullmatch(r"DKK\s*(?P<price>[\d.,]+)", l)
+        if not m or i < 2:
+            continue
+        name, place = lines[i - 2], lines[i - 1]
+        year = lines[i - 3] if i >= 3 and re.fullmatch(rf"{YEAR}|NV|MV", lines[i - 3]) else ""
+        if re.fullmatch(rf"{YEAR}|NV|MV", name):                 # no place line
+            name, place, year = place, None, name
+        items.append((name, place, year, m.group("price"), " | ".join(lines[max(0, i - 3):i + 1])))
+    sp = ProducerSplitter([n for n, *_ in items if " - " not in n])
+    rows = []
+    for name, place, year, price, raw_line in items:
+        name = clean_space(re.sub(r"\((?:[^()]*\d{4}[^()]*|d[ée]g[^()]*)\)", " ", name))
+        fmt = None
+        fm = re.search(r"\s(MG|MAGNUM|(\d(?:[.,]\d)?)\s?L)\b", name, re.I)
+        if fm:
+            fmt = 1500 if fm.group(1).upper() in ("MG", "MAGNUM") else int(float(fm.group(2).replace(",", ".")) * 1000)
+            name = clean_space(name[:fm.start()] + name[fm.end():])
+        if " - " in name:
+            producer, wine = _first_sep(name, (" - ",))
+            guessed = False
+        else:
+            wine, producer, guessed = sp.split(name)
+        rows.append(_mk(venue_id, section, wine, producer, raw_line, _price(price.replace(",", "")),
+                        year=year if re.fullmatch(rf"{YEAR}", year or "") else "", region=place, fmt=fmt,
+                        guessed=guessed))
+    return rows
