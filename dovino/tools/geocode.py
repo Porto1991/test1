@@ -17,10 +17,13 @@ URL = "https://nominatim.openstreetmap.org/search"
 
 
 def ask(**params):
-    time.sleep(1.2)
-    r = requests.get(URL, params={"format": "json", "limit": 1, "countrycodes": "it", **params}, headers=UA, timeout=30)
-    r.raise_for_status()
-    return r.json()
+    for wait in (1.2, 10, 60, 180):
+        time.sleep(wait)
+        r = requests.get(URL, params={"format": "json", "limit": 1, "countrycodes": "it,dk", **params}, headers=UA, timeout=30)
+        if r.ok and r.text.lstrip().startswith("["):
+            return r.json()
+        print("  nominatim busy (HTTP", r.status_code, "), retrying")
+    return []
 
 
 def main() -> None:
