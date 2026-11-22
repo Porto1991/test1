@@ -785,10 +785,9 @@
     "id": "x_r_vinbar",
     "name": "R Vinbar",
     "page_url": "https://rvinbar.dk/vinkort/",
-    "list_url": "https://rvinbar.dk/_downloads/Rvinbar_Vinkort.pdf?v=1793006445",
+    "list_url": "https://rvinbar.dk/_downloads/Rvinbar_Vinkort.pdf",
     "importer": "x_dk_rvinbar",
     "is_pdf": true,
-    "pdf_link_pattern": "Rvinbar_Vinkort\\.pdf",
     "city": "Copenhagen",
     "group": "copenhagen",
     "address": "Gammel Mønt 14, 1117 København K",
@@ -797,7 +796,7 @@
     "country": "DK",
     "publish": true,
     "census_n": "302",
-    "notes": "PDF updated 26/10/2026: 'Producer  2023  Wine  [glass]  1 095' (producer once). By-the-glass pages skipped; wines also poured by the glass keep the bottle price."
+    "notes": "Fixed file name (the '?v=' cache-buster on the page is dropped; the page links it relatively, so no pdf_link_pattern). PDF updated 26/10/2026: 'Producer  2023  Wine  [glass]  1 095' (producer once). By-the-glass pages skipped; wines also poured by the glass keep the bottle price."
   },
   {
     "id": "x_barr",
