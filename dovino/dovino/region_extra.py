@@ -550,8 +550,6 @@ def _table_pdf(venue_id: str, raw: bytes, heading_rx: re.Pattern, skip_rx: re.Pa
             rows.append(_mk(venue_id, section, wine, prod, s, _price(m.group("price")), year=year, fmt=fmt))
             prev_item = True
             continue
-        if m and last and not (_skip(section) or _is_glass(section)) and re.search(r"%|\bvol\b", m.group("wine"), re.I):
-            pass
         c = TABLE_CONT.match(line)
         if c and last and indent >= 0 and (not c.group("pre").strip() or len(c.group("pre")) - len(c.group("pre").lstrip()) < 20):
             if not (_skip(section) or _is_glass(section)):
@@ -1973,7 +1971,7 @@ def x_dk_rvinbar(venue_id: str, raw: bytes) -> list[WineRow]:
         s = line.rstrip()
         if not s.strip():
             continue
-        m = RVIN_LINE.match(s if s[:1] != " " else "x" + s[1:]) if False else RVIN_LINE.match(s)
+        m = RVIN_LINE.match(s)
         if not m:
             t = s.strip()
             if " · " in t and not re.search(r"\s\d{1,3}$", t):
@@ -2008,8 +2006,6 @@ def x_dk_lago(venue_id: str, raw: bytes) -> list[WineRow]:
         if not s:
             continue
         m = LAGO_LINE.match(s)
-        if m and not m.group("body").strip() and i:
-            pass
         if not m:
             if re.fullmatch(r"(?i)bobler|orange|rosé|hvid|rød|dessert|sød|.*vin\w*", s) and len(s) < 30:
                 section = s
