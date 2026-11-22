@@ -41,6 +41,7 @@ Sitio estático pensado para el móvil, sin cuentas ni servidor: `site/` se pued
 - **Mapa** (Leaflet + OpenStreetMap): todos los locales, o solo los que tienen el vino buscado con su precio mínimo.
 - **Cartas dentro de Dovino** (`carta/<local>.html`): mismo formato para todos, vino buscado resaltado, fuente y fecha del último control, enlace discreto al original.
 - **Páginas para Google**: una por carta y una por vino presente en 2+ locales ("Dove trovare … a Milano", 823 páginas), más `sitemap.xml`.
+- **Horarios** (`python tools/hours.py`): busca `opening_hours` de cada local en OpenStreetMap (Nominatim con extratags; `--overpass` prueba antes la API Overpass), 1 petición cada 2 s, y los guarda en `hours.json` (no en `sources.json`). `site.py` los incluye en el índice; el icono (i) los muestra ("Lun–Sab 10:00–20:00") o «Orari non disponibili» con el teléfono.
 - Pendiente: medir búsquedas y aperturas de carta por local (necesita un pequeño servicio de analítica).
 
 ## Qué hace
