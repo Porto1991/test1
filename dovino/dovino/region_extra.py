@@ -100,7 +100,7 @@ def _mk(venue_id: str, section: str, wine: str, producer: str | None, raw: str, 
              region=region, grapes=grapes, fmt=fmt)
     if year is not None:
         v, fl = _vintage_field(year)
-        r.vintage = v or find_vintage(wine)
+        r.vintage = None if year == "-" else (v or find_vintage(DEG_RX.sub(" ", wine)))
         r.flags += fl
     if takeaway:
         r.flags.append(f"takeaway:{takeaway:g}")
@@ -2108,8 +2108,11 @@ def x_dk_montergade(venue_id: str, raw: bytes) -> list[WineRow]:
             name, place, year = place, None, name
         items.append((name, place, year, m.group("price"), " | ".join(lines[max(0, i - 3):i + 1])))
     sp = ProducerSplitter([n for n, *_ in items if " - " not in n])
+    del section
     rows = []
     for name, place, year, price, raw_line in items:
+        section = "Champagne" if re.search(r"(?i)champagne|montagne de reims|côte des blancs|vallée de la marne|"
+                                           r"\bMdR\b|\bCdB\b|\bVdM\b|aube|côte des bar", place or "") else "?"
         name = clean_space(re.sub(r"\((?:[^()]*\d{4}[^()]*|d[ée]g[^()]*)\)", " ", name))
         fmt = None
         fm = re.search(r"\s(MG|MAGNUM|(\d(?:[.,]\d)?)\s?L)\b", name, re.I)
@@ -2121,7 +2124,187 @@ def x_dk_montergade(venue_id: str, raw: bytes) -> list[WineRow]:
             guessed = False
         else:
             wine, producer, guessed = sp.split(name)
+            if not producer or _wine_side_score(wine) == 0:
+                wine, producer, guessed = name, name, True      # 'Hacienda Monasterio', 'Comte Armand'
         rows.append(_mk(venue_id, section, wine, producer, raw_line, _price(price.replace(",", "")),
                         year=year if re.fullmatch(rf"{YEAR}", year or "") else "", region=place, fmt=fmt,
                         guessed=guessed))
+    return rows
+
+
+def x_dk_pluto(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Restaurant Pluto: 'Year Wine - [Cuvée -] Producer - Region' / 'price',
+    bottle list from the 'BOTTLES' heading on ('By the Glass' and 'Wine
+    Pairing' before it are skipped, as Paolo asks)."""
+    lines = _html_lines(raw)
+    items = _name_price_items(lines, re.compile(r"(?P<price>\d{2,5})"), start_rx=re.compile(r"^BOTTLES$"),
+                              heading_rx=re.compile(r"(?i)bubbles|white|orange|ros[ée]|red|sweet|fortified|"
+                                                    r"magnum.*|large formats?|champagne|dessert"))
+    rows = []
+    for it in items:
+        name = it["name"][-1]
+        ym = re.match(rf"^(?P<y>{YEAR}|N\.?V\.?)\s+(?P<rest>.*)$", name)
+        year, rest = (ym.group("y"), ym.group("rest")) if ym else ("", name)
+        parts = [p.strip() for p in rest.split(" - ") if p.strip()]
+        if len(parts) >= 3:
+            wine, producer, region = " - ".join(parts[:-2]), parts[-2], parts[-1]
+        elif len(parts) == 2:
+            wine, producer, region = parts[0], parts[1], None
+        else:
+            wine, producer, region = rest, None, None
+        if _skip(it["section"]) or _is_glass(it["section"]):
+            continue
+        rows.append(_mk(venue_id, it["section"], wine, producer, name + " | " + it["price"].group(0),
+                        _price(it["price"].group("price")), year=year if YEAR_RX.fullmatch(year or "") else "",
+                        region=region))
+    return rows
+
+
+def x_dk_troiscochons(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Les Trois Cochons (Cofoco): 'Wine & Beverages' part of the restaurant
+    page, '2023 Appellation, Cuvée, Producer' / '135/650,-' (glass/bottle:
+    the bottle price is kept, Paolo). Beer and cocktails at the end are
+    skipped. The producer is the last comma part (flag producer_guess)."""
+    lines = _html_lines(raw)
+    items = _name_price_items(lines, re.compile(r"(?:(?P<glass>\d{2,3})/)?(?P<price>\d{3,5}),-"),
+                              start_rx=re.compile(r"^Wine & Beverages$"),
+                              stop_rx=re.compile(r"(?i)^(?:beer|øl|cocktails?|drinks|spirits|soft drinks)$"),
+                              heading_rx=re.compile(r"(?i)bottle|cr[ée]mant.*|blanc|rose.*|red wine|white wine|"
+                                                    r"dessert wine|[A-ZÀ-Ü][\w/ -]{2,25}"))
+    regions = {"californie", "california", "orange", "rosé", "brut", "blanc de blancs"}
+    rows = []
+    for it in items:
+        name = it["name"][-1]
+        ym = re.match(rf"^(?P<y>{YEAR}|NV)\s+(?P<rest>.*)$", name)
+        year, rest = (ym.group("y"), ym.group("rest")) if ym else ("", name)
+        parts = [p.strip() for p in rest.strip(", ").split(",") if p.strip()]
+        fmt = None
+        if any(p.lower() == "magnum" for p in parts):
+            fmt, parts = 1500, [p for p in parts if p.lower() != "magnum"]
+        producer = None
+        if len(parts) >= 2:
+            k = len(parts) - 1
+            while k > 0 and (_k1(parts[k]) in regions or _wine_side_score(parts[k]) > 0 and len(parts[k].split()) <= 2):
+                k -= 1
+            producer = parts[k] if k > 0 else None
+            wine = ", ".join(p for i, p in enumerate(parts) if i != k) if producer else rest
+        else:
+            wine = rest
+        rows.append(_mk(venue_id, it["section"], wine, producer, name + " | " + it["price"].group(0),
+                        _price(it["price"].group("price")), glass=_price(it["price"].group("glass")),
+                        year=year if YEAR_RX.fullmatch(year or "") else "", fmt=fmt, guessed=True))
+    return rows
+
+
+def x_loegismose_fetch(list_url: str) -> bytes:
+    """Løgismose web shop (Next.js): every page of the wine category,
+    keeping only the product list embedded in __NEXT_DATA__."""
+    from urllib.parse import urlencode
+    s = requests.Session()
+    products, page, pages = [], 1, 1
+    while page <= min(pages, 150):
+        url = f"{list_url.split('?')[0]}?{urlencode({'page': page})}"
+        html = _pget(url, s).text
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+        if not m:
+            raise Blocked(f"no product data at {url}")
+        ip = json.loads(m.group(1))["props"]["pageProps"]["initialProducts"][0]
+        pages = int(ip.get("TotalProductPages") or 1)
+        products += ip.get("Products") or []
+        page += 1
+    return json.dumps({"products": products}, ensure_ascii=False).encode()
+
+
+def x_loegismose(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Løgismose: structured product data (brand = producer, name, vintage,
+    country/region, grapes, list price 'CurrentPrice' = the price for
+    non-members, Paolo). Tasting boxes, bag-in-box, gift boxes and spirits
+    are skipped."""
+    rows = []
+    for p in json.loads(raw).get("products", []):
+        dl = p.get("DatalayerViewItem") or {}
+        name = clean_space(p.get("Name") or dl.get("item_name") or "")
+        short = p.get("ShortDescription") or ""
+        cat = f'{dl.get("item_category")} {dl.get("item_category2")}'
+        if (dl.get("item_category") or "Vin") != "Vin" or re.search(
+                r"(?i)smagekas|kasse|bag.?in.?box|\bbib\b|gave|æske|pakke|spiritus|likør|smagning|event", cat + " " + name + " " + short):
+            continue
+        price = _price((p.get("Pricing") or {}).get("CurrentPrice") or "") or dl.get("price")
+        fm = re.search(r"(\d(?:,\d+)?)\s*l\b", short)
+        fmt = int(round(float(fm.group(1).replace(",", ".")) * 1000)) if fm else None
+        if fmt and fmt >= 2250 and re.search(r"(?i)box", name + short):
+            continue
+        year = str(dl.get("vintage") or "")
+        rows.append(_mk(venue_id, dl.get("item_category2") or "?", name, dl.get("item_brand"),
+                        f'{name} | {short} | {dl.get("item_brand")} | {(p.get("Pricing") or {}).get("CurrentPrice")}',
+                        float(price) if price else None, year=year,
+                        region=", ".join(x for x in (dl.get("land"), dl.get("region")) if x) or None,
+                        grapes=", ".join(dl.get("drue") or []) or None, fmt=fmt if fmt and 180 <= fmt <= 18000 else None))
+    return rows
+
+
+def x_champagnekaelderen(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Champagnekælderen (WooCommerce Store API, fetcher woo_store): bottles in
+    'Alle champagner' / 'Flasker' only; tastings, events, gifts, calendars,
+    subscriptions and multi-packs are skipped (Paolo). Titles are
+    'Maison, Cuvée, Base 2022[, Magnum]': the maison is the producer and a
+    'Base' year is not a vintage."""
+    rows = []
+    for p in json.loads(raw).get("products", []):
+        cats = " | ".join(p.get("categories") or [])
+        name = clean_space(p.get("name") or "")
+        if not re.search(r"Alle champagner|Flasker", cats) or re.search(
+                r"(?i)smagning|event|gave|kalender|abonnement|\b\d+\s*stk\.|middag|kursus|billet", name + " " + cats):
+            continue
+        parts = [x.strip() for x in name.split(",") if x.strip()]
+        producer = parts[0] if len(parts) > 1 else None
+        rest = parts[1:] if len(parts) > 1 else parts
+        fmt = None
+        keep = []
+        for x in rest:
+            if re.fullmatch(r"(?i)magnum", x):
+                fmt = 1500
+            elif re.fullmatch(r"(?i)(\d{2})\s*cl", x):
+                fmt = int(re.match(r"(\d{2})", x).group(1)) * 10
+            elif re.fullmatch(r"(?i)jeroboam", x):
+                fmt = 3000
+            else:
+                keep.append(x)
+        wine = ", ".join(keep) or name
+        base = re.search(rf"(?i)base\s*({YEAR})", wine)
+        year = "-" if base else (YEAR_RX.search(wine).group(0) if YEAR_RX.search(wine) else "")
+        price = int(p["price"]) / 10 ** int(p.get("minor") or 2) if p.get("price") else None
+        r = _mk(venue_id, "Champagne", wine, producer, f'{name} | {cats[:120]} | {price}', price, year=year, fmt=fmt)
+        if not p.get("in_stock"):
+            r.flags.append("sold_out")
+        rows.append(r)
+    return rows
+
+
+SYD_WINE_TYPES = re.compile(r"(?i)rødvin|hvidvin|mousserende|orangevin|rosé|rosevin|portvin|dessertvin|champagne|"
+                            r"sødvin|hedvin|sherry|natur")
+
+
+def x_sydhavnen(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Sydhavnens Vinbar & Vinbutik (Shopify, fetcher shopify): wine product
+    types only; gift cards, tastings, beer, soft drinks, food and titles
+    without a producer (vendor = the shop itself) are skipped (Paolo).
+    vendor = producer; the title repeats it, so it is removed from the name."""
+    from .shops import _shopify_products
+    rows = []
+    for p in _shopify_products(raw):
+        typ = p.get("type") or ""
+        title = clean_space(p.get("title") or "")
+        vendor = clean_space(p.get("vendor") or "")
+        if not SYD_WINE_TYPES.search(typ) or re.search(r"(?i)alkoholfri|non.?alc|gavekort|smagning|event", typ + title):
+            continue
+        if not vendor or re.search(r"(?i)sydhavnens", vendor):
+            continue
+        prices = [float(v["price"]) for v in p.get("variants") or [] if v.get("price")]
+        wine = clean_space(re.sub(re.escape(vendor), " ", title, flags=re.I)).strip(" ,–-")
+        r = _mk(venue_id, typ, wine or title, vendor, f"{title} | {vendor} | {typ} | {prices[:1]}",
+                min(prices) if prices else None, year=(YEAR_RX.search(title).group(0) if YEAR_RX.search(title) else ""))
+        if not any(v.get("available") for v in p.get("variants") or []):
+            r.flags.append("sold_out")
+        rows.append(r)
     return rows
