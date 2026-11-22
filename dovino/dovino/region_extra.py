@@ -1613,3 +1613,168 @@ def _dedupe_wine(rows: list[WineRow]) -> list[WineRow]:
             seen.add(k)
             out.append(r)
     return out
+
+
+GENERIC_CAPS = {"CHAMPAGNE", "CREMANT", "TRENTO", "DOC", "DOCG", "ALTA", "LANGA", "ROSE’", "ROSE'", "ROSÉ", "BRUT",
+                "FRANCIACORTA", "DE", "DI", "IGT", "SAGACITE'", "PURETE'SILEX", "ALTO", "ADIGE", "VENT", "BLANC",
+                "NOIR", "PREMIER", "CRU", "EXTRA", "NATURE", "ZERO", "RISERVA", "MET.", "CLASS."}
+
+
+def _caps_producer(name: str) -> tuple[str, str | None]:
+    """'BELLAVISTA Franciacorta La Scala' -> ('Franciacorta La Scala', 'Bellavista'):
+    the producer is the run of upper-case words that are not wine terms."""
+    toks = name.split()
+    runs, cur = [], []
+    for i, t in enumerate(toks):
+        if t.isupper() and len(t.strip(".’'")) > 1 and t not in GENERIC_CAPS:
+            cur.append(i)
+        else:
+            if cur:
+                runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    if not runs:
+        return name, None
+    run = max(runs, key=len)
+    prod = " ".join(toks[i] for i in run)
+    wine = clean_space(" ".join(t for i, t in enumerate(toks) if i not in run).strip(" -"))
+    return wine or name, prod.title()
+
+
+def x_lanave(venue_id: str, raw: bytes) -> list[WineRow]:
+    """La Nave 1950 (Francavilla al Mare), 'Enoteca' page: 'Wine' /
+    'Lista € 18,00 - Enoteca € 15,00' in the first block (list price kept as
+    the bottle price, the enoteca price as take-away: flag takeaway:<price>),
+    then 'PRODUCER Wine' / '€ 50' under type headings."""
+    lines = _html_lines(raw)
+    price_rx = re.compile(r"(?:Lista\s*)?€\s*(?P<price>\d{1,4}(?:,\d{2})?)(?:\s*-\s*Enoteca\s*€\s*(?P<take>\d{1,4}(?:,\d{2})?))?")
+    items = _name_price_items(lines, price_rx, start_rx=re.compile(r"^I nostri vini$"),
+                              stop_rx=re.compile(r"^Contattaci$"), heading_rx=re.compile(r"[A-Z’' ]{4,}"))
+    rows = []
+    for it in items:
+        name = it["name"][-1]
+        wine, producer = _caps_producer(name)
+        guessed = True
+        if producer is None and " - " in name:
+            wine, producer = _last_sep(name)
+        m = it["price"]
+        rows.append(_mk(venue_id, it["section"].title() if it["section"] != "?" else "Enoteca", wine, producer,
+                        name + " | " + m.group(0), _price(m.group("price")), takeaway=_price(m.group("take")),
+                        guessed=guessed))
+    return rows
+
+
+def x_ozvwines_fetch(list_url: str) -> bytes:
+    """ozvwines WordPress plugin (Cottabo): the wine page fills itself from
+    /wp-json/ozvwines/v1/wines?page=N&per_page=140 (public, no login)."""
+    from urllib.parse import urlparse
+    p = urlparse(list_url)
+    api = f"{p.scheme}://{p.netloc}/wp-json/ozvwines/v1/wines"
+    s = requests.Session()
+    items, page, pages = [], 1, 1
+    while page <= min(pages, 40):
+        d = _pget(f"{api}?page={page}&per_page=140", s).json()
+        items += d.get("items") or []
+        pages = int(d.get("total_pages") or 1)
+        page += 1
+    return json.dumps({"items": items}, ensure_ascii=False).encode()
+
+
+def x_ozvwines(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Cottabo (Lanciano): structured items (produttore, nome, annata, vitigno,
+    origin path, type). The public feed carries no price (price_html is
+    empty), so the source is labels_only."""
+    rows = []
+    for it in json.loads(raw).get("items", []):
+        price = _price(re.sub(r"<[^>]+>", " ", it.get("price_html") or "")) if it.get("price_html") else None
+        name = clean_space(it.get("nome") or it.get("title") or "")
+        year = str(it.get("annata") or "")
+        rows.append(_mk(venue_id, it.get("tipo_name") or "?", name, clean_space(it.get("produttore") or "") or None,
+                        f'{it.get("produttore")} | {name} | {year} | {it.get("origin_path")} | {it.get("vitigno")}',
+                        price, year=year, region=" / ".join(it.get("origin_levels") or []) or None,
+                        grapes=it.get("vitigno") or None))
+    return rows
+
+
+def x_fontescura(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Borgo Fonte Scura (Silvi), wine part of the menu page: 'PRODUCER' /
+    '(Village – Province)' / 'Wine' / 'appellation - grapes - 12.5 % vol.' /
+    '24'; further wines of the same producer follow without the header."""
+    lines = _html_lines(raw)
+    try:
+        lines = lines[max(i for i, l in enumerate(lines) if l.lower() == "carta vini") + 1:]
+    except ValueError:
+        return []
+    rows, section, producer, block = [], "?", None, []
+    for l in lines:
+        if re.fullmatch(r"\d{1,4}", l):
+            b, block = block, []
+            if not b:
+                continue
+            k = max((i for i, x in enumerate(b) if re.fullmatch(r"\(.*\)", x)), default=None)
+            if k is not None:
+                if k >= 1:
+                    producer = b[k - 1]
+                    if k >= 2 and _upper(b[k - 2]):
+                        section = b[k - 2]
+                body = b[k + 1:]
+            else:
+                body = b
+                if len(body) > 2 and _upper(body[0]):
+                    section, body = body[0], body[1:]
+            if not body:
+                continue
+            wine = body[0]
+            desc = body[1] if len(body) > 1 else None
+            if _skip(section, wine) or _is_glass(section):
+                continue
+            prod = producer.title() if producer and _upper(producer) else producer
+            rows.append(_mk(venue_id, section.title() if _upper(section) else section, wine, prod,
+                            " | ".join(b + [l]), _price(l), grapes=desc, year=None))
+            continue
+        block.append(l)
+    return rows
+
+
+def x_banco_torino(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Banco vini e alimenti (Turin), 'Carta dei vini' page: 'Producer Wine'
+    / grapes / [vintage] / price. The opening 'Vini alla mescita' block (and
+    its draught beer) is skipped; producer = repeated name prefix
+    (ProducerSplitter, 'Champagne' prefix ignored)."""
+    lines = _html_lines(raw)
+    try:
+        start = max(i for i, l in enumerate(lines) if re.search(r"(?i)birra alla spina", l))
+        lines = lines[start + 3:]
+    except ValueError:
+        pass
+    items, section, block = [], "?", []
+    for l in lines:
+        if re.fullmatch(r"(?i)cocktails?|food|cucina|spilucco|taglieri", l) and items:
+            break
+        if re.fullmatch(r"\d{1,4}", l) and not re.fullmatch(rf"{YEAR}", l):
+            b, block = block, []
+            if not b:
+                continue
+            year = next((x for x in b if re.fullmatch(rf"{YEAR}", x)), "")
+            core = [x for x in b if x != year]
+            if len(core) >= 3:
+                section = core[-3]
+            if len(core) >= 2:
+                items.append((section, core[-2], core[-1], year, l, b))
+            elif core:
+                items.append((section, core[-1], None, year, l, b))
+            continue
+        if re.fullmatch(r"(?i)contatti|seguici.*|newsletter.*", l) and items:
+            break
+        block.append(l)
+    names = [re.sub(r"(?i)^champagne\s*", "", n) for _, n, _, _, _, _ in items]
+    sp = ProducerSplitter(names)
+    rows = []
+    for (section, name, grapes, year, price, b), core in zip(items, names):
+        wine, producer, guessed = sp.split(core)
+        if re.match(r"(?i)champagne", name):
+            wine = "Champagne " + wine
+        rows.append(_mk(venue_id, section.title(), wine, producer, " | ".join(b + [price]), _price(price),
+                        year=year, grapes=grapes, guessed=guessed))
+    return rows
