@@ -101,3 +101,14 @@ def test_prices():
     assert parse_price("1.245 €") == 1245.0
     assert parse_price("7.5") == 7.5
     assert parse_price("53") == 53.0
+
+
+def test_takeaway_price_split_and_glass_names():
+    from dovino.pipeline import GLASS_NAME, with_takeaway
+    r = with_takeaway({"price_bottle": 30.0, "flags": ["takeaway_price"], "raw": "X | 2022 | asporto 30 | sala 46"})
+    assert (r["price_bottle"], r["price_takeaway"]) == (46.0, 30.0)
+    assert with_takeaway(r) == r                                   # idempotent (site.py applies it again)
+    r = with_takeaway({"price_bottle": 40.0, "flags": ["takeaway:31,5".replace(",", ".")], "raw": ""})
+    assert r["price_takeaway"] == 31.5
+    assert with_takeaway({"price_bottle": 0, "flags": [], "raw": ""})["price_bottle"] is None
+    assert GLASS_NAME.search("Mastro Rosso IGT (Calice)") and not GLASS_NAME.search("Valpolicella Classico Il Calice")
