@@ -208,3 +208,33 @@ a.maplink svg{width:14px;height:14px;color:var(--ocra);flex:0 0 auto}
 .around{margin-top:18px}
 .nearby{margin-top:8px}
 .nearby a{text-decoration:underline;text-decoration-color:var(--filo-forte);text-underline-offset:3px}
+
+/* Paolo 22/11 */
+/* address autocomplete */
+.addr .ac{position:relative;flex:1;min-width:0;display:flex}
+.addr .ac input{width:100%}
+.ac-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;list-style:none;margin:0;padding:4px 0;background:#fff;border:1.5px solid var(--filo-forte);border-radius:10px;box-shadow:0 6px 18px rgba(37,26,28,.16);max-height:260px;overflow:auto}
+.ac-list li{padding:9px 12px;cursor:pointer;line-height:1.25}
+.ac-list li b{display:block;font-weight:600;font-size:15px}
+.ac-list li span{display:block;font-size:12px;color:var(--inchiostro-3)}
+.ac-list li[aria-selected=true],.ac-list li:hover{background:var(--mosto)}
+/* (i) opening hours */
+details.hrs{display:inline-block;position:relative;vertical-align:middle;margin-left:6px}
+details.hrs summary{list-style:none;cursor:pointer;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ocra);color:var(--ocra);font:italic 700 12px/17px var(--serif);text-align:center;user-select:none}
+details.hrs summary::-webkit-details-marker{display:none}
+details.hrs[open] summary{background:var(--ocra);color:#fff}
+.hrs-body{position:absolute;z-index:30;top:26px;left:-8px;width:max-content;max-width:min(270px,78vw);background:var(--carta);border:1px solid var(--filo-forte);border-radius:10px;padding:9px 11px;box-shadow:0 6px 18px rgba(37,26,28,.18);font:400 13px/1.45 var(--sans);color:var(--inchiostro);text-align:left;white-space:normal}
+.hrs-body b{display:block;font-size:12px;color:var(--inchiostro-3);font-weight:600;margin-bottom:2px}
+.hrs-body a.tel{display:inline-block;margin-top:4px;font-weight:600}
+.venue-head .vt details.hrs{margin-left:4px}
+.venues .ven .vn{display:flex;align-items:center;gap:0}
+.card .venue .dist{color:var(--inchiostro-2)}
+/* two prices: in sala / da asporto */
+.price.two{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.price.two span{display:block;line-height:1.1}
+.price.two span+span{font-size:16px}
+/* venues page: list/map + city under the title */
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.vhead #vtabs{margin:0}
+.vhead select{font:inherit;font-size:14px;padding:7px 8px;border:1.5px solid var(--filo-forte);border-radius:8px;background:var(--carta);color:inherit;max-width:60%}
+.widen{display:flex;gap:8px;flex-wrap:wrap}

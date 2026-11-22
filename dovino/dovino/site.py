@@ -30,6 +30,8 @@ WEB = ROOT / "web"
 OUT = ROOT / "out"
 SITE = ROOT / "site"
 AROUND_KM = 10          # radius for "N vini intorno a te" (not shown to users)
+RADIUS_KM = 50          # with a position set, results stop here unless the user widens it (Paolo 22/11, 11)
+RADII = (5, 10, 25, 50, 100)
 
 NOINDEX = False         # preview deploys: keep search engines out until launch
 BASE = ""
@@ -38,18 +40,39 @@ CITIES: list[str] = []                      # cities on the site, from sources.j
 # Map limits per city (municipality bounding box): the map never leaves the user's city.
 CITY_BOUNDS = json.loads((Path(__file__).resolve().parent.parent / "cities.json").read_text()) \
     if (Path(__file__).resolve().parent.parent / "cities.json").exists() else {}
-CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice"}
+CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice",
+           "Genova": "Genoa", "Mantova": "Mantua", "Padova": "Padua", "Siracusa": "Syracuse",
+           "København": "Copenhagen", "Copenaghen": "Copenhagen"}
+CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen"}
+# Cities outside Italy (a venue can also say "country": "DK" in sources.json)
+CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK"}
+COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca"}, "en": {"IT": "Italy", "DK": "Denmark"}}
+CURRENCY_OF = {"DK": "DKK"}
+COUNTRIES: list[str] = []                   # countries on the site, Italy first
+EUR_PER = {"EUR": 1, "DKK": 0.134}          # rough rates, only to order mixed-currency prices
+HOURS_FILE = ROOT / "hours.json"            # {venue_id: OSM opening_hours}, filled by tools/hours.py
 
 
 def city_name(c: str, lang: str) -> str:
-    return CITY_EN.get(c, c) if lang == "en" else c
+    return CITY_EN.get(c, c) if lang == "en" else CITY_IT.get(c, c)
+
+
+def country_of(s: dict) -> str:
+    return (s.get("country") or CITY_COUNTRY.get(s.get("city") or "") or
+            ("DK" if (s.get("currency") or "").upper() == "DKK" else "IT")).upper()
 
 
 def cities_txt(lang: str) -> str:
-    if len(CITIES) > 4:                      # many towns: say the country instead of a long list
-        return "Italia" if lang == "it" else "Italy"
-    names = [city_name(c, lang) for c in CITIES]
+    if len(CITIES) > 4:                      # many towns: say the country (or countries) instead of a long list
+        names = [COUNTRY_NAME[lang].get(c, c) for c in COUNTRIES or ["IT"]]
+    else:
+        names = [city_name(c, lang) for c in CITIES]
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f' {T[lang]["and"]} ' + names[-1]
+
+
+def everywhere(lang: str) -> str:
+    """Label of the widest radius: 'Tutta Italia' while the site is Italy-only, else neutral."""
+    return T[lang]["all_italy"] if COUNTRIES in ([], ["IT"]) else T[lang]["everywhere"]
 
 e = html.escape
 
@@ -67,10 +90,40 @@ def nice(s: str | None) -> str:
     return s
 
 
-def euro(n: float | None) -> str:
+def euro(n: float | None, cur: str = "EUR") -> str:
+    """Price in the venue's currency: '€ 45', '€ 7,50', '450 kr'."""
     if n is None:
         return ""
-    return "€ " + (str(int(n)) if n == int(n) else f"{n:.2f}".replace(".", ","))
+    v = str(int(n)) if n == int(n) else f"{n:.2f}".replace(".", ",")
+    if cur == "EUR":
+        return "€ " + v
+    if cur in ("DKK", "SEK", "NOK"):
+        return v + " kr"
+    return f"{cur} {v}"
+
+
+def price_html(r: dict, t: dict, cur: str = "EUR", tag: str = "div") -> str:
+    """Bottle price, or the two prices 'in sala' / 'da asporto' when the list gives both (Paolo 22/11, 16 bis)."""
+    pb, pt = r.get("price_bottle"), r.get("price_takeaway")
+    if pb is not None and pt is not None:
+        return (f'<{tag} class="price two"><span>{euro(pb, cur)}<small>{t["in_sala"]}</small></span>'
+                f'<span>{euro(pt, cur)}<small>{t["takeaway_price"]}</small></span></{tag}>')
+    if pb is not None or pt is not None:
+        return f'<{tag} class="price">{euro(pb if pb is not None else pt, cur)}<small>{t["bottle"] if pb is not None else t["takeaway_price"]}</small></{tag}>'
+    return f'<{tag} class="price nd">{t["price_nd"]}</{tag}>'
+
+
+def hours_html(v: dict, lang: str) -> str:
+    """(i) next to a venue: opening days and hours from OSM (app.js formats them), else 'not available' + phone."""
+    t = T[lang]
+    raw = v.get("hours") or ""
+    body = e(raw) if raw else e(t["hours_nd"])
+    if not raw and v.get("phone"):
+        tel = re.sub(r"[^\d+]", "", v["phone"])
+        body += f'<br><a class="tel" href="tel:{tel}">{e(v["phone"])}</a>'
+    return (f'<details class="hrs" data-hours="{e(raw)}" data-phone="{e(v.get("phone") or "")}">'
+            f'<summary aria-label="{e(t["hours_label"])}" title="{e(t["hours_label"])}">i</summary>'
+            f'<div class="hrs-body"><b>{e(t["hours_label"])}</b><div class="hrs-lines">{body}</div></div></details>')
 
 
 def fmt_name(ml: int) -> str:
@@ -115,15 +168,20 @@ def sheets(lang: str) -> str:
 <p class="note" style="margin:0 0 12px">{t["pos_note"]}</p>
 <button type="button" id="geo" style="width:100%">{t["use_mine"]}</button>
 <p class="sheet-or">{t["or_address"]}</p>
-<form id="addrForm" class="addr">{city_select(lang)}<input id="addr" type="text" autocomplete="street-address" placeholder="{e(t["address_ph"])}" aria-label="{e(t["or_address"])}"><button type="submit">{t["address_go"]}</button></form>
+<form id="addrForm" class="addr">{city_select(lang)}<div class="ac"><input id="addr" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList" placeholder="{e(t["address_ph"])}" aria-label="{e(t["or_address"])}"><ul id="addrList" class="ac-list" role="listbox" hidden></ul></div><button type="submit">{t["address_go"]}</button></form>
 <p class="addr-msg" id="addrMsg" aria-live="polite"></p>
 <div class="sheet-actions"><button type="button" class="ghost" id="posClear">{t["pos_clear"]}</button><button type="button" class="ghost" data-close>{t["close"]}</button></div></dialog>"""
+
+
+def CITIES_SORTED(lang: str) -> list[str]:   # noqa: N802
+    return sorted(CITIES, key=lambda c: strip_accents(city_name(c, lang)).lower())
 
 
 def city_select(lang: str) -> str:
     if len(CITIES) < 2:
         return ""
-    opts = "".join(f'<option value="{e(c)}">{e(city_name(c, lang))}</option>' for c in CITIES)
+    opts = "".join(f'<option value="{e(c)}"{" selected" if c == CITIES[0] else ""}>{e(city_name(c, lang))}</option>'
+                   for c in CITIES_SORTED(lang))
     return f'<select id="addrCity" aria-label="{T[lang]["city_label"]}">{opts}</select>'
 
 
@@ -156,7 +214,8 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
             for l2 in LANGS:
                 links += f'<link rel="alternate" hreflang="{l2}" href="{e((BASE + "/" + prefix(l2) + path).replace("/index.html", "/"))}">'
             links += f'<link rel="alternate" hreflang="x-default" href="{e((BASE + "/en/" + path).replace("/index.html", "/"))}">'
-    cfg = json.dumps({"lang": lang, "root": up, "home": up + prefix(lang), "aroundKm": AROUND_KM, "t": t["js"],
+    cfg = json.dumps({"lang": lang, "root": up, "home": up + prefix(lang), "aroundKm": AROUND_KM, "radiusKm": RADIUS_KM,
+                      "everywhere": everywhere(lang), "t": t["js"],
                       "cities": {c: {"name": city_name(c, lang), "bounds": CITY_BOUNDS.get(c)} for c in CITIES}}, ensure_ascii=False)
     if home:
         header = ""
@@ -199,8 +258,8 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
 def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
     t = T[lang]
     prices = "".join(f'<option value="{p}">{t["up_to"].format(p=p)}</option>' for p in (30, 50, 80, 120, 200, 350))
-    dists = "".join(f'<option value="{k}">{(t["within_m"].format(n=int(k * 1000)) if k < 1 else t["within_km"].format(n=k))}</option>'
-                    for k in (0.5, 1, 2, 5, 10))
+    dists = "".join(f'<option value="{k}"{" selected" if k == RADIUS_KM else ""}>{t["within_km"].format(n=k)}</option>' for k in RADII)
+    cities = "".join(f'<option value="{e(c)}">{e(city_name(c, lang))}</option>' for c in CITIES_SORTED(lang))
     body = f"""
 <div class="home" id="home">
 <a class="biglogo" href="index.html" aria-label="Dovino"><img src="{"../" if lang != "it" else ""}logo.svg" alt="Dovino"></a>
@@ -219,9 +278,11 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
 <div id="map" hidden></div>
 <dialog id="filterSheet" class="sheet"><h2>{t["filters"]}</h2><p class="note" style="margin:-4px 0 6px">{t["filters_note"]}</p>
 <label>{t["venue_types"]}</label><div class="typechips" id="typeChips">{"".join(f'<button type="button" class="tchip" data-type="{k}" aria-pressed="true">{e(lbl)}</button>' for k, lbl in t["type_chips"])}</div>
+<label for="city">{t["city_label"]}</label><select id="city"><option value="">{t["all_cities"]}</option>{cities}</select>
+<label for="radius">{t["radius"]}</label><select id="radius">{dists}<option value="all">{e(everywhere(lang))}</option></select>
+<p class="note" id="radiusNote" style="margin:4px 0 0">{t["radius_note"]}</p>
 <label for="annata">{t["vintage"]}</label><select id="annata"><option value="">{t["any"]}</option></select>
 <label for="maxPrice">{t["max_price"]}</label><select id="maxPrice"><option value="">{t["any"]}</option>{prices}</select>
-<label for="maxKm">{t["distance"]}</label><select id="maxKm"><option value="">{t["any"]}</option>{dists}</select>
 <label for="priced">{t["price"]}</label><select id="priced"><option value="">{t["all_wines"]}</option><option value="1">{t["only_priced"]}</option></select>
 <div class="sheet-actions"><button type="button" class="ghost" id="reset">{t["reset"]}</button><button type="button" data-close>{t["show_results"]}</button></div></dialog>
 <noscript><p><a href="carte.html">{t["noscript"]}</a></p></noscript>"""
@@ -242,12 +303,15 @@ def maps_link(v: dict) -> str:
 def build_venues(lang: str, venues: list[dict]) -> str:
     t = T[lang]
     items = "".join(
-        f'<div class="ven" data-lat="{v["lat"] or ""}" data-lon="{v["lon"] or ""}" data-city="{e(v["city"])}">'
-        f'<a href="carta/{v["id"]}.html"><b>{e(v["name"])}</b></a><span class="vt">{venue_meta(v, lang, True)}</span>'
+        f'<div class="ven" data-lat="{v["lat"] if v["lat"] is not None else ""}" data-lon="{v["lon"] if v["lon"] is not None else ""}" data-city="{e(v["city"])}">'
+        f'<span class="vn"><a href="carta/{v["id"]}.html"><b>{e(v["name"])}</b></a>{hours_html(v, lang)}</span><span class="vt">{venue_meta(v, lang, True)}</span>'
         f'<span>{maps_link(v)} · {t["n_wines"].format(n=num(v["n"], lang))}{" · " + t["no_prices"] if v["labels_only"] else ""}</span>'
         f'<em class="dist"></em></div>' for v in venues)
-    body = f"""<h1>{t["venues_h1"]}</h1><p class="lead">{t["venues_sub"]}</p>
-<div class="tabs" id="vtabs"><button type="button" data-view="list" aria-pressed="true">{t["list"]}</button><button type="button" data-view="map" aria-pressed="false">{t["map"]}</button></div>
+    cities = "".join(f'<option value="{e(c)}">{e(city_name(c, lang))}</option>' for c in CITIES_SORTED(lang))
+    body = f"""<h1>{t["venues_h1"]}</h1>
+<div class="vhead"><div class="tabs" id="vtabs"><button type="button" data-view="list" aria-pressed="true">{t["list"]}</button><button type="button" data-view="map" aria-pressed="false">{t["map"]}</button></div>
+<select id="vcity" aria-label="{t["city_label"]}"><option value="">{t["all_cities"]}</option>{cities}</select></div>
+<p class="lead">{t["venues_sub"]}</p>
 <div class="list venues" id="venues">{items}</div><div id="vmap" class="vmap" hidden></div><p class="note" id="vmapNote" hidden>{t["map_note"]}</p>"""
     head = '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">'
     scripts = '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>'
@@ -283,8 +347,12 @@ def build_carta(lang: str, v: dict, rows: list[dict]) -> str:
         trs = []
         for r in rs:
             sub = " · ".join(x for x in (nice(r["producer"]), nice(r.get("region")), fmt_name(r["format_ml"])) if x)
-            pb, pg = r["price_bottle"], r["price_glass"]
-            price = euro(pb) if pb is not None else ""
+            pb, pt = r["price_bottle"], r.get("price_takeaway")
+            cur = v.get("currency", "EUR")
+            if pb is not None and pt is not None:
+                price = f'{euro(pb, cur)}<small>{t["in_sala"]}</small>{euro(pt, cur)}<small>{t["takeaway_price"]}</small>'
+            else:
+                price = euro(pb if pb is not None else pt, cur)
             trs.append(f'<tr><td class="n"><b>{e(nice(r["wine"]))}</b><span>{e(sub)}</span></td>'
                        f'<td class="y">{r["vintage"] or ""}</td><td class="e">{price}</td></tr>')
         parts.append(f'<h2 class="sec" id="s{i}">{e(sec)} <span class="tag">{len(rs)}</span></h2><table class="carta">{"".join(trs)}</table>')
@@ -293,7 +361,7 @@ def build_carta(lang: str, v: dict, rows: list[dict]) -> str:
     src = (f'<p class="source">{t["present_checked"].format(date=d)} '
            f'<a href="{e(v["url"])}" rel="nofollow noopener">{t["original"]}</a></p>')
     body = f"""<section class="venue-head"><h1>{t["carta_h1"].format(name=e(v["name"]))}</h1>
-<p class="vt">{venue_meta(v, lang, True)}</p>
+<p class="vt">{venue_meta(v, lang, True)} {hours_html(v, lang)}</p>
 <p class="addr">{maps_link(v)} · {t["n_wines"].format(n=num(len(rows), lang))}</p>{src}{labels}</section>
 <div class="search"><input id="f" type="search" placeholder="{t["search_in_carta"]}" aria-label="{t["search_in_carta"]}"></div>
 <div class="toc">{toc}</div>{"".join(parts)}"""
@@ -304,14 +372,14 @@ def build_carta(lang: str, v: dict, rows: list[dict]) -> str:
 def build_vino(lang: str, name: str, producer: str, listings: list[dict], vmap: dict, fname: str, city: str) -> str:
     t = T[lang]
     city = city_name(city, lang)
-    listings = sorted(listings, key=lambda r: ((r["price_bottle"] or r["price_glass"]) is None, r["price_bottle"] or r["price_glass"] or 0))
+    def low(r: dict) -> float | None:
+        ps = [p for p in (r["price_bottle"], r.get("price_takeaway")) if p is not None]
+        return min(ps) * EUR_PER.get(vmap[r["venue_id"]].get("currency", "EUR"), 1) if ps else None
+    listings = sorted(listings, key=lambda r: (low(r) is None, low(r) or 0))     # cheapest first
     cards = []
     for r in listings:
         v = vmap[r["venue_id"]]
-        pb, pg = r["price_bottle"], r["price_glass"]
-        price = (f'<div class="price">{euro(pb)}<small>{t["bottle"]}</small></div>' if pb is not None else
-                 f'<div class="price">{euro(pg)}<small>{t["by_glass"]}</small></div>' if pg is not None else
-                 f'<div class="price nd">{t["price_nd"]}</div>')
+        price = price_html(r, t, v.get("currency", "EUR"))
         sub = " · ".join(x for x in (str(r["vintage"]) if r["vintage"] else t["vintage_nd"], fmt_name(r["format_ml"])) if x)
         q = html.escape(re.sub(r"\s+", "+", r["wine"]))
         cards.append(f'<article class="card"><div class="w">{e(v["name"])}</div><div class="vt">{venue_meta(v, lang)}</div>'
@@ -367,8 +435,9 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     NOINDEX, BASE = noindex, base_url.rstrip("/")
     COMPANY = json.loads((ROOT / "company.json").read_text())
     index = json.loads((OUT / "index.json").read_text())
-    from .pipeline import keep_row
-    index = [r for r in index if keep_row(r)]       # also applied in the pipeline; kept here for older indexes
+    from .pipeline import keep_row, with_takeaway
+    index = [with_takeaway(r) for r in index if keep_row(r)]   # also applied in the pipeline; kept here for older indexes
+    hours = json.loads(HOURS_FILE.read_text()) if HOURS_FILE.exists() else {}
     sources = {s["id"]: s for s in json.loads((ROOT / "sources.json").read_text())}
     if SITE.exists():
         shutil.rmtree(SITE)
@@ -390,15 +459,23 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
                        "type": s.get("type"), "phone": s.get("phone"),
                        "checked": max(r["checked_at"] or "" for r in rows), "url": s.get("page_url") or s["list_url"],
                        "labels_only": bool(s.get("labels_only")), "n": len(rows), "city": s.get("city") or "Milano"})
-    global CITIES
+        cur = (s.get("currency") or CURRENCY_OF.get(country_of(s)) or "EUR").upper()
+        if cur != "EUR":
+            venues[-1]["currency"] = cur
+        if hours.get(vid):
+            venues[-1]["hours"] = hours[vid]
+    global CITIES, COUNTRIES
     CITIES = sorted({v["city"] for v in venues}, key=lambda c: (c != "Milano", c))
+    COUNTRIES = sorted({country_of(sources[v["id"]]) for v in venues}, key=lambda c: (c != "IT", c))
     venues.sort(key=lambda v: (CITIES.index(v["city"]), v["labels_only"], -v["n"]))
     vidx = {v["id"]: i for i, v in enumerate(venues)}
     vmap = {v["id"]: v for v in venues}
 
-    # compact rows: [venue, wine, producer, vintage, format, price bottle, price glass, extra search text, wine id]
+    # compact rows: [venue, wine, producer, vintage, format, price bottle (in sala), price glass, extra search text, wine id,
+    #                price take-away (only when the list gives it)]
     rows = [[vidx[r["venue_id"]], r["wine"], r["producer"] or "", r["vintage"], r["format_ml"], r["price_bottle"], r["price_glass"],
-             " ".join(x for x in (r.get("grapes"), r.get("region")) if x)[:80], r["wine_id"]] for r in index]
+             " ".join(x for x in (r.get("grapes"), r.get("region")) if x)[:80], r["wine_id"]]
+            + ([r["price_takeaway"]] if r.get("price_takeaway") is not None else []) for r in index]
     (SITE / "data" / "index.json").write_text(json.dumps({"venues": venues, "rows": rows}, ensure_ascii=False, separators=(",", ":")))
 
     by_wine: dict[int, list[dict]] = collections.defaultdict(list)
