@@ -72,6 +72,8 @@ def _price(s: str | None) -> float | None:
         return float(re.sub(r"[.\s]", "", t.split(",")[0]) + "." + (t.split(",")[1] if "," in t else "0"))
     if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?", t):        # 1,200.00
         return float(t.replace(",", ""))
+    if re.fullmatch(r"\d{1,7}", t):
+        return float(t)
     return parse_price(t)
 
 
@@ -1777,4 +1779,313 @@ def x_banco_torino(venue_id: str, raw: bytes) -> list[WineRow]:
             wine = "Champagne " + wine
         rows.append(_mk(venue_id, section.title(), wine, producer, " | ".join(b + [price]), _price(price),
                         year=year, grapes=grapes, guessed=guessed))
+    return rows
+
+
+# ==========================================================================
+# Copenhagen (prices in DKK as printed; sources carry "currency": "DKK")
+# ==========================================================================
+DK_PRICE = r"(?:kr\.?\s*)?(?P<price>\d{1,3}(?:\.\d{3})+|\d{2,6})(?:,-|,00)?(?:\s*kr\.?)?"
+DK_FMT = r"(?P<fmt>MAGNUM|MAG\.?|DB\.?\s?MG\.?|JEROBOAM|JERO\.?|HALV(?:\s?FL\.?)?|½\s?fl\.?|\d{3,4}\s?ml|\d{2}(?:,\d)?\s?cl|\d(?:[.,]\d)?\s?l(?:tr)?\.?)"
+DK_LINE = re.compile(rf"^(?P<year>{YEAR}|NV|N\.V\.|MV)?\s*(?P<body>\S.*?)\s{{2,}}(?:{DK_FMT}\s+)?(?:(?P<glass>\d{{2,4}})\s{{2,}})?"
+                     rf"{DK_PRICE}\s*(?:֎|\*)?$", re.I)
+DK_SKIP = re.compile(r"(?i)glas\b|glass|by the glass|på glas|øl\b|beer|cider|cidre|mjød|mead|cocktail|sake|"
+                     r"alkoholfri|non.?alc|alcohol.?free|low.?/?.?no|spirit|spiritus|brændevin|snaps|whisk|rom\b|gin\b|"
+                     r"cognac|armagnac|calvados|grappa|drinks|juice|saft|sodavand|vand\b|water|kaffe|coffee|te\b|tea\b|"
+                     r"wine pairing|vinmenu|pairing")
+FORMATS_DK = {"magnum": 1500, "mag": 1500, "db": 3000, "jeroboam": 3000, "jero": 3000, "halv": 375, "½": 375}
+
+
+def _dk_fmt(s: str | None) -> int | None:
+    if not s:
+        return None
+    t = s.lower().replace(" ", "")
+    for k, v in FORMATS_DK.items():
+        if t.startswith(k):
+            return v
+    m = re.match(r"(\d{3,4})ml", t)
+    if m:
+        return int(m.group(1))
+    m = re.match(r"(\d{2}(?:,\d)?)cl", t)
+    if m:
+        return int(float(m.group(1).replace(",", ".")) * 10)
+    m = re.match(r"(\d(?:[.,]\d)?)l", t)
+    if m:
+        return int(float(m.group(1).replace(",", ".")) * 1000)
+    return None
+
+
+def _dk_split(body: str, roles: str) -> tuple[str, str | None, str | None, bool]:
+    """-> (wine, producer, region, guessed) for one list line body."""
+    cols = [c.strip() for c in re.split(r"\s{2,}", body) if c.strip()]
+    if roles == "wine|producer|region":
+        if len(cols) >= 3:
+            return " ".join(cols[:-2]), cols[-2], cols[-1], False
+        if len(cols) == 2:
+            return cols[0], cols[1], None, False
+    elif roles == "producer|wine|style":
+        if len(cols) >= 3:
+            return f"{' '.join(cols[1:-1])} {cols[-1]}", cols[0], None, False
+        if len(cols) == 2:
+            return cols[1], cols[0], None, False
+    elif roles == "wine|producer":
+        if len(cols) >= 2:
+            return " ".join(cols[:-1]), cols[-1], None, False
+    elif roles == "dash":
+        region = cols[-1] if len(cols) >= 2 else None
+        main = " ".join(cols[:-1]) if len(cols) >= 2 else cols[0]
+        wine, producer = _last_sep(main, (" — ", "— ", " – ", " - "))
+        return wine, producer, region, False
+    # 'comma': 'Producer "Label", Wine, Region' (or 'Appellation, Domaine X')
+    text = " ".join(cols)
+    parts = [p.strip() for p in re.split(r",\s+(?![^\"“”]*[\"”])", text) if p.strip()]
+    house = re.compile(r"(?i)^(?:domaine|dom\.|château|chateau|ch\.|weingut|bodegas?|cantina|tenuta|maison|clos|"
+                       r"azienda|podere|fattoria|castello|quinta|cave|famille|champagne)\b")
+    if len(parts) >= 2 and not house.match(parts[0]) and (house.match(parts[1]) or (
+            _wine_side_score(parts[0]) > 0 and _wine_side_score(re.split(r"[\"“]", parts[1])[0]) == 0
+            and not re.search(r"[\"“]", parts[0]))):
+        parts[0], parts[1] = parts[1], parts[0]
+    head = parts[0]
+    q = re.search(r"[\"“][^\"”]+[\"”]", head)
+    producer = _tidy(head[:q.start()]) if q and q.start() > 0 else head
+    label = head[q.start():] if q and q.start() > 0 else ""
+    middle = parts[1:-1] if len(parts) > 2 else parts[1:]
+    region = parts[-1] if len(parts) > 2 else None
+    wine = clean_space(" ".join([label] + middle)) or (parts[1] if len(parts) > 1 else head)
+    if len(parts) == 2 and not label and _wine_side_score(parts[1]) == 0 and len(parts[1].split()) <= 3:
+        region = None
+    return wine, producer, region, False
+
+
+def _dk_engine(venue_id: str, raw: bytes, roles: str, first: int | None = None, skip_rx: re.Pattern = DK_SKIP,
+               layout=True, stop_rx: re.Pattern | None = None) -> list[WineRow]:
+    rows, section = [], "?"
+    for line in _pdf_lines(raw, first, layout=layout):
+        s = line.strip()
+        if not s or re.fullmatch(r"\d{1,3}|Page \d+|p\. ?\d+(-\d+)?", s):
+            continue
+        if stop_rx and stop_rx.search(s):
+            break
+        m = DK_LINE.match(s)
+        if not m or re.search(r"\bp\.\s?\d+(?:-\d+)?$", s) or len(m.group("body")) < 3:
+            if len(s) < 60 and not re.search(r"\d{3}", s) and (_upper(s) or len(line) - len(line.lstrip()) > 8):
+                section = clean_space(s)
+            continue
+        if skip_rx.search(section):
+            continue
+        wine, producer, region, guessed = _dk_split(m.group("body"), roles)
+        fmt = _dk_fmt(m.group("fmt"))
+        fm = re.search(r"\((\d(?:[.,]\d)?)\s*l\.?\)|\bmagnum\b", wine, re.I)
+        if fm and not fmt:
+            fmt = 1500 if fm.group(0).lower() == "magnum" else int(float(fm.group(1).replace(",", ".")) * 1000)
+            wine = clean_space(wine[:fm.start()] + wine[fm.end():])
+        price = _price(m.group("price"))
+        y = m.group("year")
+        rows.append(_mk(venue_id, section.title() if _upper(section) else section, wine, producer, s, price,
+                        year=y if y and re.fullmatch(rf"{YEAR}", y) else "", region=region,
+                        glass=_price(m.group("glass")) if m.group("glass") else None, fmt=fmt, guessed=guessed))
+    return rows
+
+
+def x_dk_frank(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Restaurant Frank: '2018 Wine (1,5 l.)   Producer   Appellation   1425'.
+    The by-the-glass page (with beers, cocktails, non-alcoholic) is skipped."""
+    return _dk_engine(venue_id, raw, "wine|producer|region")
+
+
+def x_dk_salon(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Salon: 'NV Producer   "Cuvée"   Brut   1.250' (style column; 'MG' after
+    the cuvée = magnum); glasses skipped."""
+    rows = _dk_engine(venue_id, raw, "producer|wine|style")
+    for r in rows:
+        if re.search(r"\bMG\b", r.wine):
+            r.wine, r.format_ml = clean_space(re.sub(r"\bMG\b", "", r.wine)), 1500
+        if r.producer is None and r.wine and not r.wine.startswith(('"', "“")):
+            r.producer, r.wine = r.wine, "?"
+            r.flags = [f for f in r.flags if f != "producer_missing"]
+    return rows
+
+
+def x_dk_wine_producer(venue_id: str, raw: bytes) -> list[WineRow]:
+    """'2022 Wine, Appellation   Producer   1895' (Bistro Boheme, Kanalen)."""
+    return _dk_engine(venue_id, raw, "wine|producer")
+
+
+def x_dk_boheme(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Bistro Boheme: page 1 'Vin på glas' is skipped (Paolo), then 'year
+    Wine   Producer   price'."""
+    return _dk_engine(venue_id, raw, "wine|producer", first=2)
+
+
+def x_dk_barr(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Barr: '2024  Wine — Producer   Region   650' with grapes below; beers,
+    ciders and mead are skipped (Paolo)."""
+    return _dk_engine(venue_id, raw, "dash")
+
+
+def x_dk_comma(venue_id: str, raw: bytes) -> list[WineRow]:
+    """'2023  Producer, Wine "Label", Region   [glass]   price' (MASH, Levi,
+    Fiskebar, LAGO...): glasses, sake, spirits, beer, non-alcoholic skipped;
+    with two prices the last (bottle) one is kept."""
+    return _dk_engine(venue_id, raw, "comma")
+
+
+def x_dk_fiskebar(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Kødbyens Fiskebar: 'Producer // Village, Region' headers, then
+    '2019 Wine   1000 ֎' lines (grapes below); single wines are
+    '2019 Wine, Producer   1100'. ֎ = no added sulphites (kept)."""
+    rows, section, producer = [], "?", None
+    for line in _pdf_lines(raw):
+        s = line.strip()
+        if not s:
+            continue
+        if " // " in s and not re.search(r"\s\d{3,}\s*(?:֎)?$", s):
+            producer = s.split(" // ")[0].strip()
+            continue
+        m = DK_LINE.match(s)
+        if not m or not m.group("year") and not re.match(r"(?i)nv\b", s):
+            if len(s) < 60 and _upper(s) and not re.search(r"\d{3}", s):
+                section, producer = s.title(), None
+            continue
+        if DK_SKIP.search(section):
+            continue
+        body = m.group("body")
+        wine, prod = body, producer
+        if ", " in body:
+            wine, prod = [x.strip() for x in body.rsplit(", ", 1)]
+        y = m.group("year")
+        rows.append(_mk(venue_id, section, wine, prod, s, _price(m.group("price")),
+                        year=y if y and re.fullmatch(rf"{YEAR}", y) else "", fmt=_dk_fmt(m.group("fmt"))))
+    return rows
+
+
+RVIN_LINE = re.compile(rf"^(?P<prod>\S.*?)?\s{{2,}}(?P<year>{YEAR}|NV)\s+(?P<wine>\S.*?)\s{{2,}}(?:(?P<fmt>\d(?:[.,]\d)?\s?L|MAGNUM)\s+)?"
+                       r"(?:(?P<glass>\d{2,3})\s{2,})?(?P<price>\d{1,2}\s\d{3}|\d{2,4})$")
+
+
+def x_dk_rvinbar(venue_id: str, raw: bytes) -> list[WineRow]:
+    """R Vinbar: 'Producer   2023   Wine   [glass]   1 095' with the producer
+    only on its first wine; 'Country · Region' headings. The by-the-glass
+    pages are skipped (Paolo); wines also poured by the glass keep their
+    bottle price."""
+    rows, section, producer = [], "?", None
+    for line in _pdf_lines(raw):
+        s = line.rstrip()
+        if not s.strip():
+            continue
+        m = RVIN_LINE.match(s if s[:1] != " " else "x" + s[1:]) if False else RVIN_LINE.match(s)
+        if not m:
+            t = s.strip()
+            if " · " in t and not re.search(r"\s\d{1,3}$", t):
+                section = t
+            elif re.search(r"(?i)by the glass|glas\b|glass", t) and len(t) < 40:
+                section = t
+            elif re.fullmatch(r"\(.*\)", t) and producer:
+                producer = f"{producer} {t}"
+            continue
+        if m.group("prod") and m.group("prod").strip():
+            producer = m.group("prod").strip()
+        if _is_glass(section) or DK_SKIP.search(section):
+            continue
+        rows.append(_mk(venue_id, section, m.group("wine"), producer, clean_space(s),
+                        _price(m.group("price").replace(" ", "")), year=m.group("year"),
+                        fmt=_dk_fmt(m.group("fmt")), region=section.split(" · ")[-1] if " · " in section else None))
+    return rows
+
+
+LAGO_LINE = re.compile(rf"^(?P<year>{YEAR}|NV)?\s*(?P<body>\S.*?)\s{{2,}}(?P<area>\S.*?)\s{{2,}}(?P<country>\S.*?)\s{{2,}}"
+                       r"(?P<price>\d{3,5})(?:\s+(?P<glass>\d{2,3}))?$")
+
+
+def x_dk_lago(venue_id: str, raw: bytes) -> list[WineRow]:
+    """LAGO (Norrlyst): 'year  Producer "Label" Grape   area   country   bottle  [glass]'.
+    Alcohol-free wines and the orange wine without a producer are skipped
+    (Paolo). Producer = text before the quoted label or the comma."""
+    lines = _pdf_lines(raw)
+    rows, section = [], "?"
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if not s:
+            continue
+        m = LAGO_LINE.match(s)
+        if m and not m.group("body").strip() and i:
+            pass
+        if not m:
+            if re.fullmatch(r"(?i)bobler|orange|rosé|hvid|rød|dessert|sød|.*vin\w*", s) and len(s) < 30:
+                section = s
+            continue
+        body = m.group("body")
+        if re.fullmatch(rf"{YEAR}", body) or len(body) < 3:
+            continue
+        if re.search(r"(?i)alkoholfri|alcohol.?free", body):
+            continue
+        q = re.search(r"[\"“”][^\"“”]+[\"“”]", body)
+        if "," in body.split("“")[0].split('"')[0]:
+            producer, wine = [x.strip() for x in body.split(",", 1)]
+        elif q and q.start() > 0:
+            producer, wine = body[:q.start()].strip(), body[q.start():].strip()
+        elif q:
+            continue                                   # no producer ('“Oh my orange” …')
+        else:
+            producer, wine = body, body
+        y = m.group("year")
+        rows.append(_mk(venue_id, section.title(), wine, producer, s, _price(m.group("price")),
+                        year=y if y and y != "NV" else "", glass=_price(m.group("glass")),
+                        region=f'{m.group("area")}, {m.group("country")}', guessed=not q and "," not in body))
+    return rows
+
+
+def x_dk_pirlo(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Pirlo, pdftotext -raw: 'YEAR WINE PRODUCER [ØKO] REGION 1450,-' in upper
+    case with no separators. The region is the last word(s) (known list),
+    the producer is the longest word run repeated at the end of several
+    lines, else the last two words (flag producer_guess). Glasses and the
+    'Drinks & Grappa' page are skipped (Paolo)."""
+    regions = sorted({"PIEMONTE", "VENETO", "TOSCANA", "UMBRIA", "PUGLIA", "SICILIA", "MARCHE", "LAZIO", "CAMPANIA",
+                      "SARDEGNA", "ABRUZZO", "FRIULI", "LOMBARDIA", "TRENTINO", "ALTO ADIGE", "EMILIA-ROMAGNA",
+                      "EMILIA ROMAGNA", "LIGURIA", "CALABRIA", "BASILICATA", "VALLE D'AOSTA", "MOLISE"}, key=len, reverse=True)
+    items, section, sub, stop = [], "?", None, False
+    for line in _pdf_text(raw, "raw").splitlines():
+        s = clean_space(line)
+        if not s:
+            continue
+        if re.search(r"(?i)drinks|grappa|glas\b|by the glass", s) and not re.search(r"\d{3}", s):
+            stop = True
+            continue
+        m = re.match(rf"^(?P<year>{YEAR}|NV)\s+(?P<body>.+?)\s+(?P<price>\d{{3,5}}),-$", s)
+        if not m:
+            if _upper(s) and len(s) < 40 and not re.search(r"\d", s):
+                if " - " in s:
+                    section, stop = s.title(), False
+                else:
+                    sub = s.title()
+            continue
+        if stop:
+            continue
+        body = re.sub(r"\s+(?:ØKO|NATUR|BIO)\b", "", m.group("body"))
+        region = next((r for r in regions if body.endswith(" " + r)), None)
+        if region:
+            body = body[:-len(region)].strip()
+        items.append((section, sub, m.group("year"), body, region, m.group("price"), s))
+    from collections import Counter
+    suf = Counter()
+    for *_, body, _, _, _ in items:
+        t = body.split()
+        for n in (1, 2, 3, 4):
+            if len(t) > n:
+                suf[" ".join(t[-n:])] += 1
+    rows = []
+    for section, sub, year, body, region, price, raw_line in items:
+        t = body.split()
+        prod, guessed = None, True
+        for n in (4, 3, 2, 1):
+            if len(t) > n and suf[" ".join(t[-n:])] >= 2 and not _wine_side_score(" ".join(t[-n:])):
+                prod, guessed = " ".join(t[-n:]), False
+                break
+        if prod is None:
+            prod = " ".join(t[-2:]) if len(t) > 3 else t[-1]
+        wine = " ".join(t[:len(t) - len(prod.split())]) or body
+        rows.append(_mk(venue_id, section, wine.title(), prod.title(), raw_line, _price(price), year=year,
+                        region=(region or sub or "").title() or None,
+                        fmt=1500 if "magnum" in section.lower() else None, guessed=guessed))
     return rows
