@@ -19,27 +19,33 @@ T = {
         "filters_note": "Restano attivi anche per le ricerche successive.",
         "map_note": "Posizioni indicative.",
         "count_bar": "Ordina",
-        "sort_dist": "Vicinanza",
+        "sort_dist": "Distanza",
         "sort_price": "Prezzo",
         "list": "Elenco",
         "map": "Mappa",
         "vintage": "Annata",
         "any": "Qualsiasi",
-        "max_price": "Prezzo massimo",
-        "up_to": "fino a € {p}",
+        "max_price": "Prezzo massimo a bottiglia",
+        "any_price": "Qualsiasi prezzo",
+        "any_vintage": "Qualsiasi annata",
+        "done": "Fatto",
+        "confirm": "Conferma",
+        "show_venues": "Mostra i locali",
+        "your_position": "La tua posizione",
+        "up_to": "fino a {p} €",
         "distance": "Distanza",
         "within_m": "entro {n} m",
-        "within_km": "entro {n} km",
+        "within_km": "Entro {n} km",
         "price": "Prezzo",
         "all_wines": "Tutti i vini",
         "only_priced": "Solo con prezzo indicato",
-        "reset": "Azzera",
+        "reset": "Azzera filtri",
         "show_results": "Mostra risultati",
-        "pos_title": "La tua posizione",
-        "pos_note": "Serve solo a calcolare le distanze. Se usi il GPS, la posizione resta sul tuo dispositivo.",
+        "pos_title": "Dove sei?",
+        "pos_note": "Scrivi un indirizzo o usa la tua posizione.",
         "use_mine": "Usa la mia posizione",
         "or_address": "oppure scrivi un indirizzo",
-        "address_ph": "Es. Corso Buenos Aires 20",
+        "address_ph": "Indirizzo, es. Via Moscova 18, Milano",
         "address_go": "Cerca",
         "pos_clear": "Rimuovi posizione",
         "close": "Chiudi",
@@ -76,11 +82,15 @@ T = {
         "cartas_multi": "Vini presenti in più locali",
         "n_venues": "{n} locali",
         "checked_on": "controllata il {date}",
+        "checked_line": "Carta controllata il {date}, {n} vini",
+        "asporto": "asporto",
+        "nv": "NV",
         "types": {"enoteca": "Enoteca", "wine bar": "Wine bar", "ristorante": "Ristorante"},
         "takeaway_check": "verifica se l'asporto è disponibile",
         "call": "Chiama",
         "footer": [("about", "Cos'è Dovino"), ("for-venues", "Hai un locale?"), ("report", "Segnala un errore"),
-                   ("privacy", "Privacy"), ("cookies", "Cookie"), ("terms", "Termini d'uso"), ("contact", "Contatti")],
+                   ("privacy", "Privacy"), ("contact", "Contatti")],
+        "footer_small": [("cookies", "Cookie"), ("terms", "Termini d'uso")],
         "company_data": "Dati societari",
         "vat": "P.IVA",
         "cf_vat": "C.F. e P.IVA",
@@ -104,6 +114,7 @@ T = {
         "takeaway_price": "da asporto",
         "hours_label": "Orari di apertura",
         "hours_nd": "Orari non disponibili – verifica con il locale",
+        "service_line": "Dovino è un servizio di {name}, {place}",
         "js": {
             "posNotSet": "Posizione non impostata", "near": "Vicino a {x}", "nearMe": "Vicino a te", "change": "Cambia", "set": "Imposta",
             "tryWith": "Prova con", "results": "{n} risultati in {v} locali", "result1": "{n} risultati in 1 locale", "noResults": "Nessun risultato",
@@ -111,7 +122,7 @@ T = {
             "needPos": "Per filtrare per distanza imposta prima la posizione.", "vintage": "Annata", "other": "Altre annate o annata non indicata",
             "more": "Mostra altri risultati", "vintageNd": "annata non indicata", "bottle": "bottiglia", "glass": "calice", "byGlass": "al calice",
             "priceNd": "prezzo non indicato", "checked": "Presente nella carta online, controllata il {d}", "openCarta": "Apri la carta",
-            "filters": "Filtri", "filtersN": "Filtri ({n})", "upTo": "fino a € {p}", "withinM": "entro {n} m", "withinKm": "entro {n} km",
+            "filters": "Filtri", "filtersN": "Filtri ({n})", "upTo": "fino a {p} €", "withinM": "entro {n} m", "withinKm": "entro {n} km",
             "onlyPriced": "Solo con prezzo", "removeFilter": "Togli filtro", "geoNo": "Il tuo browser non permette di rilevare la posizione.",
             "geoFail": "Non è stato possibile rilevare la posizione. Prova a scrivere un indirizzo.", "detecting": "Rilevo la posizione…",
             "useMine": "Usa la mia posizione", "addrNotFound": "Indirizzo non trovato. Prova ad aggiungere il numero civico o la città.",
@@ -126,8 +137,14 @@ T = {
             "nearestAt": "Il più vicino è a {d} ({c}).", "widenTo": "Allarga a {r}", "noneInCity": "Nessun risultato a {c}.",
             "elsewhere": "Ci sono {n} risultati in altre città.", "allCitiesBtn": "Cerca in tutte le città",
             "hoursLabel": "Orari di apertura", "hoursNd": "Orari non disponibili – verifica con il locale",
-            "days": ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], "closed": "chiuso", "holidays": "festivi", "always": "Sempre aperto",
+            "days": ["lun", "mar", "mer", "gio", "ven", "sab", "dom"], "closed": "chiuso", "holidays": "festivi", "always": "Sempre aperto",
             "everyDay": "Tutti i giorni", "kmShort": "{n} km", "radiusChip": "entro {n} km",
+            "inCarta": "{n} {q} in carta", "inCartaFrom": "{n} {q} in carta, da {p}", "inCartaAt": "{n} {q} in carta, {p}",
+            "withinFrom": "Entro {r} da {x}", "fromX": "Distanze da {x}", "widen": "Allarga", "changeArea": "Cambia",
+            "noPosLine": "Imposta la posizione per vedere i locali più vicini", "moreVenues": "Mostra altri locali",
+            "yourPos": "la tua posizione", "asporto": "asporto", "nv": "NV", "inCityLine": "A {c}",
+            "noVintage": "Nessun vino dell'annata {y}: ecco le altre annate.", "allInCarta": "Vedi tutti i {n} vini nella carta",
+            "today": "oggi", "yesterday": "ieri", "checkedLine": "Carta controllata {d}, {n} vini", "onDate": "il {d}", "closeLbl": "Chiudi",
         },
     },
     "en": {
@@ -151,21 +168,27 @@ T = {
         "map": "Map",
         "vintage": "Vintage",
         "any": "Any",
-        "max_price": "Maximum price",
-        "up_to": "up to € {p}",
+        "max_price": "Maximum price per bottle",
+        "any_price": "Any price",
+        "any_vintage": "Any vintage",
+        "done": "Done",
+        "confirm": "Confirm",
+        "show_venues": "Show venues",
+        "your_position": "Your location",
+        "up_to": "up to €{p}",
         "distance": "Distance",
         "within_m": "within {n} m",
-        "within_km": "within {n} km",
+        "within_km": "Within {n} km",
         "price": "Price",
         "all_wines": "All wines",
         "only_priced": "Only with a listed price",
-        "reset": "Reset",
+        "reset": "Clear filters",
         "show_results": "Show results",
-        "pos_title": "Your location",
-        "pos_note": "Used only to work out distances. If you use GPS, your location stays on your device.",
+        "pos_title": "Where are you?",
+        "pos_note": "Type an address or use your location.",
         "use_mine": "Use my location",
         "or_address": "or type an address",
-        "address_ph": "E.g. Corso Buenos Aires 20",
+        "address_ph": "Address, e.g. Via Moscova 18, Milan",
         "address_go": "Search",
         "pos_clear": "Remove location",
         "close": "Close",
@@ -202,11 +225,15 @@ T = {
         "cartas_multi": "Wines found in several venues",
         "n_venues": "{n} venues",
         "checked_on": "checked on {date}",
+        "checked_line": "List checked on {date}, {n} wines",
+        "asporto": "takeaway",
+        "nv": "NV",
         "types": {"enoteca": "Wine shop", "wine bar": "Wine bar", "ristorante": "Restaurant"},
         "takeaway_check": "check whether takeaway is available",
         "call": "Call",
         "footer": [("about", "What is Dovino"), ("for-venues", "Own a venue?"), ("report", "Report an error"),
-                   ("privacy", "Privacy"), ("cookies", "Cookies"), ("terms", "Terms of use"), ("contact", "Contact")],
+                   ("privacy", "Privacy"), ("contact", "Contact")],
+        "footer_small": [("cookies", "Cookies"), ("terms", "Terms of use")],
         "company_data": "Company details",
         "vat": "VAT no.",
         "cf_vat": "Tax code and VAT no.",
@@ -230,6 +257,7 @@ T = {
         "takeaway_price": "takeaway",
         "hours_label": "Opening hours",
         "hours_nd": "Hours not available – check with the venue",
+        "service_line": "Dovino is a service of {name}, {place}",
         "js": {
             "posNotSet": "Location not set", "near": "Near {x}", "nearMe": "Near you", "change": "Change", "set": "Set",
             "tryWith": "Try", "results": "{n} results in {v} venues", "result1": "{n} results in 1 venue", "noResults": "No results",
@@ -237,7 +265,7 @@ T = {
             "needPos": "Set your location first to filter by distance.", "vintage": "Vintage", "other": "Other vintages or vintage not listed",
             "more": "Show more results", "vintageNd": "vintage not listed", "bottle": "bottle", "glass": "glass", "byGlass": "by the glass",
             "priceNd": "price not listed", "checked": "On the online wine list, checked on {d}", "openCarta": "Open the wine list",
-            "filters": "Filters", "filtersN": "Filters ({n})", "upTo": "up to € {p}", "withinM": "within {n} m", "withinKm": "within {n} km",
+            "filters": "Filters", "filtersN": "Filters ({n})", "upTo": "up to €{p}", "withinM": "within {n} m", "withinKm": "within {n} km",
             "onlyPriced": "Only with price", "removeFilter": "Remove filter", "geoNo": "Your browser cannot detect your location.",
             "geoFail": "Your location could not be detected. Try typing an address.", "detecting": "Detecting your location…",
             "useMine": "Use my location", "addrNotFound": "Address not found. Try adding the street number or the city.",
@@ -254,6 +282,12 @@ T = {
             "hoursLabel": "Opening hours", "hoursNd": "Hours not available – check with the venue",
             "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], "closed": "closed", "holidays": "public holidays", "always": "Open 24/7",
             "everyDay": "Every day", "kmShort": "{n} km", "radiusChip": "within {n} km",
+            "inCarta": "{n} {q} on the list", "inCartaFrom": "{n} {q} on the list, from {p}", "inCartaAt": "{n} {q} on the list, {p}",
+            "withinFrom": "Within {r} of {x}", "fromX": "Distances from {x}", "widen": "Widen", "changeArea": "Change",
+            "noPosLine": "Set your location to see the nearest venues", "moreVenues": "Show more venues",
+            "yourPos": "your location", "asporto": "takeaway", "nv": "NV", "inCityLine": "In {c}",
+            "noVintage": "No wine from {y}: here are the other vintages.", "allInCarta": "See all {n} wines on the list",
+            "today": "today", "yesterday": "yesterday", "checkedLine": "List checked {d}, {n} wines", "onDate": "on {d}", "closeLbl": "Close",
         },
     },
 }
@@ -265,16 +299,15 @@ DRAFT = {"it": "Testo in bozza, da verificare con un consulente prima del lancio
 PAGES = {
     "it": {
         "about": ("Cos'è Dovino", """
-<p>Dovino è un motore di ricerca per chi cerca una bottiglia precisa: scrivi il vino e ti diciamo quali locali intorno a te ce l'hanno in carta, a che prezzo e a che distanza.</p>
+<p>Dovino è un motore di ricerca per chi cerca una bottiglia precisa. Scrivi il vino e ti diciamo quali locali intorno a te ce l'hanno in carta, a che prezzo e a che distanza.</p>
 <h2>Da dove vengono i dati</h2>
-<p>Dovino legge le carte dei vini che i locali pubblicano già online (sul proprio sito o su piattaforme di menu digitali), le ricontrolla ogni giorno e le mostra tutte nello stesso formato. Di ogni carta indichiamo la fonte e la data dell'ultimo controllo.</p>
-<p>Riportiamo solo dati fattuali su vini in bottiglia: vino, produttore, annata, formato e prezzo. Non copiamo descrizioni, foto o impaginazione delle carte originali.</p>
+<p>Dovino legge le carte dei vini che i locali pubblicano già online, sul proprio sito o su piattaforme di menu digitali, le ricontrolla ogni giorno e le mostra tutte nello stesso formato. Di ogni carta indichiamo la fonte e la data dell'ultimo controllo.</p>
+<p>Riportiamo solo dati fattuali su vini in bottiglia, cioè vino, produttore, annata, formato e prezzo. Non copiamo descrizioni, foto o impaginazione delle carte originali.</p>
 <h2>Cosa non sappiamo</h2>
-<p>Dovino non verifica la disponibilità: una bottiglia presente nella carta online può essere terminata. Per questo scriviamo sempre «presente nella carta online» e mai «disponibile». Prima di andare, chiedi conferma al locale.</p>
-<p><a href="carte.html">Tutte le carte su Dovino</a></p>
+<p>Dovino non verifica la disponibilità. Una bottiglia presente nella carta online può essere terminata, per questo scriviamo sempre «presente nella carta online» e mai «disponibile». Prima di andare, chiedi conferma al locale.</p>
 <h2>Quanto costa</h2>
-<p>I locali non devono iscriversi né fare nulla per comparire.</p>
-<p><b>Dovino è gratuito per chi cerca e per i locali.</b></p>"""),
+<p>Dovino è gratuito per chi cerca e per i locali. I locali non devono iscriversi né fare nulla per comparire.</p>
+<p><a href="carte.html">Tutte le carte su Dovino</a></p>"""),
         "for-venues": ("Hai un locale?", """
 <p>Se il tuo locale (enoteca, wine bar o ristorante) pubblica la carta dei vini online, potrebbe essere già su Dovino: la presenza è gratuita e non richiede alcuna iscrizione.</p>
 <h2>Vuoi comparire, correggere o essere rimosso?</h2>
@@ -290,7 +323,7 @@ PAGES = {
 <p><b>Titolare del trattamento:</b> {company}.</p>
 <h2>Quali dati trattiamo</h2>
 <ul><li><b>Posizione:</b> se usi «Usa la mia posizione», le coordinate GPS restano nel tuo browser e servono solo a calcolare le distanze; non vengono inviate a noi né salvate su server.</li>
-<li><b>Indirizzo scritto a mano:</b> per trasformarlo in coordinate viene inviato al servizio di geocodifica di OpenStreetMap (Nominatim). Non lo conserviamo.</li>
+<li><b>Indirizzo scritto a mano:</b> per trasformarlo in coordinate viene inviato ai servizi di geocodifica basati su OpenStreetMap (Photon di Komoot e Nominatim), anche mentre lo scrivi per mostrare i suggerimenti. Non lo conserviamo.</li>
 <li><b>Mappa:</b> le immagini della mappa sono caricate dai server di OpenStreetMap, che ricevono il tuo indirizzo IP come per qualsiasi sito.</li>
 <li><b>Dati tecnici:</b> il fornitore di hosting (Netlify) registra nei log i dati tecnici delle richieste (es. indirizzo IP) per sicurezza e funzionamento del servizio.</li></ul>
 <p>Non usiamo strumenti di profilazione né pubblicità. Non vendiamo dati personali.</p>
@@ -312,16 +345,15 @@ PAGES = {
     },
     "en": {
         "about": ("What is Dovino", """
-<p>Dovino is a search engine for people looking for a specific bottle: type the wine and we tell you which venues near you have it on their list, at what price and how far away.</p>
+<p>Dovino is a search engine for people looking for a specific bottle. Type the wine and we tell you which venues near you have it on their list, at what price and how far away.</p>
 <h2>Where the data comes from</h2>
-<p>Dovino reads the wine lists that venues already publish online (on their own website or on digital menu platforms), checks them again every day and shows them all in the same format. For each list we show the source and the date of the last check.</p>
-<p>We only show factual data about bottled wines: wine, producer, vintage, format and price. We do not copy descriptions, photos or the layout of the original lists.</p>
+<p>Dovino reads the wine lists that venues already publish online, on their own website or on digital menu platforms, checks them again every day and shows them all in the same format. For each list we show the source and the date of the last check.</p>
+<p>We only show factual data about bottled wines, that is wine, producer, vintage, format and price. We do not copy descriptions, photos or the layout of the original lists.</p>
 <h2>What we don't know</h2>
-<p>Dovino does not check availability: a bottle on the online list may have sold out. That is why we always say "on the online wine list" and never "available". Ask the venue before you go.</p>
-<p><a href="carte.html">All the wine lists on Dovino</a></p>
+<p>Dovino does not check availability. A bottle on the online list may have sold out, which is why we always say "on the online wine list" and never "available". Ask the venue before you go.</p>
 <h2>What it costs</h2>
-<p>Venues don't need to sign up or do anything to appear.</p>
-<p><b>Dovino is free for people searching and for venues.</b></p>"""),
+<p>Dovino is free for people searching and for venues. Venues don't need to sign up or do anything to appear.</p>
+<p><a href="carte.html">All the wine lists on Dovino</a></p>"""),
         "for-venues": ("Own a venue?", """
 <p>If your venue (wine shop, wine bar or restaurant) publishes its wine list online, it may already be on Dovino: being listed is free and needs no sign-up.</p>
 <h2>Want to be listed, corrected or removed?</h2>
@@ -337,7 +369,7 @@ PAGES = {
 <p><b>Data controller:</b> {company}.</p>
 <h2>What data we process</h2>
 <ul><li><b>Location:</b> if you use "Use my location", the GPS coordinates stay in your browser and are only used to work out distances; they are not sent to us or stored on any server.</li>
-<li><b>Typed address:</b> to turn it into coordinates it is sent to OpenStreetMap's geocoding service (Nominatim). We do not keep it.</li>
+<li><b>Typed address:</b> to turn it into coordinates it is sent to geocoding services based on OpenStreetMap (Komoot's Photon and Nominatim), also while you type, to show suggestions. We do not keep it.</li>
 <li><b>Map:</b> map images are loaded from OpenStreetMap servers, which receive your IP address as with any website.</li>
 <li><b>Technical data:</b> our hosting provider (Netlify) logs technical request data (e.g. IP address) for security and operation.</li></ul>
 <p>We use no profiling or advertising tools. We do not sell personal data.</p>
