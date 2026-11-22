@@ -67,7 +67,8 @@
     if (!oh) return null;
     if (oh === '24/7') return [T.always];
     const out = [];
-    for (let rule of oh.split(';')) {
+    // "Tu-Sa 09:00-19:30, Mo 15:30-19:30": a comma after a time also starts a new rule
+    for (let rule of oh.replace(/(\d)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g, '$1;').split(';')) {
       rule = rule.trim(); if (!rule) continue;
       const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)\s*(.*)$/);
       let days, rest;
