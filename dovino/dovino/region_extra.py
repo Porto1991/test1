@@ -2308,3 +2308,187 @@ def x_sydhavnen(venue_id: str, raw: bytes) -> list[WineRow]:
             r.flags.append("sold_out")
         rows.append(r)
     return rows
+
+
+# ==========================================================================
+# Corrected entry for an existing source (sources_extra_updates.json)
+# ==========================================================================
+def x_verso_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Enoteca Verso (Rome), 'Carta dei vini' PDF: 'Wine 2018 [MAGNUM 1,5 LITRO]
+    € 165' then '(grapes) – Producer' on the next line (sometimes the wine
+    name wraps first). Section titles are letter-spaced ('Vi ni bi anc hi')."""
+    lines = _pdf_lines(raw)
+    rows, section, region, pending = [], "?", None, None
+    for i, line in enumerate(lines):
+        s = clean_space(line)
+        if not s or re.fullmatch(r"pag\. \d+", s):
+            continue
+        m = re.match(r"^(?P<wine>.*?)\s*€\s*(?P<price>\d{1,5}(?:[.,]\d{2})?)$", s)
+        if m:
+            wine = clean_space(((pending + " ") if pending else "") + m.group("wine"))
+            pending = None
+            producer, grapes = None, None
+            for nxt in lines[i + 1:i + 3]:
+                n = clean_space(nxt)
+                if not n:
+                    continue
+                pm = re.match(r"^(?:\((?P<g>[^)]*)\))?\s*[–-]\s*(?P<p>.+)$", n) or re.match(
+                    r"^\((?P<g>[^)]*)\)\s*[–-]?\s*(?P<p>.*)$", n)
+                if pm:
+                    producer, grapes = pm.group("p").strip() or None, pm.group("g")
+                break
+            fmt = None
+            fm = re.search(r"(?i)(DOPPIA\s+)?MAGNUM\s*(?:\d(?:,\d)?\s*LITR[OI])?|\b(\d(?:,\d)?)\s*LITR[OI]\b", wine)
+            if fm:
+                fmt = 3000 if fm.group(1) else (1500 if "MAGNUM" in fm.group(0).upper() else
+                                                int(float(fm.group(2).replace(",", ".")) * 1000))
+                wine = clean_space(wine[:fm.start()] + wine[fm.end():])
+            if _skip(section) or _is_glass(section):
+                continue
+            rows.append(_mk(venue_id, section, wine, producer, s, _price(m.group("price")), region=region,
+                            grapes=grapes, fmt=fmt))
+            continue
+        if re.match(r"^\(.*\)\s*[–-]", s) or re.match(r"^[–-]\s*\S", s):
+            continue                                          # producer line (already used)
+        if re.fullmatch(r"(?:\S{1,3} )+\S{1,3}", s) and len(s) < 40:
+            section = s.replace(" ", "").title()               # letter-spaced title
+            continue
+        if re.fullmatch(r"(?i)vini (?:rossi|bianchi|rosati|orange|macerati|dolci.*)|bollicine|champagne|grandi formati", s):
+            section = s.title()
+            continue
+        if i + 1 < len(lines) and re.search(r"€\s*\d", lines[i + 1]) and not re.search(r"\d{2}\s*$", s) and len(s) < 70 \
+                and not s.startswith("•"):
+            pending = s                                       # wine name wrapped above its price line
+            continue
+        if len(s) < 80 and not re.search(r"\d", s):
+            region = s.lstrip("• ")
+    return rows
+
+
+# ==========================================================================
+# Producer-heading PDFs (Grand Hotel Tremezzo, QC Terme Bagni Nuovi)
+# ==========================================================================
+def _producer_heading_pdf(venue_id: str, raw: bytes, item_rx: re.Pattern) -> list[WineRow]:
+    """'PRODUCER' (upper case, alone) then its wines; an upper-case line that
+    is not followed by a wine is a section (type, region or zone)."""
+    lines = [l for l in _pdf_lines(raw)]
+    nonblank = [l for l in lines if l.strip()]
+    rows, section, sub, producer = [], "?", None, None
+    for i, line in enumerate(nonblank):
+        s = line.strip()
+        m = item_rx.match(s)
+        if m:
+            if _skip(section, sub) or _is_glass(section) or re.search(r"(?i)calice|glass", sub or ""):
+                continue
+            g = m.groupdict()
+            fmt = 375 if re.search(r"(?i)mezz|half", section + " " + (sub or "")) else (
+                1500 if re.search(r"(?i)magnum", section + " " + (sub or "") + s) else None)
+            wine, prod = g["wine"], producer
+            if prod is None and "," in wine:                 # 'Meo Camuzet, Morey St Denis'
+                prod, wine = [x.strip() for x in wine.split(",", 1)]
+            rows.append(_mk(venue_id, section, wine, prod, s, _price(g["price"]),
+                            year=g.get("year") or "", grapes=g.get("grape"), region=sub, fmt=fmt))
+            continue
+        if _upper(s) and len(s) < 60 and not re.search(r"\d{2}", s):
+            nxt = nonblank[i + 1].strip() if i + 1 < len(nonblank) else ""
+            if item_rx.match(nxt):
+                producer = s.title() if len(s) > 3 else s
+            else:
+                head = re.split(r"\s+-\s+", s)[0]
+                if re.search(r"(?i)spumant|champagne|bianch|ross|rosat|dolc|passit|mezz|magnum|birr|calic|bollic|"
+                             r"vini|white|red|sparkling|sweet|beer|orange", s):
+                    section, sub = head.title(), None
+                else:
+                    sub = head.title()
+                producer = None
+    return rows
+
+
+TREMEZZO_ITEM = re.compile(rf"^(?P<wine>\S.*?)\s{{2,}}(?P<year>{YEAR}|n\.\s?v\.?|s\.\s?a\.?)\s+€\s*(?P<price>\d{{2,5}})$", re.I)
+QC_ITEM = re.compile(r"^(?P<wine>\S.*?)\s{2,}(?P<grape>\S.*?)\s{2,}(?P<price>\d{2,4})\s*€$")
+
+
+def x_tremezzo_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    """La Terrazza Gualtiero Marchesi (Grand Hotel Tremezzo): 'PRODUCER' then
+    'Wine  2016  €  450' with grapes below; regions as 'LOMBARDIA - Lombardy'.
+    Glass pages skipped (Paolo)."""
+    return _producer_heading_pdf(venue_id, raw, TREMEZZO_ITEM)
+
+
+def x_qcterme_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Salone dei Balli (QC Terme Bagni Nuovi): 'PRODUCER' then 'Wine  Grape  60 €'
+    (no vintages); zone pages open with a paragraph. Beers skipped."""
+    return _producer_heading_pdf(venue_id, raw, QC_ITEM)
+
+
+# ==========================================================================
+# Registries (keys are prefixed x_ so they never clash with other modules)
+# ==========================================================================
+REGION_IMPORTERS = {
+    # Rome
+    "x_rinaldi_pdfs": x_rinaldi_pdfs,
+    "x_retrobottega_pdf": x_retrobottega_pdf,
+    "x_mirabelle_html": x_mirabelle_html,
+    "x_anima_pdf": x_anima_pdf,
+    "x_roscioli_pdf": x_roscioli_pdf,
+    "x_delfrate_pdf": x_delfrate_pdf,
+    "x_pierluigi_pdf": x_pierluigi_pdf,
+    "x_verso_pdf": x_verso_pdf,
+    # Milan / Giacomo group
+    "x_radrizzani_pdfs": x_radrizzani_pdfs,
+    "x_giacomo_pdf": x_giacomo_pdf,
+    # Lombardy
+    "x_pioda_pdf": x_pioda_pdf,
+    "x_crotasc_pdf": x_crotasc_pdf,
+    "x_valtellina_pdf": x_valtellina_pdf,
+    "x_carne_spirito": x_carne_spirito,
+    "x_ostaria_torre": x_ostaria_torre,
+    "x_mosto_pdf": x_mosto_pdf,
+    "x_tremezzo_pdf": x_tremezzo_pdf,
+    "x_qcterme_pdf": x_qcterme_pdf,
+    # Turin
+    "x_banco_torino": x_banco_torino,
+    # Tuscany, Florence
+    "x_monteverdi_pdf": x_monteverdi_pdf,
+    "x_borgo_sp_pdf": x_borgo_sp_pdf,
+    "x_belmond_pdf": x_belmond_pdf,
+    # Bologna, Bari, Pescara, Abruzzo
+    "x_carracci_pdf": x_carracci_pdf,
+    "x_biancofiore_pdf": x_biancofiore_pdf,
+    "x_taverna58_pdf": x_taverna58_pdf,
+    "x_centrale_pescara": x_centrale_pescara,
+    "x_lanave": x_lanave,
+    "x_manetta": x_manetta,
+    "x_terra_scanno": x_terra_scanno,
+    "x_ortensie_champagne": x_ortensie_champagne,
+    "x_ebrezza": x_ebrezza,
+    "x_essenza": x_essenza,
+    "x_ozvwines": x_ozvwines,
+    "x_fontescura": x_fontescura,
+    # Copenhagen
+    "x_dk_frank": x_dk_frank,
+    "x_dk_montergade": x_dk_montergade,
+    "x_dk_comma": x_dk_comma,
+    "x_dk_salon": x_dk_salon,
+    "x_dk_boheme": x_dk_boheme,
+    "x_dk_wine_producer": x_dk_wine_producer,
+    "x_dk_barr": x_dk_barr,
+    "x_dk_rvinbar": x_dk_rvinbar,
+    "x_dk_pirlo": x_dk_pirlo,
+    "x_dk_fiskebar": x_dk_fiskebar,
+    "x_dk_lago": x_dk_lago,
+    "x_dk_pluto": x_dk_pluto,
+    "x_dk_troiscochons": x_dk_troiscochons,
+    "x_loegismose": x_loegismose,
+    "x_champagnekaelderen": x_champagnekaelderen,
+    "x_sydhavnen": x_sydhavnen,
+}
+
+# Sources that need more than one request (key = "fetcher" in sources_extra.json).
+# Also used there: "pdf_list" (region_centro_sud), "linked_pdfs" (roma),
+# "woo_store" and "shopify" (shops).
+REGION_FETCHERS = {
+    "x_link_pages": x_link_pages_fetch,
+    "x_ozvwines": x_ozvwines_fetch,
+    "x_loegismose": x_loegismose_fetch,
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "verso",
+    "name": "Enoteca Verso",
+    "page_url": "https://www.enotecaverso.it/e/",
+    "list_url": "https://www.enotecaverso.it/wp-content/uploads/2025/12/CARTA-DEI-VINI-ottobre-2025-Ripristinato-1-75.pdf",
+    "importer": "x_verso_pdf",
+    "city": "Roma",
+    "type": "enoteca",
+    "notes": "Paolo 22/11/2026: the list is now the text PDF 'Carta dei vini ottobre 2025' (~530 wines with prices) linked from /e/, replacing the WooCommerce shop catalogue. Importer x_verso_pdf (region_extra): 'Wine 2018 [MAGNUM 1,5 LITRO]  € 165' + '(grapes) – Producer'. pdf_link_pattern skips the 'CARTA-DEI-VINI-STORICO-CANTINA.pdf' also linked there.",
+    "address": "Via Taranto 38, Roma",
+    "lat": 41.88466,
+    "lon": 12.51364,
+    "is_pdf": true,
+    "pdf_link_pattern": "CARTA-DEI-VINI-[A-Za-z]+-\\d{4}",
+    "publish": true
+  },
+  {
+    "id": "cs_vigneto",
+    "name": "Enoteca Vigneto",
+    "page_url": "https://www.enotecavigneto.it/",
+    "list_url": "https://drive.google.com/file/d/1zxlw1Y7RYlGev-NcEaCZSt0nl8Yh_6oi/view?usp=sharing",
+    "importer": null,
+    "city": "Roma",
+    "address": "Piazza dei Condottieri 26-27, Roma",
+    "type": "enoteca",
+    "phone": "+39 06 2171 0136",
+    "notes": "SKIPPED: the 47-page PDF (Paolo's 22/11 list now calls it simply 'PDF', no longer the take-away list) is only on Google Drive and drive.google.com robots.txt disallows the download path (/uc). Same situation as 'nombra' (runs only by an explicit owner exception, ignore_robots). If Paolo grants the exception: list_url https://drive.google.com/uc?export=download&id=1zxlw1Y7RYlGev-NcEaCZSt0nl8Yh_6oi, pdf_link_pattern 'drive\\\\.google\\\\.com/file/d/'; prices then to be read as list (in-room) prices, not take-away.",
+    "publish": false,
+    "census_n": "40",
+    "group": "roma"
+  }
+]
