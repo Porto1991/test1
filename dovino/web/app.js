@@ -237,12 +237,13 @@
       const p = state.pos || (Object.keys(CITIES)[0] && CITIES[Object.keys(CITIES)[0]].bounds ? (() => { const m = boundsCentre(CITIES[Object.keys(CITIES)[0]].bounds); return { lat: m[0], lon: m[1] }; })() : null);
       return p ? `&lat=${p.lat.toFixed(4)}&lon=${p.lon.toFixed(4)}` : '';
     };
-    const photon = (q, limit) => {
-      const key = 'p|' + limit + '|' + q;
+    const photon = (q, limit, extra) => {
+      extra = extra || '';
+      const key = 'p|' + limit + '|' + extra + '|' + q;
       if (cache.has(key)) return Promise.resolve(cache.get(key));
       if (ctrl) ctrl.abort();
       ctrl = window.AbortController ? new AbortController() : null;
-      const u = 'https://photon.komoot.io/api/?limit=' + (limit + 4) + bias() + '&q=' + encodeURIComponent(q);
+      const u = 'https://photon.komoot.io/api/?limit=' + (limit + 4) + bias() + extra + '&q=' + encodeURIComponent(q);
       return fetch(u, ctrl ? { signal: ctrl.signal } : {}).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
         const seen = new Set(), res = [];
         for (const f of j.features || []) {
@@ -250,6 +251,7 @@
           if (cc && cc !== 'IT' && cc !== 'DK') continue;
           const l = photonLabel(f), k = l.main + '|' + l.place;
           if (!l.main || seen.has(k)) continue;
+          if (extra && !((f.properties || {}).housenumber && !(f.properties || {}).name)) continue;   // street numbers only
           seen.add(k);
           res.push({ main: l.main, place: l.place, city: l.city, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] });
           if (res.length >= limit) break;
@@ -263,7 +265,15 @@
       return { main: [a.road || a.pedestrian || a.square || x.name, a.house_number].filter(Boolean).join(' ') || x.display_name.split(',')[0],
         place: [a.postcode, a.city || a.town || a.village].filter(Boolean).join(' '), city: a.city || a.town || a.village || '', lat: +x.lat, lon: +x.lon };
     }));
-    const lookup = (q, limit) => photon(q, limit).catch((e) => { if (e && e.name === 'AbortError') throw e; return nominatim(q); });
+    /* "Via Moscova 18": street numbers first (Photon's house layer), then streets and places */
+    const photonAll = (q, limit) => {
+      if (!/\d\w*$/.test(q)) return photon(q, limit);
+      return photon(q, limit, '&layer=house').catch(() => []).then((houses) => (houses.length >= limit ? houses : photon(q, limit).then((more) => {
+        const seen = new Set(houses.map((h) => h.main + '|' + h.place));
+        return houses.concat(more.filter((m) => !seen.has(m.main + '|' + m.place))).slice(0, limit);
+      })));
+    };
+    const lookup = (q, limit) => photonAll(q, limit).catch((e) => { if (e && e.name === 'AbortError') throw e; return nominatim(q); });
     const close = () => { list.hidden = true; list.innerHTML = ''; items = []; idx = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
     const highlight = (i) => {
       idx = i;
@@ -336,6 +346,7 @@
     badge.onAdd = () => { const d = L.DomUtil.create('div', 'mapbadge'); m._badge = d; return d; };
     badge.addTo(m);
     m._layer = L.layerGroup().addTo(m);
+    el = m.getContainer(); el._dvMap = m;           // reachable for tests
     return m;
   }
   function lockToCity(m, city, pts, count) {
@@ -351,7 +362,7 @@
     const b = CITIES[city] && CITIES[city].bounds;
     return !b || (lat >= b[0][0] && lat <= b[1][0] && lon >= b[0][1] && lon <= b[1][1]);
   };
-  const meMarker = (lat, lon) => L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<span class="me-dot"></span>', iconSize: [34, 34] }), title: T.you, zIndexOffset: -100 });
+  const meMarker = (lat, lon) => L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<span class="me-dot"></span>', iconSize: [34, 34] }), title: T.you, interactive: false, keyboard: false, zIndexOffset: -100 });
 
   /* ---------- enoteche.html «Locali vicino a te»: by distance, city, list or map ---------- */
   function initVenues() {
