@@ -4,7 +4,7 @@ name: Dovino daily update
 # rebuild the site and publish it on Netlify.
 on:
   schedule:
-    - cron: "17 4 * * *"      # 04:17 UTC (05:17 / 06:17 in Italy)
+    - cron: "17 4 */2 * *"    # every 2 days at 04:17 UTC: Netlify free plan = 300 credits/month, 15 per deploy
   workflow_dispatch: {}       # "Run workflow" button for a manual run
 
 concurrency:
@@ -123,10 +123,12 @@ jobs:
         run: python -m dovino.site --base-url "${{ vars.DOVINO_BASE_URL || 'https://dovino-milano.netlify.app' }}" ${{ vars.DOVINO_INDEX == 'true' && ' ' || '--noindex' }}
 
       - name: Publish on Netlify
+        if: vars.HOST != 'cloudflare'
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID || '9ea4cbda-9b0c-44bb-a1d1-61fbc14acef4' }}
         run: |
+          rm -rf functions site/_routes.json
           cd site && zip -qr ../site.zip . && cd ..
           ls -la site.zip
           id=$(curl -sSf -X POST -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/zip" \
@@ -142,6 +144,18 @@ jobs:
             sleep 20
           done
           echo "deploy not ready after 20 minutes"; exit 1
+
+      - name: Publish on Cloudflare Pages
+        if: vars.HOST == 'cloudflare'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'dovino' }}
+        run: |
+          rm -f site/_redirects                      # Netlify syntax; the language redirect is functions/_middleware.js
+          echo '{"version":1,"include":["/"],"exclude":[]}' > site/_routes.json
+          npx --yes wrangler@3 pages project create "$PROJECT" --production-branch=main 2>/dev/null || true
+          npx --yes wrangler@3 pages deploy site --project-name="$PROJECT" --branch=main --commit-dirty=true
 
       - name: Run report
         if: always()

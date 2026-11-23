@@ -2,6 +2,21 @@
 
 Usage:  python -m dovino.pipeline [--offline DIR]
   --offline DIR  read raw sources from DIR/<venue_id>.(html|pdf) instead of the web
+
+Index output (out/index.json): one dict per listing with the WineRow fields (see model.py)
+plus venue_name, lat, lon, address, labels_only, checked_at, wine_id and:
+
+  price_takeaway  optional (float | None, Paolo 22/11 point 16 bis). When a list gives two
+                  bottle prices, price_bottle is the price "in sala" (on site) and
+                  price_takeaway the price "da asporto" (take-away). None = only one price.
+                  Importers can fill it in any of these ways (checked in this order):
+                    1. a "price_takeaway" key on the row dict;
+                    2. a flag "takeaway:<price>" (e.g. "takeaway:23.5") with price_bottle = on-site price;
+                    3. the existing convention: flag "takeaway_price" with price_bottle = take-away
+                       price and the on-site price written in `raw` as "sala N", "bottiglia N",
+                       "seated N" or "somministrazione N" (prices are then split here).
+                  Rows without it are unchanged, so older indexes and importers keep working.
+                  site.py appends it as the 10th column of the compact rows (only when present).
 """
 from __future__ import annotations
 
@@ -45,7 +60,7 @@ MIN_WINES = 40
 GLASS_SECTION = re.compile(r"calice|al bicchiere|by the glass|mescita", re.I)
 NOT_WINE_SECTION = re.compile(r"distillat|birr|beer|cocktail|liquori\b|liqueur|amari\b|spirit|grapp|gin\b|rum\b|whisk|analcolic|"
                               r"soft drink|caff[eè]|gastronom|food|cucina|gift|regal|degustaz|vermouth|sake", re.I)
-GLASS_NAME = re.compile(r"^\s*(calice|bicchiere|glass of)\b", re.I)
+GLASS_NAME = re.compile(r"^\s*(calice|bicchiere|glass of)\b|\((?:al\s+)?(?:calice|bicchiere)\)|\bal (?:calice|bicchiere)\b|\bby the glass\b", re.I)
 
 
 def keep_row(r: dict) -> bool:
@@ -58,6 +73,32 @@ def keep_row(r: dict) -> bool:
     if NOT_WINE_SECTION.search(sec) or GLASS_NAME.search(r["wine"]):
         return False
     return not _is_not_wine(r["wine"])
+
+
+ONSITE_IN_RAW = re.compile(r"\b(?:sala|bottiglia|seated|somministrazione)\s*:?\s*(?:€\s*)?(\d+(?:[.,]\d{1,2})?)", re.I)
+
+
+def _num(s: str) -> float:
+    return float(s.replace(",", "."))
+
+
+def with_takeaway(r: dict) -> dict:
+    """Fill price_takeaway (see the module docstring) and drop zero prices."""
+    r = dict(r)
+    for k in ("price_bottle", "price_glass", "price_takeaway"):
+        if r.get(k) is not None and r[k] <= 0:
+            r[k] = None                                 # "0" on a list means "ask", not free
+    take = r.get("price_takeaway")
+    flags = r.get("flags") or []
+    if take is None:
+        take = next((_num(f.split(":", 1)[1]) for f in flags if f.startswith("takeaway:")), None)
+    if take is None and "takeaway_price" in flags and r.get("price_bottle") is not None:
+        m = ONSITE_IN_RAW.search(r.get("raw") or "")
+        onsite = _num(m.group(1)) if m else None
+        if onsite and abs(onsite - r["price_bottle"]) > 0.001:
+            take, r["price_bottle"] = r["price_bottle"], onsite
+    r["price_takeaway"] = take if take and take > 0 else None
+    return r
 
 
 def prev_rows_exist(store: StateStore, vid: str) -> bool:
@@ -207,7 +248,7 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
     # ---- 5: index + matching ----------------------------------------------
     # Paolo 19/11 (6, 7): bottles only, and nothing that is not wine
     before = len(all_rows)
-    all_rows = [r for r in all_rows if keep_row(r)]
+    all_rows = [with_takeaway(r) for r in all_rows if keep_row(r)]
     report["dropped_glass_or_not_wine"] = before - len(all_rows)
     # Paolo 19/11: a location is published only with at least MIN_WINES distinct wines (name + producer)
     distinct: dict[str, set] = collections.defaultdict(set)
