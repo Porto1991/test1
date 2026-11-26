@@ -220,6 +220,20 @@
     "census_n": "113"
   },
   {
+    "id": "n26c_osteria_del_tasso",
+    "name": "Osteria del Tasso",
+    "page_url": "https://www.osteriadeltasso.com/",
+    "list_url": "https://www.osteriadeltasso.com/wp-content/uploads/2026/04/Carta-dei-vini-24.04.26.pdf",
+    "is_pdf": true,
+    "city": "Castagneto Carducci",
+    "group": "toscana",
+    "address": "Bolgheri, Via Bolgherese km 3,9, località San Walfredo, Castagneto Carducci",
+    "type": "ristorante",
+    "publish": false,
+    "notes": "24/04/2026 PDF in two columns with estate headings, appellation lines and vertical vintage/format lists (Guado al Tasso 2004-2023): rows cannot be paired reliably by text extraction (about 50 wines, mostly Antinori estates). No importer.",
+    "census_n": "326"
+  },
+  {
     "id": "n26c_ps_villa_petriolo",
     "name": "PS Ristorante, Villa Petriolo",
     "page_url": "https://www.villapetriolo.it/",
@@ -248,6 +262,35 @@
     "publish": true,
     "notes": "April 2025 PDF: 'Producer' line, then 'Wine   Grape   2019   € 40'. Glass, pairing and spirits pages skipped (Paolo).",
     "census_n": "328"
+  },
+  {
+    "id": "n26c_vesta_versilia",
+    "name": "Vesta Versilia",
+    "page_url": "https://vestafiorichiari.com/versilia/",
+    "list_url": "https://vestafiorichiari.com/versilia/wp-content/uploads/2025/06/Vesta-VERSILIA-Lista-Vini-20250606.pdf",
+    "importer": "n26c_vesta",
+    "is_pdf": true,
+    "city": "Pietrasanta",
+    "group": "toscana",
+    "address": "Viale Roma 2, Marina di Pietrasanta (Pietrasanta)",
+    "type": "ristorante",
+    "publish": true,
+    "notes": "'Lista Vini 20250606' PDF: two printed pages per PDF page, split by column position, then 'PRODUCER' / 'Wine   2019   . €60' / '(grapes)'. Year/price pairing spot-checked (Paolo's warning); unavailable items without price skipped.",
+    "census_n": "329"
+  },
+  {
+    "id": "n26c_da_miro_alla_lanterna",
+    "name": "Da Miro alla Lanterna",
+    "page_url": "https://www.ristorantedamiro.com/cantina",
+    "list_url": "https://irp.cdn-website.com/3d8196cf/files/uploaded/Ultima+Lista+Vini+-+Birre+9+2+26+%28Salvataggio+automatico%29.pdf",
+    "is_pdf": true,
+    "city": "Viareggio",
+    "group": "toscana",
+    "address": "Via Coppino 289, Viareggio",
+    "type": "ristorante",
+    "publish": false,
+    "notes": "'Ultima Lista Vini - Birre 9 2 26' + Champagne PDF (14 02 26): the column order changes between sections (producer first for sparkling, after the wine for reds), two-digit vintages and prices are often wrapped onto other lines: not reliable. No importer.",
+    "census_n": "330"
   },
   {
     "id": "n26c_filippo",

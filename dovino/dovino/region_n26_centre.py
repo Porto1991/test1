@@ -1456,6 +1456,47 @@ def n26c_campocedro(venue_id: str, raw: bytes) -> list[WineRow]:
 
 
 
+VESTA_ITEM = re.compile(rf"^(?P<w>.*?\S)\s{{2,}}(?P<y>{YEAR}\*?(?:/\d{{2}})?|S\.A\.)?\s*\.\s*€\s*(?P<p>\d{{1,5}}(?:[.,]\d{{2}})?)\s*$")
+
+
+def n26c_vesta(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Vesta Versilia: each PDF page holds two printed pages side by side;
+    they are split at the most common start column of the right half, then
+    'PRODUCER' (upper case) / 'Wine   2019   . €60' / '(grapes)'. Entries
+    without a price (not available) are skipped; large formats keep their
+    size from the name."""
+    from collections import Counter
+    from .region_extra import _pages, _split_columns
+    rows = []
+    for page in _pages(raw):
+        page = [l.replace("\t", "    ") for l in page]
+        c = Counter(m.end() for l in page for m in re.finditer(r"\s{4,}(?=\S)", l) if m.end() > 100)
+        lines = _split_columns(page, c.most_common(1)[0][0]) if c else page
+        producer, section = None, "?"
+        for line in lines:
+            s = line.strip()
+            if not s or PAGE_NO.match(s) or re.search(r"(?i)referenza|any item|item is", s):
+                continue
+            m = VESTA_ITEM.match(s)
+            if m:
+                if producer:
+                    w = clean_space(m.group("w"))
+                    w, grapes = _grapes_paren(w)
+                    y = (m.group("y") or "").rstrip("*")
+                    rows.append(_mk(venue_id, section, f"{w} {y[:4]}" if y[:1].isdigit() else w, _titlecase(producer), s,
+                                    _price(m.group("p")), grapes=grapes, fmt=_fmt_of(w)))
+                continue
+            if s.startswith("(") or not _upper(s) or len(s) > 60:
+                continue
+            if "/" in s or SECTION_WORDS.search(s) and len(s.split()) > 2:
+                section, producer = s.split("/")[0].strip().title(), None
+            elif _is_place(s) or re.fullmatch(r"[A-ZÀ-Ý' ]+ (?:E|&) [A-ZÀ-Ý' ]+", s) and _is_place(s.split()[0]):
+                producer = None
+            else:
+                producer = s
+    return rows
+
+
 # ==========================================================================
 # Florence
 # ==========================================================================
@@ -2362,6 +2403,7 @@ def n26c_cuocodilatta(venue_id: str, raw: bytes) -> list[WineRow]:
 
 
 REGION_IMPORTERS = {
+    "n26c_vesta": n26c_vesta,
     "n26c_cuocodilatta": n26c_cuocodilatta,
     "n26c_settetavoli": n26c_settetavoli,
     "n26c_traviata": n26c_traviata,
