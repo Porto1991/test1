@@ -1787,10 +1787,10 @@ DK_PRICE = r"(?:kr\.?\s*)?(?P<price>\d{1,3}(?:\.\d{3})+|\d{2,6})(?:,-|,00)?(?:\s
 DK_FMT = r"(?P<fmt>MAGNUM|MAG\.?|DB\.?\s?MG\.?|JEROBOAM|JERO\.?|HALV(?:\s?FL\.?)?|½\s?fl\.?|\d{3,4}\s?ml|\d{2}(?:,\d)?\s?cl|\d(?:[.,]\d)?\s?l(?:tr)?\.?)"
 DK_LINE = re.compile(rf"^(?P<year>{YEAR}|NV|N\.V\.|MV)?\s*(?P<body>\S.*?)\s{{2,}}(?:{DK_FMT}\s+)?(?:(?P<glass>\d{{2,4}})\s{{2,}})?"
                      rf"{DK_PRICE}\s*(?:֎|\*)?$", re.I)
-DK_SKIP = re.compile(r"(?i)glas\b|glass|by the glass|på glas|øl\b|beer|cider|cidre|mjød|mead|cocktail|sake|"
-                     r"alkoholfri|non.?alc|alcohol.?free|low.?/?.?no|spirit|spiritus|brændevin|snaps|whisk|rom\b|gin\b|"
-                     r"cognac|armagnac|calvados|grappa|drinks|juice|saft|sodavand|vand\b|water|kaffe|coffee|te\b|tea\b|"
-                     r"wine pairing|vinmenu|pairing")
+DK_SKIP = re.compile(r"(?i)\bglas\b|\bglass|by the glass|på glas|\bøl\b|\bbeer|\bcider|\bcidre|\bmjød|\bmead|cocktail|\bsake\b|"
+                     r"alkoholfri|non.?alc|alcohol.?free|low.?/?.?no\b|\bspirit|spiritus|brændevin|\bsnaps|whisk|\brom\b|"
+                     r"\bgin\b|cognac|armagnac|calvados|grappa|\bdrinks\b|\bjuice|\bsaft\b|sodavand|\bvand\b|\bwater\b|"
+                     r"\bkaffe|coffee|\bte\b|\btea\b|wine pairing|vinmenu|pairing")
 FORMATS_DK = {"magnum": 1500, "mag": 1500, "db": 3000, "jeroboam": 3000, "jero": 3000, "halv": 375, "½": 375}
 
 
