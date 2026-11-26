@@ -1747,7 +1747,212 @@ def n26n_5sensi_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+# ==========================================================================
+# Giardinetto (Pettenasco): 'Wine   2021 Producer   38' with extra vintages /
+# magnums on their own line ('2019   Mg 75'). Beers skipped; impossible
+# vintages (Paolo: a '2033') are dropped.
+# ==========================================================================
+def n26n_giardinetto_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    rows, section, last = [], "?", None
+    for l in _pdf_flat(raw):
+        st = l.strip()
+        if not st:
+            continue
+        segs = [t for _, t in _segments(l)]
+        pm = re.fullmatch(r"(Mg\s+)?(\d{1,4}(?:[.,]\d{1,2})?)", segs[-1]) if segs else None
+        if not pm or len(segs) < 2:
+            if _upper(st) and len(st) < 60 and not re.search(r"\d", st):
+                section = st
+            continue
+        body = segs[:-1]
+        yi = next((k for k, t in enumerate(body) if re.match(rf"^(?:{YEAR}|n\.?\s?m\.?|s\.?\s?a\.?)(?:\s|$)", t, re.I)), None)
+        if yi is not None:
+            ym = re.match(rf"^({YEAR}|n\.?\s?m\.?|s\.?\s?a\.?)\s*(.*)$", body[yi], re.I)
+            year, rest = ym.group(1), ym.group(2)
+            wine_parts, prod_parts = body[:yi], ([rest] if rest else []) + body[yi + 1:]
+        else:
+            year, wine_parts, prod_parts = None, body[:-1], body[-1:]
+        if wine_parts:
+            wine = " ".join(wine_parts)
+            producer = " ".join(prod_parts) or None
+        elif last:
+            wine, producer = last[0], " ".join(prod_parts) or last[1]
+        else:
+            continue
+        last = (wine, producer)
+        if _sec_skip(section) or re.search(r"(?i)\bdraft\b|\bbirr", st):
+            continue
+        y = year if year and year[0].isdigit() and int(year) <= 2026 else "-"
+        rows.append(_mk(venue_id, section, wine, producer, st, _price(pm.group(2)), year=y,
+                        fmt=1500 if pm.group(1) else _fmt(wine, section)))
+    return rows
+
+
+# ==========================================================================
+# Osteria Mercato (Stresa): 'Wine 2020   Producer   Region   80' + grapes
+# line (a long producer wraps onto the grapes line). Beers skipped (Paolo).
+# ==========================================================================
+def n26n_mercato_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    lines = _pdf_flat(raw)
+    rows, section = [], "?"
+    for k, l in enumerate(lines):
+        segs = _segments(l)
+        if len(segs) == 1 and _upper(segs[0][1]) and len(segs[0][1]) < 40:
+            section = segs[0][1]
+            continue
+        if len(segs) < 3 or not re.fullmatch(r"\d{1,4}(?:[.,]\d{2})?", segs[-1][1]):
+            continue
+        wine = segs[0][1]
+        producer = segs[1][1] if len(segs) >= 4 else None
+        region = segs[-2][1] if len(segs) >= 4 else segs[1][1]
+        if producer and k + 1 < len(lines):
+            nx = _segments(lines[k + 1])
+            if len(nx) == 2 and abs(nx[1][0] - segs[1][0]) <= 3:
+                producer += " " + nx[1][1]                              # 'Rocche dei' / 'Manzoni'
+        if _sec_skip(section) or re.search(r"(?i)birr|beer|lager|\bipa\b", wine):
+            continue
+        y = _years(wine)
+        rows.append(_mk(venue_id, section, wine, producer, l.strip(), _price(segs[-1][1]), year=y[-1] if y else "-",
+                        region=region, fmt=_fmt(wine, section)))
+    return rows
+
+
+def n26n_puntidivista_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Punti di Vista (Omegna): centred 'Wine DOC, Producer (Region) 25' + a description line. Drinks,
+    cocktails, beers and the glass list (prices under 15 €) skipped; the producer is the text after the last
+    comma, or after the DOC/IGT mark. Repeated labels across sections removed (Paolo)."""
+    rows = []
+    for l in _pdf_flat(raw):
+        st = l.strip()
+        m = re.match(r"^(?P<b>.+?)\s+(?P<p>\d{2,3})$", st)
+        if not m or int(m.group("p")) < 15 or _skip(st):
+            continue
+        body = _tidy(re.sub(r"\s*\([^)]*\)\s*$", "", m.group("b")))
+        region = (re.findall(r"\(([^)]*)\)\s*$", m.group("b")) or [None])[0]
+        if "," in body:
+            wine, producer = [_tidy(x) for x in body.rsplit(",", 1)]
+        else:
+            d = list(re.finditer(r"\b(?:DOCG?|IGT|IGP|DOP|VSQ)\b", body))
+            if not d or not body[d[-1].end():].strip():
+                continue
+            wine, producer = body[:d[-1].end()], _tidy(body[d[-1].end():])
+        rows.append(_mk(venue_id, "Vini", wine, producer, st, _price(m.group("p")), region=region,
+                        fmt=1500 if re.search(r"(?i)magnum", st) else None))
+    return _dedupe(rows)
+
+
+# ==========================================================================
+# Marcelin (Montà): 'Producer' / 'Place (CN)' blocks; items 'Appellation
+# Label   2021   37,00' where the appellation cell is centred over the rows
+# of its vintages (so it is taken from the nearest appellation line). The
+# opening drinks, glass and Coravin pages are skipped.
+# ==========================================================================
+MARC_ITEM = re.compile(rf"^(?P<pre>.*?)\s+(?P<y>{YEAR}|S\.?A\.?|N\.?V\.?|M\.?A\.?)\s+(?P<p>\d{{1,4}},\d{{2}})$")
+
+
+def n26n_marcelin_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    lines = _pdf_flat(raw)
+    v = next(i for i, l in enumerate(lines) if l.strip() == "Vignaioli di Montà")
+    start = next(i for i, l in enumerate(lines) if i > v and l.strip() == "Vini Bianchi Italiani")
+    lines = lines[start:]
+    rows, section = [], "Vini Bianchi Italiani"
+    producer, block = None, []
+
+    def flush():
+        apps = [(k, t) for k, (kind, t, _) in enumerate(block) if kind == "app"]
+        for k, (kind, label, m) in enumerate(block):
+            if kind != "item":
+                continue
+            app = min(apps, key=lambda a: abs(a[0] - k))[1] if apps else ""
+            wine = clean_space(f"{app} {label}") if label and label != app else app or label
+            y = m.group("y")
+            rows.append(_mk(venue_id, section, wine, producer, f"{producer} | {app} | {m.group(0)}", _price(m.group("p")),
+                            year=y if y[0].isdigit() else "-", fmt=_fmt(wine, section)))
+
+    for k, l in enumerate(lines):
+        st = l.strip()
+        if not st or re.fullmatch(r"\d{1,3}", st):
+            continue
+        nxt_l = lines[k + 1] if k + 1 < len(lines) else ""
+        indent = len(l) - len(l.lstrip())
+        if indent > 15 and re.fullmatch(r"(?i)(?:vini|spumanti|champagne|grandi|metodo|mezze|magnum)\b.{0,40}", st):
+            flush()
+            section, block, producer = st, [], None
+            continue
+        if not l.startswith(" ") and nxt_l.strip() and not nxt_l.startswith(" ") and not MARC_ITEM.match(nxt_l.strip()):
+            flush()
+            producer, block = st, []
+            continue
+        if not l.startswith(" ") and not MARC_ITEM.match(st):
+            continue                                                  # place line under the producer
+        m = MARC_ITEM.match(st)
+        if m:
+            segs = _segments(l[:len(l) - len(m.group(0)) + len(m.group("pre"))] if m.group("pre") else "")
+            app = next((t for x, t in segs if x < 25), None)
+            label = " ".join(t for x, t in segs if x >= 25)
+            if app:
+                block.append(("app", app, None))
+            block.append(("item", label, m))
+            continue
+        if l.startswith(" ") and indent < 25 and len(st) < 60:
+            block.append(("app", st, None))
+        elif len(l) - len(l.lstrip()) >= 25 and re.fullmatch(r"[A-Z][\w’' ]+", st) and len(st) < 40:
+            pass                                                          # region heading
+    flush()
+    return [r for r in rows if r.producer and not _sec_skip(r.section)]
+
+
+def n26n_ventuno_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Ventuno.1 (Alba): 'Wine   [2019]   Producer   150' + 'grapes   Place' line, by country/region."""
+    rows, section = [], "?"
+    for l in _pdf_flat(raw):
+        segs = [t for _, t in _segments(l)]
+        if len(segs) == 1 and len(segs[0]) < 40 and not re.search(r"\d|%", segs[0]):
+            section = segs[0]
+            continue
+        if len(segs) < 3 or not re.fullmatch(r"\d{1,4}(?:[.,]\d{2})?", segs[-1]) or re.search(r"%", segs[0]):
+            continue
+        producer = segs[-2]
+        if YEAR_CELL.match(segs[-3]):
+            year, wine = segs[-3], " ".join(segs[:-3])
+        else:
+            year, wine = "-", " ".join(segs[:-2])
+        if not wine or _sec_skip(section):
+            continue
+        rows.append(_mk(venue_id, section, wine, producer, l.strip(), _price(segs[-1]),
+                        year=year if year[:1].isdigit() else "-", fmt=_fmt(wine, section)))
+    return rows
+
+
+def n26n_marsupino_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Marsupino 1901 (Briaglia): 'Producer, “Wine”, Place   [Magnum]   2018   89' + grapes line, from
+    'Spumanti' on. Glass, Coravin, tasting courses and spirits are skipped (Paolo)."""
+    rows, section = [], "?"
+    lines = _pdf_flat(raw)
+    start = next(i for i, l in enumerate(lines) if "SPUMANTI , METODO CLASSICO" in l or l.strip() == "Metodo classico-Alta Langa DOCG-Metodo charmat")
+    for l in lines[start:]:
+        st = l.strip()
+        m = re.match(rf"^(?P<p>[^,“]+),\s*[“\"](?P<w>[^”\"]+)[”\"]\s*,?\s*(?P<pl>.*?)\s{{2,}}(?:(?P<f>Magnum|Jeroboam|Mezza|0,375)\s+)?"
+                     rf"(?P<y>(?:{YEAR})(?:-{YEAR})?|N\.?m\.?|S\.?a\.?)?\s*(?P<pr>\d{{1,4}})$", st, re.I)
+        if not m:
+            if st and len(st) < 60 and not re.search(r"\d", st) and l.startswith(" " * 10):
+                section = st
+            continue
+        if _sec_skip(section):
+            continue
+        y = m.group("y") or "-"
+        rows.append(_mk(venue_id, section, m.group("w"), m.group("p"), st, _price(m.group("pr")),
+                        year=y[:4] if y[:1].isdigit() else "-", fmt=_fmt(m.group("f") or "", m.group("w"))))
+    return rows
+
+
 REGION_IMPORTERS = {
+    "n26n_ventuno_pdf": n26n_ventuno_pdf,
+    "n26n_marsupino_pdf": n26n_marsupino_pdf,
+    "n26n_marcelin_pdf": n26n_marcelin_pdf,
+    "n26n_puntidivista_pdf": n26n_puntidivista_pdf,
+    "n26n_giardinetto_pdf": n26n_giardinetto_pdf,
+    "n26n_mercato_pdf": n26n_mercato_pdf,
     "n26n_borromeo_pdf": n26n_borromeo_pdf,
     "n26n_acaja_pdf": n26n_acaja_pdf,
     "n26n_5sensi_pdf": n26n_5sensi_pdf,
