@@ -3223,8 +3223,8 @@
     "address": "Via Leoni 10, Verona",
     "type": "ristorante",
     "phone": "+39 045 415 8021",
-    "notes": "Restaurant (owner's choice), asporto da verificare. The cantina page now links the October 2026 list (CARTA-VINI-OTT26.pdf), newer than the July file in the owner's list; pdf_link_pattern follows future renames. Lines 'Wine Vintage Producer Price' split on the vintage; the PDF text layer breaks some words and vintages ('20 22'), vintages repaired, a few names keep stray spaces.",
-    "publish": true,
+    "notes": "Restaurant (owner's choice), asporto da verificare. The cantina page now links the October 2026 list (CARTA-VINI-OTT26.pdf), newer than the July file in the owner's list; pdf_link_pattern follows future renames. Lines 'Wine Vintage Producer Price' split on the vintage; the PDF text layer breaks some words and vintages ('20 22'), vintages repaired, a few names keep stray spaces. Removed from Paolo's list of 26/11.",
+    "publish": false,
     "group": "veneto",
     "lat": 45.43984,
     "lon": 11.0001
