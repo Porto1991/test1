@@ -5769,7 +5769,9 @@
     "phone": null,
     "publish": true,
     "census_n": "46",
-    "notes": "Text PDF (Sept 2025), 2-up pages read as left/right halves: 'NAME .... 2022 .... 45€' + 'grapes / Producer – Place'. Two vintages on one line ('2020/2021 … 55€/45€') give two rows. Glass page and craft beers skipped (Paolo)."
+    "notes": "Text PDF (Sept 2025), 2-up pages read as left/right halves: 'NAME .... 2022 .... 45€' + 'grapes / Producer – Place'. Two vintages on one line ('2020/2021 … 55€/45€') give two rows. Glass page and craft beers skipped (Paolo).",
+    "lat": 45.45011,
+    "lon": 9.1701
   },
   {
     "id": "n26n_alfresco",
@@ -5785,7 +5787,9 @@
     "publish": true,
     "census_n": "47",
     "notes": "HTML list 'Wine DOC 2023 Producer' + grapes line, no prices on the site: labels only. Champagne lines without vintage/producer are not imported.",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.45404,
+    "lon": 9.16331
   },
   {
     "id": "n26n_bentoteca",
@@ -5800,7 +5804,9 @@
     "phone": null,
     "publish": true,
     "census_n": "48",
-    "notes": "EnoWeb platform (existing importer enoweb): the list is in the page as structured data, no browser needed."
+    "notes": "EnoWeb platform (existing importer enoweb): the list is in the page as structured data, no browser needed.",
+    "lat": 45.45822,
+    "lon": 9.17605
   },
   {
     "id": "n26n_eggs",
@@ -5816,7 +5822,9 @@
     "phone": null,
     "publish": true,
     "census_n": "49",
-    "notes": "Paolo's PDF (menu of 6 Dec 2025) is now 404; the home links 'Carta-Vini-Eggs-2-NOVEMBRE-2026.pdf' (Milan) (the Rome PDFs are on another host). 'Wine 2019 – 12,5% - Producer  €90' + grapes; glass list, beers, ciders and cocktails skipped (Paolo). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
+    "notes": "Paolo's PDF (menu of 6 Dec 2025) is now 404; the home links 'Carta-Vini-Eggs-2-NOVEMBRE-2026.pdf' (Milan) (the Rome PDFs are on another host). 'Wine 2019 – 12,5% - Producer  €90' + grapes; glass list, beers, ciders and cocktails skipped (Paolo). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check).",
+    "lat": 45.47913,
+    "lon": 9.18846
   },
   {
     "id": "n26n_remulass",
@@ -5833,7 +5841,9 @@
     "publish": true,
     "census_n": "50",
     "notes": "Text PDF (Oct 2026), 'Wine “Label” 2023, Producer   48' + grapes_region line. The file is renamed at each version: followed from the home with pdf_link_pattern.",
-    "pdf_link_pattern": "CARTA[-_ ]?VINI"
+    "pdf_link_pattern": "CARTA[-_ ]?VINI",
+    "lat": 45.47238,
+    "lon": 9.20997
   },
   {
     "id": "n26n_nuovomacello",
@@ -5864,7 +5874,9 @@
     "publish": true,
     "census_n": "52",
     "notes": "HTML 'Producer - Wine' / region pairs; the 'Mostra altri' reds are already in the page. No prices or vintages: labels only.",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.44987,
+    "lon": 9.20137
   },
   {
     "id": "n26n_mibabbo",
@@ -5894,7 +5906,9 @@
     "phone": null,
     "publish": true,
     "census_n": "54",
-    "notes": "HTML: price tiers ('€24,00') then 'Wine' / 'Producer (Region)'. Repeated blocks, the glass/quartino and house-wine part are skipped and duplicates removed (Paolo). No vintages."
+    "notes": "HTML: price tiers ('€24,00') then 'Wine' / 'Producer (Region)'. Repeated blocks, the glass/quartino and house-wine part are skipped and duplicates removed (Paolo). No vintages.",
+    "lat": 45.45192,
+    "lon": 9.20448
   },
   {
     "id": "n26n_grandhotel",
@@ -5910,7 +5924,9 @@
     "publish": true,
     "census_n": "55",
     "notes": "HTML 'I vini' page: 'WINE ’19' / '[(grapes)] Producer (Region)' or 'AZ. PRODUCER'; no prices (labels only). Partial: only the ~180 entries in these two shapes are read (the page lists 600-700); latest vintage 2020 (Paolo). The host resets some connections (first check failed, retry worked).",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.44234,
+    "lon": 9.17604
   },
   {
     "id": "n26n_eden",
@@ -5925,7 +5941,9 @@
     "phone": null,
     "publish": true,
     "census_n": "56",
-    "notes": "Qromo platform: the menu is embedded in the page as JS arrays (no browser needed). Only the 'Carta dei vini' menu (the separate 'Vini al calice' menu, spirits and food skipped). Producer taken from the description, so a few are approximate; '(asporto 60€)' in a name becomes the take-away price."
+    "notes": "Qromo platform: the menu is embedded in the page as JS arrays (no browser needed). Only the 'Carta dei vini' menu (the separate 'Vini al calice' menu, spirits and food skipped). Producer taken from the description, so a few are approximate; '(asporto 60€)' in a name becomes the take-away price.",
+    "lat": 45.46123,
+    "lon": 9.15514
   },
   {
     "id": "n26n_masuelli",
@@ -5955,7 +5973,9 @@
     "phone": null,
     "publish": true,
     "census_n": "58",
-    "notes": "EnoWeb platform (existing importer enoweb). The old 2022 PDF on the site is not used (Paolo)."
+    "notes": "EnoWeb platform (existing importer enoweb). The old 2022 PDF on the site is not used (Paolo).",
+    "lat": 45.4522,
+    "lon": 9.20552
   },
   {
     "id": "n26n_foodwriters",
@@ -5971,7 +5991,9 @@
     "phone": null,
     "publish": true,
     "census_n": "59",
-    "notes": "Text PDF: blocks 'PRODUCER' / 'Wine' / 'grapes  year|Dég.  Region  € price' re-joined; glass pages skipped (Paolo). Disgorgement years are not taken as vintages."
+    "notes": "Text PDF: blocks 'PRODUCER' / 'Wine' / 'grapes  year|Dég.  Region  € price' re-joined; glass pages skipped (Paolo). Disgorgement years are not taken as vintages.",
+    "lat": 45.46704,
+    "lon": 9.12851
   },
   {
     "id": "n26n_quadri",
@@ -6002,7 +6024,9 @@
     "phone": null,
     "publish": true,
     "census_n": "61",
-    "notes": "Text PDF (Feb 2026) in several columns; read in pdftotext reading order: 'Wine' / 'Az. Producer | 2019' [/ '| 2016' more vintages] / price lines, re-joined. ~20% rows without price where the PDF puts the price away from its block."
+    "notes": "Text PDF (Feb 2026) in several columns; read in pdftotext reading order: 'Wine' / 'Az. Producer | 2019' [/ '| 2016' more vintages] / price lines, re-joined. ~20% rows without price where the PDF puts the price away from its block.",
+    "lat": 45.46148,
+    "lon": 9.19552
   },
   {
     "id": "n26n_boer",
@@ -6034,7 +6058,9 @@
     "phone": null,
     "publish": true,
     "census_n": "63",
-    "notes": "Text PDF (Apr 2026): 'Wine 2022, Producer' / '[grapes] Place   price' (producer on the 2nd line when missing). Glass list and 'La selezione del mese' (repeats) skipped (Paolo). The list says every wine can be bought for take-away at a reduced price, but no take-away prices are printed."
+    "notes": "Text PDF (Apr 2026): 'Wine 2022, Producer' / '[grapes] Place   price' (producer on the 2nd line when missing). Glass list and 'La selezione del mese' (repeats) skipped (Paolo). The list says every wine can be bought for take-away at a reduced price, but no take-away prices are printed.",
+    "lat": 45.48578,
+    "lon": 9.19279
   },
   {
     "id": "n26n_frangente",
@@ -6050,7 +6076,9 @@
     "phone": null,
     "publish": true,
     "census_n": "64",
-    "notes": "Text PDF (May 2026): 'Producer – Wine 2021 (grapes)   price' under region headings. Glass list, sweet wines by the glass (< 20 €), spirits, beer and vermouth skipped (Paolo)."
+    "notes": "Text PDF (May 2026): 'Producer – Wine 2021 (grapes)   price' under region headings. Glass list, sweet wines by the glass (< 20 €), spirits, beer and vermouth skipped (Paolo).",
+    "lat": 45.47834,
+    "lon": 9.1993
   },
   {
     "id": "n26n_binari",
@@ -6067,7 +6095,9 @@
     "publish": true,
     "census_n": "65",
     "notes": "Text PDF (Jan 2025), the version without prices: 'Wine  [2023]  Producer' by type and country (labels only). Glass list, beers, spirits and liqueurs skipped (Paolo); the old 2020 PDF is not used. The host resets some connections (retry worked).",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.45377,
+    "lon": 9.16884
   },
   {
     "id": "n26n_passerotto",
@@ -6083,7 +6113,9 @@
     "phone": null,
     "publish": true,
     "census_n": "174",
-    "notes": "Text PDF (Apr 2025): producer header / 'Wine  2023  € 40' / grapes. Glass page (p. 2), spirits, amari and grappe skipped (Paolo)."
+    "notes": "Text PDF (Apr 2025): producer header / 'Wine  2023  € 40' / grapes. Glass page (p. 2), spirits, amari and grappe skipped (Paolo).",
+    "lat": 45.62513,
+    "lon": 9.04054
   },
   {
     "id": "n26n_vinobuono",
@@ -6099,7 +6131,9 @@
     "publish": false,
     "census_n": "175",
     "notes": "HTML 'Wine' / 'Producer' pairs by type and region, no prices (labels only); dessert wines (repeat the Lombard reds) skipped. Unpublished: the list looks stale (latest vintages 2014, Paolo) and a few pairs are inverted where a name wraps.",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.63699,
+    "lon": 9.87026
   },
   {
     "id": "n26n_fortuna",
@@ -6115,7 +6149,9 @@
     "publish": true,
     "census_n": "176",
     "notes": "HTML, one page per type (bollicine, bianchi, rosé, rossi, dessert & vini dolci; fetcher n26n_pages): 'WINE' / year / grapes / 'PRODUCER, PLACE' / '€ price'. The glass page (id=12) and food are not read (Paolo).",
-    "fetcher": "n26n_pages"
+    "fetcher": "n26n_pages",
+    "lat": 45.3986,
+    "lon": 9.66811
   },
   {
     "id": "n26n_aquariva",
@@ -6130,7 +6166,9 @@
     "phone": null,
     "publish": true,
     "census_n": "177",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. Not the Wineb shop (carta 1714)."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. Not the Wineb shop (carta 1714).",
+    "lat": 45.4982,
+    "lon": 10.51011
   },
   {
     "id": "n26n_annetta",
@@ -6147,7 +6185,9 @@
     "publish": true,
     "census_n": "178",
     "notes": "Text PDF (Dec 2024, no printed date): letter-spaced names 'W I N E   PRODUCER   ’15', words recovered from the pdftotext -raw line. No prices in the PDF: labels only. Vintages up to ~2020 for the reds (Paolo).",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.79377,
+    "lon": 8.80744
   },
   {
     "id": "n26n_castagni",
@@ -6163,7 +6203,9 @@
     "publish": true,
     "census_n": "179",
     "notes": "Nine text PDFs (Sept 2026) linked from the Cantina page, all fetched every run (fetcher n26n_castagni follows the page's '<n>-….pdf' links, so renamed files are picked up). Columns 'Wine  Producer  Year  Price'; '2014-2016  70,00-85,00' gives one row per vintage.",
-    "fetcher": "n26n_castagni"
+    "fetcher": "n26n_castagni",
+    "lat": 45.29291,
+    "lon": 8.85778
   },
   {
     "id": "n26n_gabbiano",
@@ -6178,7 +6220,9 @@
     "phone": null,
     "publish": true,
     "census_n": "180",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed.",
+    "lat": 45.27246,
+    "lon": 10.00701
   },
   {
     "id": "n26n_cortedelnoce",
@@ -6194,7 +6238,9 @@
     "phone": null,
     "publish": true,
     "census_n": "181",
-    "notes": "Text PDF (~110 pages, Aug 2026): upper-case producer header / 'Wine  2023  55' / grapes. The opening 'I consigliati da Mina e Graziano' repeats wines of the list. File name carries the month. New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
+    "notes": "Text PDF (~110 pages, Aug 2026): upper-case producer header / 'Wine  2023  55' / grapes. The opening 'I consigliati da Mina e Graziano' repeats wines of the list. File name carries the month. New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check).",
+    "lat": 45.71343,
+    "lon": 9.47289
   },
   {
     "id": "n26n_porticciolo",
@@ -6209,7 +6255,9 @@
     "phone": null,
     "publish": true,
     "census_n": "182",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed.",
+    "lat": 45.90658,
+    "lon": 8.61273
   },
   {
     "id": "n26n_dagiacomo",
@@ -6224,7 +6272,10 @@
     "phone": null,
     "publish": true,
     "census_n": "183",
-    "notes": "HTML 'Wine' / year / producer / '€ price' items. Not the Milan Da Giacomo (x_da_giacomo_milano). Sweet & fortified wines and spirits skipped (Paolo); some wines have no price on the site."
+    "notes": "HTML 'Wine' / year / producer / '€ price' items. Not the Milan Da Giacomo (x_da_giacomo_milano). Sweet & fortified wines and spirits skipped (Paolo); some wines have no price on the site.",
+    "lat": 45.1913,
+    "lon": 9.7963,
+    "geo_approx": true
   },
   {
     "id": "n26n_coronate",
@@ -6241,7 +6292,9 @@
     "publish": true,
     "census_n": "184",
     "notes": "Text PDF 'Lista Vini Novembre 2026' (file name carries the month: followed with pdf_link_pattern). Table blocks 'Producer' / 'Wine [ageing]  year  %vol  € price' (one line per vintage) / grapes. Block boundaries are inferred, so a minority of rows (later pages) may have wine and producer swapped. Most bottles also sold for take-away at 10-30% off (no per-wine take-away price).",
-    "pdf_link_pattern": "LISTA[-_]VINI"
+    "pdf_link_pattern": "LISTA[-_]VINI",
+    "lat": 45.34681,
+    "lon": 8.96376
   },
   {
     "id": "n26n_campanili",
@@ -6256,7 +6309,9 @@
     "phone": null,
     "publish": true,
     "census_n": "185",
-    "notes": "HTML menu page: wines after the food, 'WINE' / 'Producer 2024' / '40,00 €'. Glass suggestions, water/coffee skipped (Paolo); half bottles kept as 375 ml."
+    "notes": "HTML menu page: wines after the food, 'WINE' / 'Producer 2024' / '40,00 €'. Glass suggestions, water/coffee skipped (Paolo); half bottles kept as 375 ml.",
+    "lat": 45.61981,
+    "lon": 8.84768
   },
   {
     "id": "n26n_collina",
@@ -6273,7 +6328,10 @@
     "publish": true,
     "census_n": "186",
     "notes": "Text PDF (08/10/26 in the file name: followed with pdf_link_pattern), columns 'Wine  Producer  Year  Price'. Magnums and beers skipped (Paolo).",
-    "pdf_link_pattern": "Carta_dei_vini"
+    "pdf_link_pattern": "Carta_dei_vini",
+    "lat": 45.748,
+    "lon": 9.56955,
+    "geo_approx": true
   },
   {
     "id": "n26n_rivale_lago",
@@ -6288,7 +6346,10 @@
     "phone": null,
     "publish": true,
     "census_n": "187",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. Not the Wineb shop (carta 1714)."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. Not the Wineb shop (carta 1714).",
+    "lat": 45.5061,
+    "lon": 10.5559,
+    "geo_approx": true
   },
   {
     "id": "n26n_rivale_citta",
@@ -6303,7 +6364,9 @@
     "phone": null,
     "publish": true,
     "census_n": "188",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. Its own list, distinct from Il Rivale al Lago."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. Its own list, distinct from Il Rivale al Lago.",
+    "lat": 45.53637,
+    "lon": 10.21865
   },
   {
     "id": "n26n_dina",
@@ -6318,7 +6381,9 @@
     "phone": null,
     "publish": true,
     "census_n": "189",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed.",
+    "lat": 45.57967,
+    "lon": 10.15524
   },
   {
     "id": "n26n_numero2",
@@ -6333,7 +6398,9 @@
     "phone": null,
     "publish": true,
     "census_n": "190",
-    "notes": "HTML Cantina page: 'Label' / 'Appellation 2022 PRODUCER 750 ml € 33,00' / grapes; several vintages on one line give one row each. Beers, spirits and grappe that follow the wines are skipped."
+    "notes": "HTML Cantina page: 'Label' / 'Appellation 2022 PRODUCER 750 ml € 33,00' / grapes; several vintages on one line give one row each. Beers, spirits and grappe that follow the wines are skipped.",
+    "lat": 45.17993,
+    "lon": 10.87291
   },
   {
     "id": "n26n_cigno",
@@ -6348,7 +6415,9 @@
     "phone": null,
     "publish": true,
     "census_n": "191",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed.",
+    "lat": 45.16062,
+    "lon": 10.78948
   },
   {
     "id": "n26n_sucar",
@@ -6364,7 +6433,9 @@
     "phone": null,
     "publish": true,
     "census_n": "192",
-    "notes": "Text PDF on Wix (rev178 of 10-10-2026): 'PRODUCER (PROV) Wine …   price' + 'Uvaggio' line; price sometimes on its own line. Glass list, beer, spirits and cocktails skipped (Paolo). A new revision gets a new Wix file id: list_url must be updated by hand."
+    "notes": "Text PDF on Wix (rev178 of 10-10-2026): 'PRODUCER (PROV) Wine …   price' + 'Uvaggio' line; price sometimes on its own line. Glass list, beer, spirits and cocktails skipped (Paolo). A new revision gets a new Wix file id: list_url must be updated by hand.",
+    "lat": 45.15993,
+    "lon": 10.79495
   },
   {
     "id": "n26n_visconti",
@@ -6381,7 +6452,9 @@
     "census_n": "193",
     "notes": "HTML, one page per type (fetcher n26n_pages): 'Wine Doc (2017)' / 'Producer' pairs. No prices on the site: labels only. Spirits & cigars, beers and oils pages not read (Paolo). Latest vintages ~2018: the list may be dated.",
     "fetcher": "n26n_pages",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.71796,
+    "lon": 9.54748
   },
   {
     "id": "n26n_poggio",
@@ -6397,7 +6470,9 @@
     "phone": null,
     "publish": true,
     "census_n": "194",
-    "notes": "Text PDF (Oct 2026): glass list first (skipped), then upper-case producer / 'Wine 2021  € 35' / '2016  € 65' (more vintages). 'Le Piccole' half bottles skipped (Paolo). Italian/foreign sections are grouped by region, not producer: those rows have no producer (not counted). Take-away 15% off (no per-wine price). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
+    "notes": "Text PDF (Oct 2026): glass list first (skipped), then upper-case producer / 'Wine 2021  € 35' / '2016  € 65' (more vintages). 'Le Piccole' half bottles skipped (Paolo). Italian/foreign sections are grouped by region, not producer: those rows have no producer (not counted). Take-away 15% off (no per-wine price). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check).",
+    "lat": 46.17498,
+    "lon": 9.93435
   },
   {
     "id": "n26n_frate",
@@ -6413,7 +6488,9 @@
     "publish": true,
     "census_n": "195",
     "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. No prices published on this list: labels only.",
-    "labels_only": true
+    "labels_only": true,
+    "lat": 45.59923,
+    "lon": 9.69377
   },
   {
     "id": "n26n_gigianca",
@@ -6429,7 +6506,9 @@
     "phone": null,
     "publish": true,
     "census_n": "196",
-    "notes": "Text PDF on Wix: columns 'Wine grapes  Producer  Year  € price'. Glass list and beers skipped (Paolo; spirits are a separate PDF, not read). The list states take-away at 7 € less than the printed price (some wines excluded, marked *): take-away = price − 7. New file = new Wix id: list_url must be updated by hand."
+    "notes": "Text PDF on Wix: columns 'Wine grapes  Producer  Year  € price'. Glass list and beers skipped (Paolo; spirits are a separate PDF, not read). The list states take-away at 7 € less than the printed price (some wines excluded, marked *): take-away = price − 7. New file = new Wix id: list_url must be updated by hand.",
+    "lat": 45.69347,
+    "lon": 9.64627
   },
   {
     "id": "n26n_bolle",
@@ -6444,7 +6523,9 @@
     "phone": null,
     "publish": true,
     "census_n": "197",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed.",
+    "lat": 45.66436,
+    "lon": 9.63328
   },
   {
     "id": "n26n_strecciolo",
@@ -6461,7 +6542,9 @@
     "publish": true,
     "census_n": "198",
     "notes": "Text PDF (Jan 2026, ~95 pages): table 'Wine  Producer  Year  Price€' with long cells wrapped above/below the price line (re-joined by column position). The opening 'Proposte al bicchiere' is skipped.",
-    "pdf_link_pattern": "Carta-vini"
+    "pdf_link_pattern": "Carta-vini",
+    "lat": 45.69115,
+    "lon": 9.44191
   },
   {
     "id": "n26n_viola",
@@ -6476,7 +6559,9 @@
     "phone": null,
     "publish": true,
     "census_n": "199",
-    "notes": "HTML 'PRODUCER WINE … – REGION' / 'EURO 50'. All upper case: the producer is split off by repeated prefixes (ProducerSplitter, flagged producer_guess). The list does not tell bottle from glass (Paolo): prices are taken as bottle prices."
+    "notes": "HTML 'PRODUCER WINE … – REGION' / 'EURO 50'. All upper case: the producer is split off by repeated prefixes (ProducerSplitter, flagged producer_guess). The list does not tell bottle from glass (Paolo): prices are taken as bottle prices.",
+    "lat": 45.53235,
+    "lon": 9.67376
   },
   {
     "id": "n26n_radici_iseo",
@@ -6491,7 +6576,9 @@
     "phone": null,
     "publish": true,
     "census_n": "200",
-    "notes": "HTML 'Producer Wine 2021' / price / grapes ('Tutti i nostri vini' list). The four glass entries are skipped (Paolo). Producer split by ProducerSplitter (guessed where flagged); short list, just above the 40-wine threshold."
+    "notes": "HTML 'Producer Wine 2021' / price / grapes ('Tutti i nostri vini' list). The four glass entries are skipped (Paolo). Producer split by ProducerSplitter (guessed where flagged); short list, just above the 40-wine threshold.",
+    "lat": 45.65889,
+    "lon": 10.05099
   },
   {
     "id": "n26n_roteo",
@@ -6507,7 +6594,9 @@
     "phone": null,
     "publish": true,
     "census_n": "201",
-    "notes": "Text PDF (no date): glass list first (skipped), then 'WINE LIST': 'Producer, Wine[, grapes]   2018   85' under letter-spaced region headings."
+    "notes": "Text PDF (no date): glass list first (skipped), then 'WINE LIST': 'Producer, Wine[, grapes]   2018   85' under letter-spaced region headings.",
+    "lat": 45.96369,
+    "lon": 9.16705
   },
   {
     "id": "n26n_marina",
@@ -6523,7 +6612,9 @@
     "phone": null,
     "publish": true,
     "census_n": "202",
-    "notes": "Text PDF (Oct 2025): 'Producer' / 'Wine | 2023 | GRAPES   price' blocks; glass selection and the descriptive Champagne pages skipped; the '2042' vintage typo (Paolo) is dropped. The host resets some connections (retry worked)."
+    "notes": "Text PDF (Oct 2025): 'Producer' / 'Wine | 2023 | GRAPES   price' blocks; glass selection and the descriptive Champagne pages skipped; the '2042' vintage typo (Paolo) is dropped. The host resets some connections (retry worked).",
+    "lat": 45.63429,
+    "lon": 8.88858
   },
   {
     "id": "n26n_radicigallarate",
@@ -6539,7 +6630,9 @@
     "publish": true,
     "census_n": "203",
     "notes": "HTML, one page per type linked from 'Carta vini' (fetcher n26n_pages; 'Al calice' and the bar not read, Paolo): price / 'Producer – Wine' / 'grapes, vol, year'. 'IN RIORDINO' (out of stock) rows keep no price.",
-    "fetcher": "n26n_pages"
+    "fetcher": "n26n_pages",
+    "lat": 45.66039,
+    "lon": 8.79068
   },
   {
     "id": "n26n_cut",
@@ -6555,7 +6648,9 @@
     "phone": null,
     "publish": true,
     "census_n": "204",
-    "notes": "Text PDF 'Nuova carta vini 2025' (Mar 2026): 'Wine PRODUCER (grapes)   2022   32', producer = the upper-case run. No glass list in the PDF."
+    "notes": "Text PDF 'Nuova carta vini 2025' (Mar 2026): 'Wine PRODUCER (grapes)   2022   32', producer = the upper-case run. No glass list in the PDF.",
+    "lat": 45.49439,
+    "lon": 9.63952
   },
   {
     "id": "n26n_consorzio",
@@ -6571,7 +6666,9 @@
     "publish": true,
     "census_n": "218",
     "notes": "Menumal platform (like The Odd Wine): rendered by the existing headless tool tools/render_menumal.js; importer n26n_menumal_producer reads the 'Producer - Region' headers that menumal_json does not handle. Food, drinks, cocktails and beers skipped.",
-    "render": "menumal"
+    "render": "menumal",
+    "lat": 45.0715,
+    "lon": 7.67937
   },
   {
     "id": "n26n_santommaso",
@@ -6587,7 +6684,9 @@
     "phone": null,
     "publish": true,
     "census_n": "219",
-    "notes": "Text PDF (16 March 2025): 'PRODUCER  Place (Prov)' headers, items 'Wine 2019_grapes  85'. Legend, index and glass list skipped (Paolo)."
+    "notes": "Text PDF (16 March 2025): 'PRODUCER  Place (Prov)' headers, items 'Wine 2019_grapes  85'. Legend, index and glass list skipped (Paolo).",
+    "lat": 45.07109,
+    "lon": 7.68191
   },
   {
     "id": "n26n_civassa",
@@ -6619,7 +6718,9 @@
     "publish": true,
     "census_n": "221",
     "notes": "Text PDF (Mar 2026): columns 'Producer  Wine  2021  grapes  place  price', a blank producer cell repeats the one above (read by column position; a few producers wrapped over two lines may be attached to the wrong rows). Beers and soft drinks skipped (Paolo).",
-    "pdf_link_pattern": "CartaVini"
+    "pdf_link_pattern": "CartaVini",
+    "lat": 45.06972,
+    "lon": 7.69205
   },
   {
     "id": "n26n_piazzamestieri",
@@ -6634,7 +6735,9 @@
     "phone": null,
     "publish": false,
     "census_n": "222",
-    "notes": "HTML 'Wine Producer 2019' / '35 euro'. Importer ready (beers and entries without producer skipped, Paolo), but producer and wine are run together in free order ('Ca’ del Bosco Extra Brut…', '…Rizzini 2019'), so ~85% of producers are guessed: unpublished until checked."
+    "notes": "HTML 'Wine Producer 2019' / '35 euro'. Importer ready (beers and entries without producer skipped, Paolo), but producer and wine are run together in free order ('Ca’ del Bosco Extra Brut…', '…Rizzini 2019'), so ~85% of producers are guessed: unpublished until checked.",
+    "lat": 45.08182,
+    "lon": 7.66
   },
   {
     "id": "n26n_tregalline",
@@ -6650,7 +6753,9 @@
     "phone": null,
     "publish": true,
     "census_n": "223",
-    "notes": "Text PDF (Apr 2025): '[A|L|B] Wine  2020  Producer  Region  42,00' + grapes line (A/L/B = ageing legend, dropped). Half bottles and magnums kept with their format."
+    "notes": "Text PDF (Apr 2025): '[A|L|B] Wine  2020  Producer  Region  42,00' + grapes line (A/L/B = ageing legend, dropped). Half bottles and magnums kept with their format.",
+    "lat": 45.07592,
+    "lon": 7.68188
   },
   {
     "id": "n26n_carloecamillo",
@@ -6666,7 +6771,9 @@
     "phone": null,
     "publish": true,
     "census_n": "224",
-    "notes": "Text PDF (10 Nov 2026, date in the file name): 'Wine 2024 “Label” – Producer   23.00 €' after 'Vini in bottiglia'; the glass list is skipped (Paolo). New dated files need list_url updated (no stable link pattern known)."
+    "notes": "Text PDF (10 Nov 2026, date in the file name): 'Wine 2024 “Label” – Producer   23.00 €' after 'Vini in bottiglia'; the glass list is skipped (Paolo). New dated files need list_url updated (no stable link pattern known).",
+    "lat": 45.06517,
+    "lon": 7.684
   },
   {
     "id": "n26n_marchese",
@@ -6713,7 +6820,9 @@
     "phone": null,
     "publish": true,
     "census_n": "227",
-    "notes": "Text PDF (Nov 2025): 'Wine  2024  29' then 'Producer, Place (Prov), …, grapes'. Kombucha, beers and spirits skipped (Paolo). The near-identical Almondo Nuovo PDF on the same page is not imported (duplicate)."
+    "notes": "Text PDF (Nov 2025): 'Wine  2024  29' then 'Producer, Place (Prov), …, grapes'. Kombucha, beers and spirits skipped (Paolo). The near-identical Almondo Nuovo PDF on the same page is not imported (duplicate).",
+    "lat": 45.06221,
+    "lon": 7.69855
   },
   {
     "id": "n26n_tiffany",
@@ -6743,7 +6852,9 @@
     "phone": null,
     "publish": true,
     "census_n": "229",
-    "notes": "HTML 'Wine' / 'Producer' / '28,00 €'; no vintages. Stops at 'Fine pasto' (sweet wines, grappe, amari, whisky skipped, Paolo). The site claims 900+ labels but lists ~50."
+    "notes": "HTML 'Wine' / 'Producer' / '28,00 €'; no vintages. Stops at 'Fine pasto' (sweet wines, grappe, amari, whisky skipped, Paolo). The site claims 900+ labels but lists ~50.",
+    "lat": 45.06975,
+    "lon": 7.67882
   },
   {
     "id": "n26n_guviol",
@@ -6759,7 +6870,9 @@
     "phone": null,
     "publish": true,
     "census_n": "230",
-    "notes": "Text PDF (Sept 2026, ~32 pages): 'Wine  2023  Producer  36,00' (+ grapes in brackets; long names wrap onto the line above). Glass and Coravin page skipped; spirits skipped (Paolo). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
+    "notes": "Text PDF (Sept 2026, ~32 pages): 'Wine  2023  Producer  36,00' (+ grapes in brackets; long names wrap onto the line above). Glass and Coravin page skipped; spirits skipped (Paolo). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check).",
+    "lat": 45.06279,
+    "lon": 7.68517
   },
   {
     "id": "n26n_guarini",
@@ -6775,7 +6888,9 @@
     "phone": null,
     "publish": false,
     "census_n": "231",
-    "notes": "Text PDF (5 Oct 2026). Importer ready (drinks, beers, glass list and spirits skipped; repeated labels removed), but names mix 'Producer Wine' and 'Grape \"Label\" Producer' under denomination headings, so the producer split is guessed for ~60% of rows: unpublished until checked."
+    "notes": "Text PDF (5 Oct 2026). Importer ready (drinks, beers, glass list and spirits skipped; repeated labels removed), but names mix 'Producer Wine' and 'Grape \"Label\" Producer' under denomination headings, so the producer split is guessed for ~60% of rows: unpublished until checked.",
+    "lat": 45.06319,
+    "lon": 7.68115
   },
   {
     "id": "n26n_madamapiola",
@@ -6806,7 +6921,9 @@
     "phone": null,
     "publish": true,
     "census_n": "267",
-    "notes": "The 'carta-dei-vini-2024' URL serves a text PDF: 'Wine … € 55' followed by 'Producer, Place'. Some ligatures are lost in the extraction (e.g. 'Sera no' for Serafino). Latest vintage 2021 (Paolo)."
+    "notes": "The 'carta-dei-vini-2024' URL serves a text PDF: 'Wine … € 55' followed by 'Producer, Place'. Some ligatures are lost in the extraction (e.g. 'Sera no' for Serafino). Latest vintage 2021 (Paolo).",
+    "lat": 44.7165,
+    "lon": 8.28788
   },
   {
     "id": "n26n_letorri",
@@ -6823,7 +6940,9 @@
     "publish": true,
     "census_n": "268",
     "notes": "Text PDF 'Carta I-Pad 2026' (Paolo's A15 link now 404; the home links edition N9 of Nov 2026, followed with pdf_link_pattern): 'Wine  Producer  [1,5 L]  [2016]  € 80,00'. Glass and dessert-by-the-glass lists skipped (Paolo).",
-    "pdf_link_pattern": "Carta-I-Pad"
+    "pdf_link_pattern": "Carta-I-Pad",
+    "lat": 44.62425,
+    "lon": 7.97849
   },
   {
     "id": "n26n_verum",
@@ -6839,7 +6958,9 @@
     "phone": null,
     "publish": true,
     "census_n": "269",
-    "notes": "Text PDF (no date): 'S. 9   Wine [2013]   Producer   € 51,00' + grapes line. Spirits skipped (Paolo)."
+    "notes": "Text PDF (no date): 'S. 9   Wine [2013]   Producer   € 51,00' + grapes line. Spirits skipped (Paolo).",
+    "lat": 45.81155,
+    "lon": 8.43712
   },
   {
     "id": "n26n_5sensi",
@@ -6855,7 +6976,9 @@
     "phone": null,
     "publish": false,
     "census_n": "270",
-    "notes": "Text PDF (no date): 'Wine Producer …… 25' wrapped over 1-3 lines. Importer ready (glass, spirits and sake skipped, Paolo) but wine and producer are run together, so the producer is guessed for ~93% of rows (region_piemonte.SuffixSplitter); spot-check showed some wrong splits ('Monte' / 'Rossa Cabochon'). Unpublished until checked."
+    "notes": "Text PDF (no date): 'Wine Producer …… 25' wrapped over 1-3 lines. Importer ready (glass, spirits and sake skipped, Paolo) but wine and producer are run together, so the producer is guessed for ~93% of rows (region_piemonte.SuffixSplitter); spot-check showed some wrong splits ('Monte' / 'Rossa Cabochon'). Unpublished until checked.",
+    "lat": 44.39271,
+    "lon": 7.54969
   },
   {
     "id": "n26n_cacciatori",
@@ -6871,7 +6994,10 @@
     "publish": true,
     "census_n": "271",
     "notes": "Four text PDFs (Oct 2026) linked from the wine page, all fetched each run (fetcher n26n_cacciatori). 'Wine 2016   105,00   85,00' + 'Producer — grapes'; the atlas lists vintages as '• 2013  80,00  64,00' under the wine. Two prices: Tavolo = price_bottle, Asporto = take-away (flag takeaway:).",
-    "fetcher": "n26n_cacciatori"
+    "fetcher": "n26n_cacciatori",
+    "lat": 44.58305,
+    "lon": 8.4234,
+    "geo_approx": true
   },
   {
     "id": "n26n_faggio",
@@ -6902,7 +7028,9 @@
     "phone": null,
     "publish": true,
     "census_n": "273",
-    "notes": "HTML 'Carta dei vini' page: 'Producer – Village – Area' headers, then 'Wine' / '€ 38' / tasting notes. The online shop on the same site is not used (Paolo)."
+    "notes": "HTML 'Carta dei vini' page: 'Producer – Village – Area' headers, then 'Wine' / '€ 38' / tasting notes. The online shop on the same site is not used (Paolo).",
+    "lat": 45.13608,
+    "lon": 8.45326
   },
   {
     "id": "n26n_borromeo",
@@ -6918,7 +7046,9 @@
     "phone": null,
     "publish": true,
     "census_n": "274",
-    "notes": "Text PDF 'Vini Borromees24' (Nov 2024, no printed date): 'Wine 2021 - Producer   60' under region headings; French wines sometimes add '- Region' after the producer."
+    "notes": "Text PDF 'Vini Borromees24' (Nov 2024, no printed date): 'Wine 2021 - Producer   60' under region headings; French wines sometimes add '- Region' after the producer.",
+    "lat": 45.88666,
+    "lon": 8.5328
   },
   {
     "id": "n26n_ocabianca",
@@ -6950,7 +7080,9 @@
     "phone": null,
     "publish": true,
     "census_n": "276",
-    "notes": "Text PDF (no date): blocks 'WINE' / 'PRODUCER – PLACE' / '2021  52'. Glass list, Vis-à-Vis flights and glass dessert wines skipped (start at 'Bollicine – Sparkling'); split vintages ('202 0') rejoined. Paolo: one '2026' for Giacosa Asili is a typo in the source (kept as printed)."
+    "notes": "Text PDF (no date): blocks 'WINE' / 'PRODUCER – PLACE' / '2021  52'. Glass list, Vis-à-Vis flights and glass dessert wines skipped (start at 'Bollicine – Sparkling'); split vintages ('202 0') rejoined. Paolo: one '2026' for Giacosa Asili is a typo in the source (kept as printed).",
+    "lat": 45.88703,
+    "lon": 8.53321
   },
   {
     "id": "n26n_acaja",
@@ -6966,7 +7098,9 @@
     "phone": null,
     "publish": true,
     "census_n": "277",
-    "notes": "PDF (OCR-like text, no date): columns 'PRODUCER  [MAGNUM]  2019 WINE  €. 35,00' + grapes line. Some names carry OCR typos from the source."
+    "notes": "PDF (OCR-like text, no date): columns 'PRODUCER  [MAGNUM]  2019 WINE  €. 35,00' + grapes line. Some names carry OCR typos from the source.",
+    "lat": 44.88562,
+    "lon": 7.33452
   },
   {
     "id": "n26n_damanuela",
@@ -6981,7 +7115,10 @@
     "phone": null,
     "publish": true,
     "census_n": "278",
-    "notes": "HTML list on a dedicated subdomain, updated in real time: 'Section' / 'Wine' / 'Producer' / [year] / '230.00€' blocks. Beers and alcohol-free drinks skipped. Some entries have no vintage (Paolo)."
+    "notes": "HTML list on a dedicated subdomain, updated in real time: 'Section' / 'Wine' / 'Producer' / [year] / '230.00€' blocks. Beers and alcohol-free drinks skipped. Some entries have no vintage (Paolo).",
+    "lat": 45.03265,
+    "lon": 8.8472,
+    "geo_approx": true
   },
   {
     "id": "n26n_archivolto",
@@ -6996,7 +7133,9 @@
     "phone": null,
     "publish": true,
     "census_n": "279",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed.",
+    "lat": 44.64019,
+    "lon": 8.64805
   },
   {
     "id": "n26n_rossodisera",
@@ -7044,7 +7183,10 @@
     "phone": null,
     "publish": true,
     "census_n": "282",
-    "notes": "Text PDF 'Carta dei vini 2026': 'Wine   2021 Producer   38', other vintages / magnums on their own line ('2019   Mg 75'). Beers skipped; impossible vintages (the '2033' typo, Paolo) dropped."
+    "notes": "Text PDF 'Carta dei vini 2026': 'Wine   2021 Producer   38', other vintages / magnums on their own line ('2019   Mg 75'). Beers skipped; impossible vintages (the '2033' typo, Paolo) dropped.",
+    "lat": 45.8309,
+    "lon": 8.4063,
+    "geo_approx": true
   },
   {
     "id": "n26n_orco",
@@ -7059,7 +7201,9 @@
     "phone": null,
     "publish": true,
     "census_n": "283",
-    "notes": "HTML 'La Carta Vini' page by region and colour: 'Label |' / 'Appellation 2021' / 'Producer' / 'euro 24,00'. The host resets some connections: the first check failed, the retry worked."
+    "notes": "HTML 'La Carta Vini' page by region and colour: 'Label |' / 'Appellation 2021' / 'Producer' / 'euro 24,00'. The host resets some connections: the first check failed, the retry worked.",
+    "lat": 45.33353,
+    "lon": 7.72673
   },
   {
     "id": "n26n_casavicina",
@@ -7091,7 +7235,9 @@
     "phone": null,
     "publish": true,
     "census_n": "285",
-    "notes": "Text PDF 'Carta Vini 2024 ufficiale' (Apr 2025): 'Wine 2020   Producer   Region   80' + grapes line; wrapped producers rejoined. The four beers skipped (Paolo). Some ligatures are lost in the extraction ('Pruno o' = Prunotto)."
+    "notes": "Text PDF 'Carta Vini 2024 ufficiale' (Apr 2025): 'Wine 2020   Producer   Region   80' + grapes line; wrapped producers rejoined. The four beers skipped (Paolo). Some ligatures are lost in the extraction ('Pruno o' = Prunotto).",
+    "lat": 45.88218,
+    "lon": 8.53986
   },
   {
     "id": "n26n_puntidivista",
@@ -7107,7 +7253,9 @@
     "phone": null,
     "publish": true,
     "census_n": "286",
-    "notes": "Text PDF 'Carta Vini 2026 Luglio': centred 'Wine DOC, Producer (Region) 25' + description. Drinks, cocktails, beers and the glass list skipped; producer = text after the last comma or after the DOC/IGT mark (a few names without either keep part of the label in the producer). Repeats removed (Paolo)."
+    "notes": "Text PDF 'Carta Vini 2026 Luglio': centred 'Wine DOC, Producer (Region) 25' + description. Drinks, cocktails, beers and the glass list skipped; producer = text after the last comma or after the DOC/IGT mark (a few names without either keep part of the label in the producer). Repeats removed (Paolo).",
+    "lat": 45.87158,
+    "lon": 8.40565
   },
   {
     "id": "n26n_chiocciola",
@@ -7123,7 +7271,10 @@
     "phone": null,
     "publish": true,
     "census_n": "287",
-    "notes": "Text PDF (Oct 2026): 'Appellation ’Label’ Producer DOCG 2023   € 29'. When there is no quoted label the producer is split off by learnt suffixes (flagged producer_guess, ~40% of rows). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
+    "notes": "Text PDF (Oct 2026): 'Appellation ’Label’ Producer DOCG 2023   € 29'. When there is no quoted label the producer is split off by learnt suffixes (flagged producer_guess, ~40% of rows). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check).",
+    "geo_approx": true,
+    "lat": 44.4186,
+    "lon": 7.55765
   },
   {
     "id": "n26n_ventuno",
@@ -7139,7 +7290,9 @@
     "phone": null,
     "publish": true,
     "census_n": "288",
-    "notes": "Text PDF (no date) by country and region: 'Wine   [2019]   Producer   150' + 'grapes  Place'. The final 'Ultime bottiglie / chiedere disponibilità' part belongs to the list and is kept (Paolo)."
+    "notes": "Text PDF (no date) by country and region: 'Wine   [2019]   Producer   150' + 'grapes  Place'. The final 'Ultime bottiglie / chiedere disponibilità' part belongs to the list and is kept (Paolo).",
+    "lat": 44.69736,
+    "lon": 8.03532
   },
   {
     "id": "n26n_marcelin",
@@ -7156,7 +7309,9 @@
     "publish": true,
     "census_n": "289",
     "notes": "Text PDF (29/10/26 in the file name: followed with pdf_link_pattern). 'Producer' / 'Place' blocks, items 'Appellation  Label  2021  37,00' with the appellation centred over its vintages (taken from the nearest appellation line). Aperitifs, cocktails, glass and Coravin pages skipped (Paolo). Part of the French/Champagne pages has a different layout and is not read.",
-    "pdf_link_pattern": "cantina"
+    "pdf_link_pattern": "cantina",
+    "lat": 44.81419,
+    "lon": 7.95889
   },
   {
     "id": "n26n_veglio",
@@ -7171,7 +7326,9 @@
     "phone": null,
     "publish": true,
     "census_n": "290",
-    "notes": "semplicemente.menu page (static HTML, no browser needed): 'PRODUCER' / appellation or village / 'Wine (grapes)' / '2021' / '70 €'. When the second line is an upper-case appellation (BAROLO) it is put in front of the label. The food menu on the same page is ignored; the date at the top is the day of the visit (Paolo)."
+    "notes": "semplicemente.menu page (static HTML, no browser needed): 'PRODUCER' / appellation or village / 'Wine (grapes)' / '2021' / '70 €'. When the second line is an upper-case appellation (BAROLO) it is put in front of the label. The food menu on the same page is ignored; the date at the top is the day of the visit (Paolo).",
+    "lat": 44.63715,
+    "lon": 7.95545
   },
   {
     "id": "n26n_argaj",
@@ -7187,7 +7344,9 @@
     "publish": true,
     "census_n": "291",
     "notes": "HTML, two pages (reds; sparkling, Champagne and whites; fetcher n26n_pages): 'Producer' / 'Wine' / 'Bottiglia 750ml' / '2023' / '19.00 €'. Some Barbera appear under the Barolo/Barbaresco headings on the site (Paolo); sections are not used.",
-    "fetcher": "n26n_pages"
+    "fetcher": "n26n_pages",
+    "lat": 44.61879,
+    "lon": 7.97259
   },
   {
     "id": "n26n_enoclub",
@@ -7203,7 +7362,9 @@
     "phone": null,
     "publish": true,
     "census_n": "292",
-    "notes": "The '…-2026-nov' URL serves a text PDF: 'Producer. Wine 2021   40' + grapes line; vintages of one label grouped ('2011/2015/2016': first vintage kept), large formats and sweet wines at the end. The month is in the URL: list_url must be updated when it changes."
+    "notes": "The '…-2026-nov' URL serves a text PDF: 'Producer. Wine 2021   40' + grapes line; vintages of one label grouped ('2011/2015/2016': first vintage kept), large formats and sweet wines at the end. The month is in the URL: list_url must be updated when it changes.",
+    "lat": 44.69674,
+    "lon": 8.0338
   },
   {
     "id": "n26n_marsupino",
@@ -7219,7 +7380,10 @@
     "phone": null,
     "publish": true,
     "census_n": "293",
-    "notes": "Text PDF on Wix: 'Producer, “Wine”, Place  [Magnum]  2018  89' + grapes, from the sparkling wines on. Glass, Coravin, tasting courses and spirits skipped (Paolo). A new upload gets a new Wix id: list_url must be updated by hand."
+    "notes": "Text PDF on Wix: 'Producer, “Wine”, Place  [Magnum]  2018  89' + grapes, from the sparkling wines on. Glass, Coravin, tasting courses and spirits skipped (Paolo). A new upload gets a new Wix id: list_url must be updated by hand.",
+    "lat": 44.40095,
+    "lon": 7.8755,
+    "geo_approx": true
   },
   {
     "id": "n26n_arco",
@@ -7234,7 +7398,9 @@
     "phone": null,
     "publish": true,
     "census_n": "294",
-    "notes": "HTML 'Carta vini' page: 'Wine' / 'docg ’20 - Producer - Village' / '35.00€', incl. half bottles and magnums."
+    "notes": "HTML 'Carta vini' page: 'Wine' / 'docg ’20 - Producer - Village' / '35.00€', incl. half bottles and magnums.",
+    "lat": 44.69692,
+    "lon": 8.03454
   },
   {
     "id": "n26n_ape",
@@ -7250,7 +7416,9 @@
     "phone": null,
     "publish": true,
     "census_n": "295",
-    "notes": "Text PDF 'Carta vini dic 24' of the Alba venue: 'Wine   2018   Producer   55,00' + grapes / place line."
+    "notes": "Text PDF 'Carta vini dic 24' of the Alba venue: 'Wine   2018   Producer   55,00' + grapes / place line.",
+    "lat": 44.70053,
+    "lon": 8.03619
   },
   {
     "id": "n26n_sbornia",
@@ -7296,7 +7464,9 @@
     "phone": null,
     "publish": true,
     "census_n": "298",
-    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. The 'Pale' PDF on the same page is the food menu (Paolo)."
+    "notes": "EnoWeb platform (existing importer enoweb): structured list in the page, no browser needed. The 'Pale' PDF on the same page is the food menu (Paolo).",
+    "lat": 44.9178,
+    "lon": 8.20839
   },
   {
     "id": "n26n_4ciance",
@@ -7312,7 +7482,9 @@
     "phone": null,
     "publish": true,
     "census_n": "299",
-    "notes": "Text PDF (21 Nov 2026 in the file name; new uploads need list_url updated): glass page skipped, then 'Wine  Producer  2022  € 33,00'. Spirits, amari, beers and soft drinks skipped (Paolo). A few producers wrapped over two lines keep only their first word."
+    "notes": "Text PDF (21 Nov 2026 in the file name; new uploads need list_url updated): glass page skipped, then 'Wine  Producer  2022  € 33,00'. Spirits, amari, beers and soft drinks skipped (Paolo). A few producers wrapped over two lines keep only their first word.",
+    "lat": 44.39271,
+    "lon": 7.54969
   },
   {
     "id": "n26n_vecchioborgo",
@@ -7328,7 +7500,9 @@
     "phone": null,
     "publish": true,
     "census_n": "300",
-    "notes": "Text PDF 'Carta Vini 2026': table 'Vino  Produttore  [Regione]  [Formato]  [Anno]  €' (magnum section with formats). Glass proposals skipped (Paolo)."
+    "notes": "Text PDF 'Carta Vini 2026': table 'Vino  Produttore  [Regione]  [Formato]  [Anno]  €' (magnum section with formats). Glass proposals skipped (Paolo).",
+    "lat": 44.39304,
+    "lon": 7.54914
   },
   {
     "id": "n26n_politano",
@@ -7344,7 +7518,9 @@
     "phone": null,
     "publish": true,
     "census_n": "301",
-    "notes": "Text PDF (June 2026): 'PRODUCER  Wine  [1,5 l] 2013  60 €' then 'Place  grapes  [2015  65 €]' (more vintages) and a tasting note. Sweet wines by the glass ('bic.'), spirits and non-alcoholic ferments skipped (Paolo)."
+    "notes": "Text PDF (June 2026): 'PRODUCER  Wine  [1,5 l] 2013  60 €' then 'Place  grapes  [2015  65 €]' (more vintages) and a tasting note. Sweet wines by the glass ('bic.'), spirits and non-alcoholic ferments skipped (Paolo).",
+    "lat": 44.33274,
+    "lon": 7.52369
   },
   {
     "id": "n26n_impero",
@@ -7360,7 +7536,9 @@
     "phone": null,
     "publish": false,
     "census_n": "436",
-    "notes": "Wine list on pages 41-45 of the magazine PDF (23 MB): 'Wine  DOC …  Producer  € 23,00'; glass and house wine skipped, 0,375/0,750 of the same wine counted once (Paolo). Only 36 distinct wines with producer: below the 40-wine threshold."
+    "notes": "Wine list on pages 41-45 of the magazine PDF (23 MB): 'Wine  DOC …  Producer  € 23,00'; glass and house wine skipped, 0,375/0,750 of the same wine counted once (Paolo). Only 36 distinct wines with producer: below the 40-wine threshold.",
+    "lat": 45.44334,
+    "lon": 10.99759
   },
   {
     "id": "n26n_bersagliere",
@@ -7408,7 +7586,9 @@
     "publish": true,
     "census_n": "439",
     "notes": "Text PDF (Oct 2026): 'Wine   2020   Producer   42' + grapes line, by type and region; large formats included.",
-    "pdf_link_pattern": "LISTA-VINO"
+    "pdf_link_pattern": "LISTA-VINO",
+    "lat": 45.44169,
+    "lon": 10.99765
   },
   {
     "id": "n26n_vescovomoro",
@@ -7424,7 +7604,9 @@
     "phone": null,
     "publish": true,
     "census_n": "440",
-    "notes": "Text PDF (July 2025, uploaded Dec 2025): 'PRODUCER WINE … DOC   € 20,00' in upper case + 'Vitigno:' line; producer split off by repeated prefixes (ProducerSplitter, flagged producer_guess for ~25% of rows). The glass section 'Gli Svitati' is skipped (Paolo)."
+    "notes": "Text PDF (July 2025, uploaded Dec 2025): 'PRODUCER WINE … DOC   € 20,00' in upper case + 'Vitigno:' line; producer split off by repeated prefixes (ProducerSplitter, flagged producer_guess for ~25% of rows). The glass section 'Gli Svitati' is skipped (Paolo).",
+    "lat": 45.44331,
+    "lon": 10.9759
   },
   {
     "id": "n26n_mondodoro",
@@ -7456,7 +7638,9 @@
     "phone": null,
     "publish": true,
     "census_n": "442",
-    "notes": "Text PDF (Apr 2026 in the file name): producer headers / 'Wine …  € 22' / grapes; glass list skipped (Paolo). Few vintages printed in the names. The host resets many connections (one retry worked)."
+    "notes": "Text PDF (Apr 2026 in the file name): producer headers / 'Wine …  € 22' / grapes; glass list skipped (Paolo). Few vintages printed in the names. The host resets many connections (one retry worked).",
+    "lat": 45.43588,
+    "lon": 10.99934
   },
   {
     "id": "n26n_tremarchetti",
@@ -7488,7 +7672,9 @@
     "publish": true,
     "census_n": "444",
     "notes": "Two text PDFs (Italian June 2026, foreign April 2026; existing fetcher pdf_list): 'Wine  Producer  2020  € 50,00' and, for the foreign list, upper-case producer headers. A minority of Italian lines whose producer column is not separated keep no producer.",
-    "fetcher": "pdf_list"
+    "fetcher": "pdf_list",
+    "lat": 45.44177,
+    "lon": 10.99893
   },
   {
     "id": "n26n_panevino",
@@ -7503,7 +7689,9 @@
     "phone": null,
     "publish": true,
     "census_n": "445",
-    "notes": "HTML (WordPress) 'Wine' / '|' / 'Producer' / price under 'Vini … - Region' headings. Aperitifs, carafe wines and the glass list skipped (Paolo)."
+    "notes": "HTML (WordPress) 'Wine' / '|' / 'Producer' / price under 'Vini … - Region' headings. Aperitifs, carafe wines and the glass list skipped (Paolo).",
+    "lat": 45.44586,
+    "lon": 10.99556
   },
   {
     "id": "n26n_ristori",
@@ -7519,7 +7707,9 @@
     "phone": null,
     "publish": true,
     "census_n": "446",
-    "notes": "Text PDF (Jan 2026): drinks first, then 'Wine  2021  Producer  46€'. Entries at 5-15 € are glasses and some sections repeat (Paolo): prices ≤ 15 € skipped, duplicates removed; second-vintage lines whose name is wrapped onto a grapes line are dropped."
+    "notes": "Text PDF (Jan 2026): drinks first, then 'Wine  2021  Producer  46€'. Entries at 5-15 € are glasses and some sections repeat (Paolo): prices ≤ 15 € skipped, duplicates removed; second-vintage lines whose name is wrapped onto a grapes line are dropped.",
+    "lat": 45.43766,
+    "lon": 10.98672
   },
   {
     "id": "n26n_reteodorico",
@@ -7550,7 +7740,9 @@
     "phone": null,
     "publish": true,
     "census_n": "448",
-    "notes": "Text PDF (Nov 2026): '“Label” Wine - Producer ……. L 0,75   E . 75,00'; glass sizes skipped and duplicates removed (Paolo). Almost no vintages; ~30% of lines carry no producer (not counted)."
+    "notes": "Text PDF (Nov 2026): '“Label” Wine - Producer ……. L 0,75   E . 75,00'; glass sizes skipped and duplicates removed (Paolo). Almost no vintages; ~30% of lines carry no producer (not counted).",
+    "lat": 45.43949,
+    "lon": 10.99238
   },
   {
     "id": "n26n_colonna",
@@ -7566,7 +7758,9 @@
     "phone": null,
     "publish": true,
     "census_n": "449",
-    "notes": "Wines inside the food menu PDF (Apr 2026): 'Wine (Producer)……15,00 €'. Food, house wines and glasses skipped (Paolo). No vintages."
+    "notes": "Wines inside the food menu PDF (Apr 2026): 'Wine (Producer)……15,00 €'. Food, house wines and glasses skipped (Paolo). No vintages.",
+    "lat": 45.44335,
+    "lon": 10.99972
   },
   {
     "id": "n26n_ginestra",
@@ -7581,7 +7775,9 @@
     "phone": null,
     "publish": true,
     "census_n": "450",
-    "notes": "HTML 'Wine' / '€ 26' / 'Producer' (Champagne: 'PRODUCER' / price / wine). Half bottles kept once, spirits trolley skipped (Paolo). No vintages printed; Paolo: vintages 2000-2020 seen, the list may be dated."
+    "notes": "HTML 'Wine' / '€ 26' / 'Producer' (Champagne: 'PRODUCER' / price / wine). Half bottles kept once, spirits trolley skipped (Paolo). No vintages printed; Paolo: vintages 2000-2020 seen, the list may be dated.",
+    "lat": 45.44346,
+    "lon": 10.96884
   },
   {
     "id": "n26n_cappello",
@@ -7597,7 +7793,9 @@
     "phone": null,
     "publish": true,
     "census_n": "451",
-    "notes": "Text PDF 'CARTA-VINI-2526' (Dec 2025): 'WINE   € 91' / 'Producer - Area' / grapes; in -layout mode the prices stay on the wine line. Few vintages printed."
+    "notes": "Text PDF 'CARTA-VINI-2526' (Dec 2025): 'WINE   € 91' / 'Producer - Area' / grapes; in -layout mode the prices stay on the wine line. Few vintages printed.",
+    "lat": 45.44142,
+    "lon": 10.99868
   },
   {
     "id": "n26c_nakai",
@@ -7612,7 +7810,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "March 2025 text PDF 'Place - Producer - Wine 2022 - Grapes', description, price at the end of the block. 'Bevande' (beer, sake, soft drinks) skipped (Paolo). Producer guessed (producer_guess) when the line has only two dash parts.",
-    "census_n": "99"
+    "census_n": "99",
+    "lat": 41.89806,
+    "lon": 12.45565
   },
   {
     "id": "n26c_napule",
@@ -7626,7 +7826,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML lines 'Wine Label Producer € 25.00' (no vintages); producer at the end, learnt from repeated endings, else guessed (producer_guess). Liqueurs, grappa, drinks, glasses and carafes skipped (Paolo).",
-    "census_n": "100"
+    "census_n": "100",
+    "lat": 41.90998,
+    "lon": 12.46127
   },
   {
     "id": "n26c_emma",
@@ -7641,7 +7843,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "June 2026 text PDF, dot leaders 'Wine - Producer (Region) .... 2018 .... 88' read with pdftotext -raw. Page 1 (glasses) skipped; Champagne lines without dash: producer guessed. Some lines print no price.",
-    "census_n": "101"
+    "census_n": "101",
+    "lat": 41.89532,
+    "lon": 12.47507
   },
   {
     "id": "n26c_necci",
@@ -7656,7 +7860,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "All-day menu PDF: wine pages 'APPELLATION Label ’16 Producer, Region, Grapes PRICE' (price glued to the text). First glass block and 'Dopo cena' (sweet wines by the glass, grappa, liqueurs) skipped (Paolo).",
-    "census_n": "102"
+    "census_n": "102",
+    "lat": 41.88918,
+    "lon": 12.53029
   },
   {
     "id": "n26c_gusto",
@@ -7670,7 +7876,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML 'Wine 2024 Label' / '35 €' / 'Producer (grapes) Region'. Italian version only (the English one repeats it, Paolo).",
-    "census_n": "103"
+    "census_n": "103",
+    "lat": 41.90077,
+    "lon": 12.47328
   },
   {
     "id": "n26c_la_ciambella",
@@ -7685,7 +7893,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "18/11/2026 PDF: 'Producer -Village-' then 'Wine 2022   € 70', grapes below. Glasses, beer, soft drinks/kombucha before the Champagne pages skipped (Paolo).",
-    "census_n": "104"
+    "census_n": "104",
+    "lat": 41.89681,
+    "lon": 12.47687
   },
   {
     "id": "n26c_charade",
@@ -7700,7 +7910,9 @@
     "type": "ristorante",
     "publish": false,
     "notes": "October 2026 PDF, same layout as Pierluigi's (x_pierluigi_pdf works). Checked as Paolo asked: 2016 of its 2051 entries are identical to Pierluigi's November list (same wine, producer, vintage, format and price), so it is the same cellar list: not published, to avoid a duplicate.",
-    "census_n": "105"
+    "census_n": "105",
+    "lat": 41.89606,
+    "lon": 12.46881
   },
   {
     "id": "n26c_gatta_mangiona",
@@ -7715,7 +7927,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "May 2025 PDF columns 'Wine   Producer   € 60' (almost no vintages). No beer in the file.",
-    "census_n": "106"
+    "census_n": "106",
+    "lat": 41.87573,
+    "lon": 12.44772
   },
   {
     "id": "n26c_tribuna_campitelli",
@@ -7729,7 +7943,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML 'PRODUCER' / 'WINE 2015' / '€ 450' / grapes. Sweet wines at the end '€ glass/bottle': bottle price kept. The separate desserts/spirits page is not read (Paolo).",
-    "census_n": "107"
+    "census_n": "107",
+    "lat": 41.89305,
+    "lon": 12.47895
   },
   {
     "id": "n26c_osteria_landi",
@@ -7744,7 +7960,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "June 2025 PDF, two-column records 'Wine 2025 | Producer' / 'Grapes | Region  13% vol  32'. Mescita (glasses, wine pairing) and Bevande (beer) skipped (Paolo).",
-    "census_n": "108"
+    "census_n": "108",
+    "lat": 41.7303,
+    "lon": 12.27967
   },
   {
     "id": "n26c_trattoria_del_pesce",
@@ -7759,7 +7977,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "October 2026 PDF, centred blocks 'Wine  € 45,00' / 'Producer' / grapes; few vintages printed. A few blocks without a price line are skipped.",
-    "census_n": "109"
+    "census_n": "109",
+    "lat": 41.8687,
+    "lon": 12.44925
   },
   {
     "id": "n26c_piro",
@@ -7773,7 +7993,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'I Vini' tables on the home page 'Producer | Wine (grapes) | Appellation | vintages': one row per vintage. The site prints no prices.",
-    "census_n": "110"
+    "census_n": "110",
+    "lat": 41.89776,
+    "lon": 12.47134
   },
   {
     "id": "n26c_carter_oblio",
@@ -7787,7 +8009,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Wine part of the menu page 'Producer ‘Label’ 2022 Grape Region 4 8' (price digits spaced). Spirits skipped. Producer before the quoted label, else guessed.",
-    "census_n": "111"
+    "census_n": "111",
+    "lat": 41.90677,
+    "lon": 12.46953
   },
   {
     "id": "n26c_mater_terrae",
@@ -7802,7 +8026,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Bilingual PDF (Jan 2025) 'Wine (grapes) - Producer' / 'Region (organic) € 45,00', no vintages. Glass page skipped.",
-    "census_n": "112"
+    "census_n": "112",
+    "lat": 41.89991,
+    "lon": 12.47217
   },
   {
     "id": "n26c_relais_le_jardin_roma",
@@ -7817,7 +8043,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF linked from 'Menu & Wine list' (CDN Blastness): 'Wine 2012 DOC - Grapes' / 'Producer | Place'. The PDF prints no prices. Glass page skipped.",
-    "census_n": "113"
+    "census_n": "113",
+    "lat": 41.91979,
+    "lon": 12.48117
   },
   {
     "id": "n26c_osteria_del_tasso",
@@ -7846,7 +8074,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Text PDF 'Wine Appellation, Producer   2022   60' (producer after the last comma, or on the next line), then 'Village - Grapes'. No glass section in the file.",
-    "census_n": "327"
+    "census_n": "327",
+    "lat": 43.74255,
+    "lon": 10.84856
   },
   {
     "id": "n26c_giglio",
@@ -7861,7 +8091,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "April 2025 PDF: 'Producer' line, then 'Wine   Grape   2019   € 40'. Glass, pairing and spirits pages skipped (Paolo).",
-    "census_n": "328"
+    "census_n": "328",
+    "lat": 43.84076,
+    "lon": 10.50306
   },
   {
     "id": "n26c_vesta_versilia",
@@ -7876,7 +8108,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Lista Vini 20250606' PDF: two printed pages per PDF page, split by column position, then 'PRODUCER' / 'Wine   2019   . €60' / '(grapes)'. Year/price pairing spot-checked (Paolo's warning); unavailable items without price skipped.",
-    "census_n": "329"
+    "census_n": "329",
+    "lat": 43.916,
+    "lon": 10.20881
   },
   {
     "id": "n26c_da_miro_alla_lanterna",
@@ -7905,7 +8139,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Carta dei Vini 2026' PDF: 'Producer   Wine   2021   75 €' with the producer only on its first wine, 'Region, Village   Grapes' below.",
-    "census_n": "331"
+    "census_n": "331",
+    "lat": 43.95579,
+    "lon": 10.23272
   },
   {
     "id": "n26c_la_martinatica",
@@ -7920,7 +8156,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF: 'Producer (Village) Region' header, then 'Wine 2021 doc   € 60,00' with grapes below. Same producer in several sections kept as listed.",
-    "census_n": "332"
+    "census_n": "332",
+    "lat": 43.94883,
+    "lon": 10.24242
   },
   {
     "id": "n26c_il_mecenate",
@@ -7935,7 +8173,9 @@
     "type": "ristorante",
     "publish": false,
     "notes": "June 2025 63-page narrative PDF: centred upper-case lines mix producer names and descriptions, so the producer is right for only about half of the ~290 wines (spot check). Importer kept, not published until a cleaner list is available.",
-    "census_n": "333"
+    "census_n": "333",
+    "lat": 43.84548,
+    "lon": 10.50999
   },
   {
     "id": "n26c_osteria_vecchia_noce",
@@ -7950,7 +8190,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "August 2025 'Lista vini sito' PDF: 'PRODUCER' line then its wines; the online list prints no prices (the site says 600+ labels, the PDF lists a part, Paolo).",
-    "census_n": "334"
+    "census_n": "334",
+    "lat": 43.68962,
+    "lon": 10.53442
   },
   {
     "id": "n26c_i_ciocio",
@@ -7964,7 +8206,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list: the page HTML already contains the wine data (existing 'enoweb' importer, no browser needed). Glass entries dropped by keep_row.",
-    "census_n": "335"
+    "census_n": "335",
+    "lat": 43.07929,
+    "lon": 10.67914
   },
   {
     "id": "n26c_osteria_il_maialetto",
@@ -7993,7 +8237,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF, one page per producer introduced by 'Producer si trova a …', wines 'Wine 2018   € 46,00   13% vol'. The Champagne page (no producer headers, Paolo) is not imported.",
-    "census_n": "337"
+    "census_n": "337",
+    "lat": 43.66675,
+    "lon": 10.84845,
+    "geo_approx": true
   },
   {
     "id": "n26c_la_sapereta",
@@ -8007,7 +8254,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list (page HTML contains the data, existing 'enoweb' importer). EnoWeb shows no prices for this list. The 2021 'bevande' PDF ignored (Paolo).",
-    "census_n": "338"
+    "census_n": "338",
+    "lat": 42.75921,
+    "lon": 10.38044
   },
   {
     "id": "n26c_alex",
@@ -8036,7 +8285,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'carta dei vini 2026' PDF: 'Producer - Village' headers, wines '“Label” Appellation   2021   42,00'; half bottles 'Az. X' take that producer. 'Esaurito' wines, beer and glasses skipped (Paolo).",
-    "census_n": "340"
+    "census_n": "340",
+    "lat": 42.78694,
+    "lon": 10.18397
   },
   {
     "id": "n26c_taverna_dei_poeti",
@@ -8050,7 +8301,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'La Cantina' page (Elementor price lists): title = producer, description = 'Wine 2021', price. Large formats kept with their size.",
-    "census_n": "341"
+    "census_n": "341",
+    "lat": 42.74583,
+    "lon": 10.37738
   },
   {
     "id": "n26c_la_peniche",
@@ -8065,7 +8318,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF, columns 'WINE Label 12.5°   PRODUCER   Grapes   € 55' (no vintages): producer by the CANTINA column position. Small bottles and glasses skipped (Paolo).",
-    "census_n": "342"
+    "census_n": "342",
+    "lat": 44.05095,
+    "lon": 10.1514,
+    "geo_approx": true
   },
   {
     "id": "n26c_locanda_sant_agata",
@@ -8080,7 +8336,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'carta dei vini 2026' PDF (20/11/2026): centred 'PRODUCER' then 'Wine 2021 45' and grapes; existing producer_header_pdf. Pairings not imported.",
-    "census_n": "343"
+    "census_n": "343",
+    "lat": 43.7662,
+    "lon": 10.38665,
+    "geo_approx": true
   },
   {
     "id": "n26c_le_logge_del_vignola",
@@ -8148,7 +8407,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF, irregular: quoted producer under the wine, or 'Producer ’21' under appellation headings (producer_guess). About 40% of the rows have no recognisable producer (kept without). Drinks and glass sections skipped.",
-    "census_n": "348"
+    "census_n": "348",
+    "lat": 43.18828,
+    "lon": 11.66665
   },
   {
     "id": "n26c_il_pozzo",
@@ -8163,7 +8424,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Selezione Enologica 2026' PDF without prices: 'Producer   2019/2018' + label/detail line; one row per vintage. Under appellation headings the wine is the appellation + label.",
-    "census_n": "349"
+    "census_n": "349",
+    "lat": 42.99402,
+    "lon": 11.46036
   },
   {
     "id": "n26c_il_sottomarino",
@@ -8178,7 +8441,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'carta-vini-2026' PDF: 'Wine   Grape   45' then name continuation and 'Producer', '(Region)' below; prices pushed on their own line are re-attached. Half bottles and glasses skipped; the old 2024 PDF is not used (Paolo). Few vintages printed.",
-    "census_n": "350"
+    "census_n": "350",
+    "lat": 42.92281,
+    "lon": 10.75426
   },
   {
     "id": "n26c_albergaccio_di_castellina",
@@ -8193,7 +8458,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'VINI-1-26' bilingual PDF: 'PRODUCER Village' (upper-case name) then 'Wine 2021 (grapes)   60 €'. Region/grape descriptions ignored; a few wines print no usable price.",
-    "census_n": "351"
+    "census_n": "351",
+    "lat": 43.47167,
+    "lon": 11.28413
   },
   {
     "id": "n26c_oltre_osteria",
@@ -8208,7 +8475,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Carta-Vini-nov.26' PDF: 'Wine   Producer   2022   55' (another vintage on the grapes line). 'Vini al calice' and the sweet wines (by the glass) skipped (Paolo).",
-    "census_n": "352"
+    "census_n": "352",
+    "lat": 43.46715,
+    "lon": 11.2646,
+    "geo_approx": true
   },
   {
     "id": "n26c_osteria_grande",
@@ -8223,7 +8493,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Carta-Vini-Osteria-26DIGITALE' PDF: 'PRODUCER | Village' then 'Wine IGT 2021 (grapes)   38'. Glass selection and index skipped (Paolo); Oreno/Sette listed twice count once.",
-    "census_n": "353"
+    "census_n": "353",
+    "lat": 43.46472,
+    "lon": 11.88428
   },
   {
     "id": "n26c_i_due_cippi",
@@ -8238,7 +8510,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF: centred 'PRODUCER' then 'Wine   2015   € 420.00' (existing producer_heading_pdf). 'Trattativa riservata' wines have no price and are not imported.",
-    "census_n": "354"
+    "census_n": "354",
+    "lat": 42.66437,
+    "lon": 11.50444
   },
   {
     "id": "n26c_il_frantoio",
@@ -8253,7 +8527,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF: '• Wine 2019 “Label” -Producer-' / '€ 35,00'. About a quarter of the entries name no producer between dashes (kept without).",
-    "census_n": "355"
+    "census_n": "355",
+    "lat": 43.42256,
+    "lon": 11.1208
   },
   {
     "id": "n26c_barbagianni",
@@ -8268,7 +8544,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "April 2026 PDF: 'Producer “Label” Appellation   2019   45' (a grapes line ending '2014   80' is another vintage). Index, pairings and glasses skipped (Paolo).",
-    "census_n": "356"
+    "census_n": "356",
+    "lat": 43.42083,
+    "lon": 11.11537
   },
   {
     "id": "n26c_campo_cedro",
@@ -8283,7 +8561,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'VINISITO16NOVEMBRE' PDF: 'Wine 2022 \"Label\", Az. Producer   €36,00'; prices printed on their own line are paired with the entry before/after.",
-    "census_n": "357"
+    "census_n": "357",
+    "lat": 43.32221,
+    "lon": 11.3306
   },
   {
     "id": "n26c_il_vezzo",
@@ -8327,7 +8607,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF on centralappstatic: pairs 'Producer' (or 'Label - Producer') / 'Appellation | 30'. House wines 'Label - Chianti' take the producer 'Bellini' (Paolo: Bellini family wines). No vintages; repeated pages imported once.",
-    "census_n": "372"
+    "census_n": "372",
+    "lat": 43.76338,
+    "lon": 11.24478
   },
   {
     "id": "n26c_burro_e_acciughe",
@@ -8341,7 +8623,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'I nostri vini' tabs on the home page: 'Region, Appellation, Label, 2019, Producer' / '€ 80'. Champagne lines without commas: producer guessed. Liquori tab skipped (Paolo).",
-    "census_n": "373"
+    "census_n": "373",
+    "lat": 43.76894,
+    "lon": 11.24105
   },
   {
     "id": "n26c_la_giostra",
@@ -8356,7 +8640,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Winter menu PDF (Nov 2026), wine pages only: 'Wine   Producer   2022   40,00 €' under appellation headings (prefixed to the name). Food pages and cocktails skipped.",
-    "census_n": "374"
+    "census_n": "374",
+    "lat": 43.77199,
+    "lon": 11.26199
   },
   {
     "id": "n26c_trattoria_garga",
@@ -8371,7 +8657,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Wine List Giugno 26' PDF: 'Producer - Wine   [glass]   bottle' (bottle price kept), no vintages; Champagne lines without dash: producer guessed. Large formats included.",
-    "census_n": "375"
+    "census_n": "375",
+    "lat": 43.77197,
+    "lon": 11.24916
   },
   {
     "id": "n26c_konnubio",
@@ -8400,7 +8688,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'02-26' PDF columns 'Wine   2024   Producer   19' (existing columns_pdf). The home page shows a JS check, the PDF itself downloads normally.",
-    "census_n": "377"
+    "census_n": "377",
+    "lat": 43.77056,
+    "lon": 11.26747
   },
   {
     "id": "n26c_mangiafoco",
@@ -8415,7 +8705,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "November 2026 PDF read in reading order (two columns): 'Az. Agricola Producer - WINE 2023' … '32,00'. Cocktails, spritz, spirits and tastings skipped (Paolo).",
-    "census_n": "378"
+    "census_n": "378",
+    "lat": 43.76931,
+    "lon": 11.25256
   },
   {
     "id": "n26c_buca_mario",
@@ -8429,7 +8721,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Carta dei Vini' on the home page: pairs 'Producer (or Label - Producer)' / 'Appellation 2019'; ½ = half bottle. No prices on the site. The first line is sometimes a label (flag producer_guess).",
-    "census_n": "379"
+    "census_n": "379",
+    "lat": 43.77234,
+    "lon": 11.24918
   },
   {
     "id": "n26c_trattoria_napoleone",
@@ -8443,7 +8737,9 @@
     "type": "ristorante",
     "publish": false,
     "notes": "HTML tabs 'NAME' / '€ price' / 'Appellation - Producer'; glass tabs skipped. Only 39 distinct wines with a producer (below 40, Paolo's 7 entries without producer dropped).",
-    "census_n": "380"
+    "census_n": "380",
+    "lat": 43.76908,
+    "lon": 11.24402
   },
   {
     "id": "n26c_burde_enoteca",
@@ -8458,7 +8754,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'menu-vini-burde-giugno-2026' PDF on starhotels.com, two columns 'Wine 2025   Producer   40 euro' split by position. Alcohol-free wines skipped (Paolo).",
-    "census_n": "381"
+    "census_n": "381",
+    "lat": 43.77659,
+    "lon": 11.23795
   },
   {
     "id": "n26c_picteau",
@@ -8501,7 +8799,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'carta-vini-2025' PDF: 'Producer - Wine Appellation   35.00€' with grapes below. Glass page and dessert wines skipped (Paolo); half and full bottles of a wine count once.",
-    "census_n": "384"
+    "census_n": "384",
+    "lat": 43.77464,
+    "lon": 11.25066
   },
   {
     "id": "n26c_relais_le_jardin_firenze",
@@ -8516,7 +8816,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "July 2026 PDF (CDN Blastness): blocks 'Wine' / 'Producer - Region' / '(grapes)' with '2021   16,00'. Glass service, Coravin selection, alcohol-free and hot drinks skipped (Paolo).",
-    "census_n": "385"
+    "census_n": "385",
+    "lat": 43.77535,
+    "lon": 11.26806
   },
   {
     "id": "n26c_da_burde",
@@ -8530,7 +8832,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Carta dei vini' HTML tables 'Wine | Producer | 2020/2021 | € 30,00' (French tables 'Château | Appellation'). Unavailable (*) wines skipped; rows without price kept. Dimora Palagina sheets and the Starhotels PDF are other venues (Paolo).",
-    "census_n": "386"
+    "census_n": "386",
+    "lat": 43.79413,
+    "lon": 11.18583
   },
   {
     "id": "n26c_trattoria_da_me",
@@ -8545,7 +8849,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Spring 2026 PDF (the 2026 file only, Paolo): 'NAME   25€' / 'Method - PRODUCER, VILLAGE (BO)' / grapes; indented lines are further vintages. Italian half only; passiti and spirits (by the glass) skipped.",
-    "census_n": "403"
+    "census_n": "403",
+    "lat": 44.49664,
+    "lon": 11.33461
   },
   {
     "id": "n26c_al_pappagallo",
@@ -8560,7 +8866,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF 'Label, Producer, Appellation 2019' / price (existing cantine_pdf); many vintages of the same wine. Latest vintage 2020: possibly not updated (Paolo).",
-    "census_n": "404"
+    "census_n": "404",
+    "lat": 44.49386,
+    "lon": 11.34651
   },
   {
     "id": "n26c_cantina_bentivoglio",
@@ -8575,7 +8883,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "June 2026 PDF: '\"LABEL\"   PRODUCER   2021   [MAGNUM]   220' with the appellation below (prefixed); 'ÚÚ' = same producer. Half bottles (first pages) 375 ml.",
-    "census_n": "405"
+    "census_n": "405",
+    "lat": 44.49817,
+    "lon": 11.34912
   },
   {
     "id": "n26c_da_cesari",
@@ -8603,7 +8913,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Wine list at the end of the menu PDF: region (underlined), 'Producer', '“Label” Appellation   €. 25,00'; Champagne lines 'Producer Cuvée' (guessed). No vintages. Half bottles 375 ml; food pages skipped.",
-    "census_n": "407"
+    "census_n": "407",
+    "lat": 44.50982,
+    "lon": 11.38502
   },
   {
     "id": "n26c_uno_di_questi_giorni",
@@ -8617,7 +8929,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list: the page HTML already contains the wine data (existing 'enoweb' importer, no browser needed).",
-    "census_n": "408"
+    "census_n": "408",
+    "lat": 44.49091,
+    "lon": 11.34929
   },
   {
     "id": "n26c_casa_merlo",
@@ -8632,7 +8946,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Cantina 2024' PDF: 'Producer   Village' headers, then 'Wine 2015 [Magnum 1.5 lt]   Grapes   €  280'; many magnums and several vintages of the same wine.",
-    "census_n": "409"
+    "census_n": "409",
+    "lat": 44.49416,
+    "lon": 11.33749
   },
   {
     "id": "n26c_trattoria_gianni",
@@ -8646,7 +8962,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML table 'Wine ’24 Producer | euro 20' (producer after the vintage, else guessed). Glasses skipped; half bottles 375 ml (same wine counts once).",
-    "census_n": "410"
+    "census_n": "410",
+    "lat": 44.49312,
+    "lon": 11.34552
   },
   {
     "id": "n26c_antica_trattoria_del_reno",
@@ -8661,7 +8979,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "November 2026 PDF read with pdftotext -raw (the layout text overlaps): 'Producer (Village)' then 'Wine 2024 €26'; repeated blocks imported once. Craft beers skipped.",
-    "census_n": "411"
+    "census_n": "411",
+    "lat": 44.52924,
+    "lon": 11.31073
   },
   {
     "id": "n26c_la_fabbreria",
@@ -8676,7 +8996,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF 'Wine ‘23 Doc   13%   [Bio]   Producer   € 30'. Farm beers, 'Dal bar' and spirits skipped (Paolo).",
-    "census_n": "412"
+    "census_n": "412",
+    "lat": 44.52345,
+    "lon": 11.38069
   },
   {
     "id": "n26c_il_posto",
@@ -8691,7 +9013,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Five HTML pages (fetcher n26c_pages, robots.txt + 1.5 s pause): 'Producer Wine 2023' / grapes / '44 €'. Producer split with ProducerSplitter (producer_guess when not learnt).",
-    "census_n": "413"
+    "census_n": "413",
+    "lat": 44.49345,
+    "lon": 11.35938
   },
   {
     "id": "n26c_il_boccone_del_prete",
@@ -8705,7 +9029,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'La cantina' HTML: 'Producer' / 'Village' / 'Wine 12,5%' / '[grapes]' / '2012' / '€ 820'; large-format sections set 1.5 l. The 2026 Haderburg Rosé vintage is a typo on the site (Paolo).",
-    "census_n": "414"
+    "census_n": "414",
+    "lat": 44.4637,
+    "lon": 11.36399
   },
   {
     "id": "n26c_the_man_and_the_sea",
@@ -8719,7 +9045,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list (page HTML contains the data, existing 'enoweb' importer). Sweet wines by the glass dropped (glass_only rows removed by keep_row).",
-    "census_n": "415"
+    "census_n": "415",
+    "lat": 44.49888,
+    "lon": 11.34459
   },
   {
     "id": "n26c_osteria_la_traviata",
@@ -8734,7 +9062,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "'Carta Vini Traviata 2025 dettaglio' PDF: 'Wine Appellation [Magnum 1,5L] – Producer   € 59'. 'Vini al calice' skipped; Sassicaia in three vintages counts once.",
-    "census_n": "416"
+    "census_n": "416",
+    "lat": 44.49018,
+    "lon": 11.33884
   },
   {
     "id": "n26c_settetavoli",
@@ -8749,7 +9079,9 @@
     "type": "wine bar",
     "publish": true,
     "notes": "Four HTML pages (bolle, bianchi, rosati, rossi; fetcher n26c_pages): table rows 'Wine 2021 | Producer | 49'. Struck-through (unavailable) rows and SoloUva wines without producer skipped (Paolo).",
-    "census_n": "417"
+    "census_n": "417",
+    "lat": 44.48892,
+    "lon": 11.3483
   },
   {
     "id": "n26c_cuoco_di_latta",
@@ -8764,7 +9096,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF, dot leaders 'Wine “Label” 2020 - Producer ..... 57€'. The broken tt/ti ligature (U+FFFD) is restored (Spinetta, Burlotto, Asti). Glasses and B.Y.O.B. skipped (Paolo).",
-    "census_n": "418"
+    "census_n": "418",
+    "lat": 44.45644,
+    "lon": 11.36985
   },
   {
     "id": "n26s_sisina",
@@ -8779,7 +9113,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "469",
-    "notes": "PDF 'Producer — Wine [year]   price' (no date, newest vintage 2025); type sections and region headings. Two lines without a price kept (price_missing). Same address as Bottecà (cs_botteca), whose list is an image-only PDF and is not imported: no overlap to reconcile. Test 26/11: 132 rows."
+    "notes": "PDF 'Producer — Wine [year]   price' (no date, newest vintage 2025); type sections and region headings. Two lines without a price kept (price_missing). Same address as Bottecà (cs_botteca), whose list is an image-only PDF and is not imported: no overlap to reconcile. Test 26/11: 132 rows.",
+    "lat": 40.83586,
+    "lon": 14.23523
   },
   {
     "id": "n26s_essencia",
@@ -8795,7 +9131,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "470",
-    "notes": "November 2026 PDF on Shopify CDN (file name changes with each update): blocks 'NAME  [year]  price' / producer / grapes; prices without currency symbol. Cider, beer and alcohol-free wines at the end skipped (Paolo); a few blocks without producer (grape line only). Test 26/11: 317 rows."
+    "notes": "November 2026 PDF on Shopify CDN (file name changes with each update): blocks 'NAME  [year]  price' / producer / grapes; prices without currency symbol. Cider, beer and alcohol-free wines at the end skipped (Paolo); a few blocks without producer (grape line only). Test 26/11: 317 rows.",
+    "lat": 40.84407,
+    "lon": 14.25284
   },
   {
     "id": "n26s_joca",
@@ -8810,7 +9148,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "471",
-    "notes": "WP Grid Builder list: the unfiltered page shows only the 34 'Bianchi Campania'; the fetcher requests each '?_categorie_vini=<slug>' (server-side filter, distillati skipped). Cards 'NAME / year / € / price / producer / appellation / grapes'. Test 26/11: 183 rows."
+    "notes": "WP Grid Builder list: the unfiltered page shows only the 34 'Bianchi Campania'; the fetcher requests each '?_categorie_vini=<slug>' (server-side filter, distillati skipped). Cards 'NAME / year / € / price / producer / appellation / grapes'. Test 26/11: 183 rows.",
+    "lat": 40.83444,
+    "lon": 14.24017
   },
   {
     "id": "n26s_terrazza_calabritto",
@@ -8825,7 +9165,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "472",
-    "notes": "WooCommerce catalogue on terrazzacalabrittowine.it, one page per type; titles 'Producer – Wine Appellation year'. Calici, spirits and cocktail pages not fetched (Paolo). Test 26/11: 403 rows."
+    "notes": "WooCommerce catalogue on terrazzacalabrittowine.it, one page per type; titles 'Producer – Wine Appellation year'. Calici, spirits and cocktail pages not fetched (Paolo). Test 26/11: 403 rows.",
+    "lat": 40.83245,
+    "lon": 14.24095
   },
   {
     "id": "n26s_romeo_terrazza",
@@ -8840,7 +9182,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "473",
-    "notes": "Menu PDF: only the 'Beverage menu' bottles are read ('year  Appellation  Producer  Label  price €'; Krug block with producer in the heading, Magnum column). Food, glasses, beers, cocktails, spirits skipped. Exactly 40 distinct wines on 26/11 (several Krug 'Vintage' years count once): at the threshold."
+    "notes": "Menu PDF: only the 'Beverage menu' bottles are read ('year  Appellation  Producer  Label  price €'; Krug block with producer in the heading, Magnum column). Food, glasses, beers, cocktails, spirits skipped. Exactly 40 distinct wines on 26/11 (several Krug 'Vintage' years count once): at the threshold.",
+    "lat": 40.84094,
+    "lon": 14.25618
   },
   {
     "id": "n26s_nonna_tittina_mergellina",
@@ -8855,7 +9199,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "474",
-    "notes": "PDF of the Mergellina branch (the Centro Direzionale branch is not in it): blocks 'Name  € 50.00' + appellation / style / producer / DOC lines in varying order; producer = last line of the block without wine words (heuristic, ~84% of rows get one). MAGNUM pages and 'MAGNUM'/'SMALL' prices carry the format; 'CALICI' pages skipped. Spot-check 26/11: 10/12 rows right; some names keep the appellation line. Test 26/11: 227 rows, 188 distinct."
+    "notes": "PDF of the Mergellina branch (the Centro Direzionale branch is not in it): blocks 'Name  € 50.00' + appellation / style / producer / DOC lines in varying order; producer = last line of the block without wine words (heuristic, ~84% of rows get one). MAGNUM pages and 'MAGNUM'/'SMALL' prices carry the format; 'CALICI' pages skipped. Spot-check 26/11: 10/12 rows right; some names keep the appellation line. Test 26/11: 227 rows, 188 distinct.",
+    "lat": 40.8292,
+    "lon": 14.22255
   },
   {
     "id": "n26s_classico_contemporaneo",
@@ -8869,7 +9215,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "475",
-    "notes": "'Vini' tab of the menu page: 'Producer — Wine' / '\"Label\" 2019 · Region' / '45€'. Stops at 'Amari, Digestivi & Distillati' (sweet wines and vermouth sit there: skipped, Paolo). Test 26/11: 98 rows (26 bollicine, 7 Champagne, 28 bianchi, 2 rosati, 35 rossi)."
+    "notes": "'Vini' tab of the menu page: 'Producer — Wine' / '\"Label\" 2019 · Region' / '45€'. Stops at 'Amari, Digestivi & Distillati' (sweet wines and vermouth sit there: skipped, Paolo). Test 26/11: 98 rows (26 bollicine, 7 Champagne, 28 bianchi, 2 rosati, 35 rossi).",
+    "lat": 40.83309,
+    "lon": 14.243
   },
   {
     "id": "n26s_salvo_chiaia",
@@ -8883,7 +9231,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "476",
-    "notes": "Pizzeria (Michelin). EnoWeb list of the Riviera di Chiaia branch (the San Giorgio a Cremano branch is outside the area). Test 26/11: 44 rows, 42 distinct bottles."
+    "notes": "Pizzeria (Michelin). EnoWeb list of the Riviera di Chiaia branch (the San Giorgio a Cremano branch is outside the area). Test 26/11: 44 rows, 42 distinct bottles.",
+    "lat": 40.83335,
+    "lon": 14.239
   },
   {
     "id": "n26s_partage",
@@ -8897,7 +9247,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "477",
-    "notes": "'La carta dei vini' page: 'PRODUCER / Wine / grapes / 13,5% 2022 / €44,00'. The 'Vini al calice' block (wines already in the list), amari, spirits and drinks skipped (Paolo). Test 26/11: 55 rows."
+    "notes": "'La carta dei vini' page: 'PRODUCER / Wine / grapes / 13,5% 2022 / €44,00'. The 'Vini al calice' block (wines already in the list), amari, spirits and drinks skipped (Paolo). Test 26/11: 55 rows.",
+    "lat": 40.92672,
+    "lon": 14.19409
   },
   {
     "id": "n26s_colantuono",
@@ -8911,7 +9263,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "478",
-    "notes": "menu.nartigiana.it, categories VINI and CHAMPAGNE ('Producer - Wine' / description / price); no vintages. Entries without producer dropped (Nebbiolo, Syrah, Dolcetto, Negramaro, Sangue di Giuda, Franciacorta Brut, Satèn, Lirica Primitivo; Paolo) and the duplicate 'La Firma Aglianico'. Bubbles listed only by house name (Ferrari, Berlucchi, Bellavista, Mumm, Pommery) get wine 'Spumante'/'Champagne'. Test 26/11: 49 rows."
+    "notes": "menu.nartigiana.it, categories VINI and CHAMPAGNE ('Producer - Wine' / description / price); no vintages. Entries without producer dropped (Nebbiolo, Syrah, Dolcetto, Negramaro, Sangue di Giuda, Franciacorta Brut, Satèn, Lirica Primitivo; Paolo) and the duplicate 'La Firma Aglianico'. Bubbles listed only by house name (Ferrari, Berlucchi, Bellavista, Mumm, Pommery) get wine 'Spumante'/'Champagne'. Test 26/11: 49 rows.",
+    "lat": 40.8415,
+    "lon": 14.22079
   },
   {
     "id": "n26s_donna_luisella",
@@ -8925,7 +9279,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "479",
-    "notes": "menunapoli.com page (sections bollicine/bianchi/rossi/rosati, items .wc producer / .wn wine / .wp price); food, glasses, passiti (listed twice) and drinks skipped (Paolo). Only vintage: Cristal 2012. Test 26/11: 123 rows."
+    "notes": "menunapoli.com page (sections bollicine/bianchi/rossi/rosati, items .wc producer / .wn wine / .wp price); food, glasses, passiti (listed twice) and drinks skipped (Paolo). Only vintage: Cristal 2012. Test 26/11: 123 rows.",
+    "lat": 40.82843,
+    "lon": 14.24825
   },
   {
     "id": "n26s_casa_rosebery",
@@ -8939,7 +9295,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "480",
-    "notes": "Vini page 'aggiornata a Ottobre 2026': 'Wine \"Label\"' / '€ 40' / 'Producer', sections and regions. The Trento DOC Brut Millesimato without producer dropped (Paolo). Test 26/11: 167 rows."
+    "notes": "Vini page 'aggiornata a Ottobre 2026': 'Wine \"Label\"' / '€ 40' / 'Producer', sections and regions. The Trento DOC Brut Millesimato without producer dropped (Paolo). Test 26/11: 167 rows.",
+    "lat": 40.87641,
+    "lon": 14.09385
   },
   {
     "id": "n26s_ostaria_pignatelli",
@@ -8953,7 +9311,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "481",
-    "notes": "Trattoria. quickermenu 'la cantina' page (Easy Restaurant Menu items: title, description with region/producer/abv, price). 'al calice' section and the alcohol-free Steinbock skipped (Paolo). Producer from the description, else from the title in brackets; ~24% of rows have no producer (dropped from the count). No vintages. Test 26/11: 77 rows, 59 distinct."
+    "notes": "Trattoria. quickermenu 'la cantina' page (Easy Restaurant Menu items: title, description with region/producer/abv, price). 'al calice' section and the alcohol-free Steinbock skipped (Paolo). Producer from the description, else from the title in brackets; ~24% of rows have no producer (dropped from the count). No vintages. Test 26/11: 77 rows, 59 distinct.",
+    "lat": 40.83393,
+    "lon": 14.23548
   },
   {
     "id": "n26s_argenteria",
@@ -8968,7 +9328,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "494",
-    "notes": "Autumn-winter 2025 PDF 'Menu_SPIRITI': 'LA CANTINA' pages, type written vertically in the margin; 'NAME  glass|-  bottle' then 'PRODUCER, grapes - % VOL.'. Glass-only lines, grappe, amari, beers and drink list skipped (Paolo); bottle prices kept (glass price stored too when given). Test 26/11: 55 rows."
+    "notes": "Autumn-winter 2025 PDF 'Menu_SPIRITI': 'LA CANTINA' pages, type written vertically in the margin; 'NAME  glass|-  bottle' then 'PRODUCER, grapes - % VOL.'. Glass-only lines, grappe, amari, beers and drink list skipped (Paolo); bottle prices kept (glass price stored too when given). Test 26/11: 55 rows.",
+    "lat": 41.12163,
+    "lon": 16.86839
   },
   {
     "id": "n26s_gola_bistrot",
@@ -8982,7 +9344,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "495",
-    "notes": "Bistrot. 'Carta Vini 2024/2025' page, Elementor cards (wine / producer / grapes-region / price). Test 26/11: 80 rows, 72 distinct."
+    "notes": "Bistrot. 'Carta Vini 2024/2025' page, Elementor cards (wine / producer / grapes-region / price). Test 26/11: 80 rows, 72 distinct.",
+    "lat": 41.08666,
+    "lon": 16.85226
   },
   {
     "id": "n26s_vettor",
@@ -9011,7 +9375,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "497",
-    "notes": "PDF 'carta vini riva club' (no date): 'PRODUCER - WINE  price €' / 'grapes - region'. Entries without producer dropped (Paolo); producer from 'Producer (Region)' next line when the item has no dash. The separate 'La Champagnerie' PDF (9 bubbles) not imported. Test 26/11: 47 rows."
+    "notes": "PDF 'carta vini riva club' (no date): 'PRODUCER - WINE  price €' / 'grapes - region'. Entries without producer dropped (Paolo); producer from 'Producer (Region)' next line when the item has no dash. The separate 'La Champagnerie' PDF (9 bubbles) not imported. Test 26/11: 47 rows.",
+    "lat": 41.16264,
+    "lon": 16.75048
   },
   {
     "id": "n26s_the_seasons_nicolaus",
@@ -9025,7 +9391,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "498",
-    "notes": "Carta vini page of The Nicolaus Hotel: 'Wine' / 'Cantina: Producer' / grapes / '€ 19'. The five Champagnes without producer dropped (Paolo). 44 distinct wines on 26/11: just above the threshold."
+    "notes": "Carta vini page of The Nicolaus Hotel: 'Wine' / 'Cantina: Producer' / grapes / '€ 19'. The five Champagnes without producer dropped (Paolo). 44 distinct wines on 26/11: just above the threshold.",
+    "lat": 41.09877,
+    "lon": 16.85529
   },
   {
     "id": "n26s_bisteccheria_bari",
@@ -9039,7 +9407,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "499",
-    "notes": "Bari list on saporisolari.com: 'Wine 39/8€' (bottle/glass) + 'Regione: X - Cantina: Producer'; food lines inside the list and 'Bevande e analcolici' skipped (Paolo). Test 26/11: 51 rows."
+    "notes": "Bari list on saporisolari.com: 'Wine 39/8€' (bottle/glass) + 'Regione: X - Cantina: Producer'; food lines inside the list and 'Bevande e analcolici' skipped (Paolo). Test 26/11: 51 rows.",
+    "lat": 41.1628,
+    "lon": 16.74665
   },
   {
     "id": "n26s_hawaii_pescara",
@@ -9053,7 +9423,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "502",
-    "notes": "Menu page ('Menù d'estate'), block 'Carta vini Hawaii' only: 'Producer - Wine' / '€ 33' (46 wines, 27 bollicine). The MUULab terrace list on the same page is the separate source n26s_muulab_riviera. Test 26/11: 73 rows."
+    "notes": "Menu page ('Menù d'estate'), block 'Carta vini Hawaii' only: 'Producer - Wine' / '€ 33' (46 wines, 27 bollicine). The MUULab terrace list on the same page is the separate source n26s_muulab_riviera. Test 26/11: 73 rows.",
+    "lat": 42.49208,
+    "lon": 14.18724
   },
   {
     "id": "n26s_muulab_riviera",
@@ -9067,7 +9439,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "503",
-    "notes": "Same page as Hawaii Pescara, block 'Carta vini MUULab Riviera': '[Grape/area -] Wine - Producer' / '€ 40'. The three 'Coravin al calice' wines and the Hawaii list before it skipped (Paolo). Test 26/11: 153 rows."
+    "notes": "Same page as Hawaii Pescara, block 'Carta vini MUULab Riviera': '[Grape/area -] Wine - Producer' / '€ 40'. The three 'Coravin al calice' wines and the Hawaii list before it skipped (Paolo). Test 26/11: 153 rows.",
+    "lat": 42.49208,
+    "lon": 14.18724
   },
   {
     "id": "n26s_teatro_delle_carni",
@@ -9081,7 +9455,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "504",
-    "notes": "Italian menu page (the /en/ page Paolo found has the same list with 'Wine' appended to producer names): 'Cantina' tab, one line per wine in several shapes (see importer). Wine on tap, glasses and the lines without producer (Duca Minimo and other bare labels, Prosecco Rebuli) skipped (Paolo). Test 26/11: 112 rows."
+    "notes": "Italian menu page (the /en/ page Paolo found has the same list with 'Wine' appended to producer names): 'Cantina' tab, one line per wine in several shapes (see importer). Wine on tap, glasses and the lines without producer (Duca Minimo and other bare labels, Prosecco Rebuli) skipped (Paolo). Test 26/11: 112 rows.",
+    "lat": 42.46297,
+    "lon": 14.21823
   },
   {
     "id": "n26s_bar_mixer",
@@ -9095,7 +9471,9 @@
     "type": "wine bar",
     "publish": true,
     "census_n": "505",
-    "notes": "Vineria con cucina. Menu page: 'PRODUCER Wine' / price / '€' / 'grapes - Region 2023'. Dessert wines by the glass and the eleven Piedmont reds without producer dropped (Paolo). Test 26/11: 61 rows."
+    "notes": "Vineria con cucina. Menu page: 'PRODUCER Wine' / price / '€' / 'grapes - Region 2023'. Dessert wines by the glass and the eleven Piedmont reds without producer dropped (Paolo). Test 26/11: 61 rows.",
+    "lat": 42.46067,
+    "lon": 14.21442
   },
   {
     "id": "n26s_alcyone_beach_club",
@@ -9109,7 +9487,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "506",
-    "notes": "'Carta dei vini' page (lower-case list, producer lines 'producer (region)' then items 'wine (grapes)' / 'N €'; Champagne items 'champagne … (producer)' with glass and bottle price: bottle kept). Entries without producer (Vigna Gatinera, Le Vigne di Zamò 'no name'; Paolo) dropped; the wine-map image is ignored. The site (SiteGround) sometimes answers with its bot-check page instead of the list (seen 2 times out of 4 on 26/11): the importer then returns nothing and the pipeline keeps the last valid rows. Test 26/11: 143 rows."
+    "notes": "'Carta dei vini' page (lower-case list, producer lines 'producer (region)' then items 'wine (grapes)' / 'N €'; Champagne items 'champagne … (producer)' with glass and bottle price: bottle kept). Entries without producer (Vigna Gatinera, Le Vigne di Zamò 'no name'; Paolo) dropped; the wine-map image is ignored. The site (SiteGround) sometimes answers with its bot-check page instead of the list (seen 2 times out of 4 on 26/11): the importer then returns nothing and the pipeline keeps the last valid rows. Test 26/11: 143 rows.",
+    "lat": 42.47614,
+    "lon": 14.20792
   },
   {
     "id": "n26s_oishi_sushi",
@@ -9124,7 +9504,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "507",
-    "notes": "WooCommerce shop on the official site, 'Carta Vini & Birrette' sub-categories (the parent page shows only sub-category tiles; beer sub-category not fetched, Paolo). Titles 'WINE – PRODUCER (B|R|ROSATO)'; products in two sub-categories counted once. Store API resets the connection, so the HTML category pages are read. 14 titles without dash have no producer. Test 26/11: 63 rows, 49 with producer (the pipeline keeps only those for fetched shops)."
+    "notes": "WooCommerce shop on the official site, 'Carta Vini & Birrette' sub-categories (the parent page shows only sub-category tiles; beer sub-category not fetched, Paolo). Titles 'WINE – PRODUCER (B|R|ROSATO)'; products in two sub-categories counted once. Store API resets the connection, so the HTML category pages are read. 14 titles without dash have no producer. Test 26/11: 63 rows, 49 with producer (the pipeline keeps only those for fetched shops).",
+    "lat": 42.46945,
+    "lon": 14.21372
   },
   {
     "id": "n26s_la_lampara",
@@ -9153,7 +9535,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "509",
-    "notes": "Trattoria. 'La Cantina' PDF in two columns per page: producer headers 'Producer Town (Prov)' (town dropped) and items 'Wine 14%Vol. price'. Glasses and the Prosecco block without producer skipped (Paolo). Two producer headers are missing in the PDF, so a Trento DOC lands under Ruinart and a Primitivo under Massolino. Test 26/11: 82 rows."
+    "notes": "Trattoria. 'La Cantina' PDF in two columns per page: producer headers 'Producer Town (Prov)' (town dropped) and items 'Wine 14%Vol. price'. Glasses and the Prosecco block without producer skipped (Paolo). Two producer headers are missing in the PDF, so a Trento DOC lands under Ruinart and a Primitivo under Massolino. Test 26/11: 82 rows.",
+    "lat": 42.46876,
+    "lon": 14.18076
   },
   {
     "id": "n26s_da_stefano",
@@ -9168,7 +9552,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "519",
-    "notes": "July 2025 PDF: 'Wine LABEL   price' with the producer on the next line ('Producer (PROV)'); sections and regions from upper-case headings, 'Vino al calice' skipped (Paolo). Test 26/11: 90 rows."
+    "notes": "July 2025 PDF: 'Wine LABEL   price' with the producer on the next line ('Producer (PROV)'); sections and regions from upper-case headings, 'Vino al calice' skipped (Paolo). Test 26/11: 90 rows.",
+    "lat": 42.43656,
+    "lon": 14.26359
   },
   {
     "id": "n26s_cantina_villa_elena",
@@ -9196,7 +9582,10 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "521",
-    "notes": "Pizzeria. Home page 'Carta dei vini': 'Wine | 25€' then bullets '• Producer[, style] year' / grapes / abv / region. The 'Al calice' block (wines already among the bottles) and coffee/amari/spirits skipped (Paolo). Test 26/11: 92 rows."
+    "notes": "Pizzeria. Home page 'Carta dei vini': 'Wine | 25€' then bullets '• Producer[, style] year' / grapes / abv / region. The 'Al calice' block (wines already among the bottles) and coffee/amari/spirits skipped (Paolo). Test 26/11: 92 rows.",
+    "lat": 41.7746,
+    "lon": 14.12405,
+    "geo_approx": true
   },
   {
     "id": "n26s_giangi",
@@ -9212,7 +9601,10 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "522",
-    "notes": "Pizzeria. Drinks PDF 'Inverno 2026' (uploaded 11/2026), 'Carta dei vini' pages: region / PRODUCER / 'WINE  € 22,00'. Beers, glasses, spirits and '10 Vendemmie Rosso' (no producer) skipped (Paolo). The file name changes with each season: pdf_link_pattern follows the link on the site. Test 26/11: 72 rows."
+    "notes": "Pizzeria. Drinks PDF 'Inverno 2026' (uploaded 11/2026), 'Carta dei vini' pages: region / PRODUCER / 'WINE  € 22,00'. Beers, glasses, spirits and '10 Vendemmie Rosso' (no producer) skipped (Paolo). The file name changes with each season: pdf_link_pattern follows the link on the site. Test 26/11: 72 rows.",
+    "lat": 42.2577,
+    "lon": 14.3027,
+    "geo_approx": true
   },
   {
     "id": "n26s_fermenta",
@@ -9226,7 +9618,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "523",
-    "notes": "Pizzeria. 'Vini' page: items 'Wine - Producer' / 'Producer - Wine' / 'Wine , Appellation , Producer' + grapes + '€ 38'; producer = the part without appellation words (heuristic; a few reversed, e.g. 'Fausto Zazzara'/'Blauer'/'Moser' lines). Glasses, ciders and sweet wines by the glass skipped (Paolo). Test 26/11: 80 rows."
+    "notes": "Pizzeria. 'Vini' page: items 'Wine - Producer' / 'Producer - Wine' / 'Wine , Appellation , Producer' + grapes + '€ 38'; producer = the part without appellation words (heuristic; a few reversed, e.g. 'Fausto Zazzara'/'Blauer'/'Moser' lines). Glasses, ciders and sweet wines by the glass skipped (Paolo). Test 26/11: 80 rows.",
+    "lat": 42.37293,
+    "lon": 14.14353
   },
   {
     "id": "n26s_dalla_padella_alla_brace",
@@ -9240,7 +9634,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "524",
-    "notes": "'Carta dei vini' page (modified 25/11/2026): 'PRODUCER | REGION' then 'Wine 2020 12,5% CH-PN | 35 €' (Magnum/Jeroboam -> format). 'Al calice' and 'bevande' skipped; the two Leclapart listed twice counted once (Paolo). Test 26/11: 222 rows, 214 distinct."
+    "notes": "'Carta dei vini' page (modified 25/11/2026): 'PRODUCER | REGION' then 'Wine 2020 12,5% CH-PN | 35 €' (Magnum/Jeroboam -> format). 'Al calice' and 'bevande' skipped; the two Leclapart listed twice counted once (Paolo). Test 26/11: 222 rows, 214 distinct.",
+    "lat": 42.12737,
+    "lon": 14.65661
   },
   {
     "id": "n26s_materia_prima",
@@ -9255,7 +9651,10 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "525",
-    "notes": "PDF (no date): type sections, PRODUCER headers, 'Wine  year  Region  € 45,00' + grapes. Typos repaired: '20241' -> 2024; the Elena Walch 'IGT 2026  2025' keeps 2025 (Paolo). Test 26/11: 262 rows."
+    "notes": "PDF (no date): type sections, PRODUCER headers, 'Wine  year  Region  € 45,00' + grapes. Typos repaired: '20241' -> 2024; the Elena Walch 'IGT 2026  2025' keeps 2025 (Paolo). Test 26/11: 262 rows.",
+    "lat": 41.7746,
+    "lon": 14.12405,
+    "geo_approx": true
   },
   {
     "id": "n26s_ardemus",
@@ -9269,7 +9668,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "526",
-    "notes": "Wix page 'services-3': free-text lines '- Wine … Producer 14% vol. - Bottiglia 27€'; producer found by name from the houses printed in this list (ARDEMUS_PRODUCERS in the importer). Lines without a recognisable producer (five reds, Paolo, plus a few labels like Collemorino, Malverno, Lu Còri, Montecapri) dropped; only vintage: Sassicaia 2021. Test 26/11: 93 rows."
+    "notes": "Wix page 'services-3': free-text lines '- Wine … Producer 14% vol. - Bottiglia 27€'; producer found by name from the houses printed in this list (ARDEMUS_PRODUCERS in the importer). Lines without a recognisable producer (five reds, Paolo, plus a few labels like Collemorino, Malverno, Lu Còri, Montecapri) dropped; only vintage: Sassicaia 2021. Test 26/11: 93 rows.",
+    "lat": 42.50956,
+    "lon": 14.14241
   },
   {
     "id": "n26s_spontaneo",
@@ -9283,7 +9684,10 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "527",
-    "notes": "'Carta vini' page: 'PRODUCER – WINE … (grapes) _price' lines under region/type headings. 'Alla mescita', sweet wine by the glass, beers, amari, spirits and the cider skipped (Paolo). A few lines have no price (price_missing). Test 26/11: 156 rows."
+    "notes": "'Carta vini' page: 'PRODUCER – WINE … (grapes) _price' lines under region/type headings. 'Alla mescita', sweet wine by the glass, beers, amari, spirits and the cider skipped (Paolo). A few lines have no price (price_missing). Test 26/11: 156 rows.",
+    "lat": 42.0689,
+    "lon": 13.92165,
+    "geo_approx": true
   },
   {
     "id": "n26s_salsedine",
@@ -9311,7 +9715,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "529",
-    "notes": "Menu page (modified 11/11/2026): free-text names with the producer somewhere / '€ 27'; producer found by name (PEPE_PRODUCERS). The three entries without producer and the alcohol-free Riesling dropped (Paolo); Petrus kept without price ('trattativa riservata'). Test 26/11: 68 rows (the site reset the connection on later requests the same day)."
+    "notes": "Menu page (modified 11/11/2026): free-text names with the producer somewhere / '€ 27'; producer found by name (PEPE_PRODUCERS). The three entries without producer and the alcohol-free Riesling dropped (Paolo); Petrus kept without price ('trattativa riservata'). Test 26/11: 68 rows (the site reset the connection on later requests the same day).",
+    "lat": 42.66773,
+    "lon": 14.02176
   },
   {
     "id": "n26s_ribot",
@@ -9325,7 +9731,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "530",
-    "notes": "'menu-qr-vini' page (stale modification date 2021, vintages up to 2024): free-text 'Label Producer' / '€18.00' / appellation; producer found by name (RIBOT_PRODUCERS). Entries without a clear producer (Amarti sempre, BUVOLI R, Trento DOC, Crémant…) and the Gin Tonic block dropped (Paolo). Test 26/11: 77 rows, 71 distinct."
+    "notes": "'menu-qr-vini' page (stale modification date 2021, vintages up to 2024): free-text 'Label Producer' / '€18.00' / appellation; producer found by name (RIBOT_PRODUCERS). Entries without a clear producer (Amarti sempre, BUVOLI R, Trento DOC, Crémant…) and the Gin Tonic block dropped (Paolo). Test 26/11: 77 rows, 71 distinct.",
+    "lat": 42.22986,
+    "lon": 14.39767
   },
   {
     "id": "n26s_rever",
@@ -9340,7 +9748,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "531",
-    "notes": "WooCommerce list on ristorantereverwine.it (same 'Best Menu Group' platform as Terrazza Calabritto), one page per type; titles 'Wine Appellation 2019 Producer' (producer after the year/DOC mark, else tail heuristic with producer_guess). Titles fully in capitals mostly lack a producer (not counted). Out-of-stock/'Esaurito' items skipped (Paolo). Spot-check 26/11: ~8/10 producers right. Test 26/11: 307 rows, 207 with producer kept by the pipeline (shop rule), 206 distinct."
+    "notes": "WooCommerce list on ristorantereverwine.it (same 'Best Menu Group' platform as Terrazza Calabritto), one page per type; titles 'Wine Appellation 2019 Producer' (producer after the year/DOC mark, else tail heuristic with producer_guess). Titles fully in capitals mostly lack a producer (not counted). Out-of-stock/'Esaurito' items skipped (Paolo). Spot-check 26/11: ~8/10 producers right. Test 26/11: 307 rows, 207 with producer kept by the pipeline (shop rule), 206 distinct.",
+    "lat": 42.35176,
+    "lon": 13.39904
   },
   {
     "id": "n26s_essentia_pescocostanzo",
@@ -9355,7 +9765,10 @@
     "type": "ristorante",
     "publish": false,
     "census_n": "532",
-    "notes": "UNRELIABLE: PDF table 'CANTINA | NOME | VARIETA | ANNO | REGIONE | % | €' with cells wrapped over several lines and tasting notes in between; the importer rebuilds cells by x position but recovers only ~140 of ~290 wines and about a quarter of them mix name, grapes and producer (e.g. producer 'Bellavista Alma Franciacorta Brut Grand Cuvée'). Glass sections skipped. Kept unpublished until the parse is improved or the venue publishes a cleaner list."
+    "notes": "UNRELIABLE: PDF table 'CANTINA | NOME | VARIETA | ANNO | REGIONE | % | €' with cells wrapped over several lines and tasting notes in between; the importer rebuilds cells by x position but recovers only ~140 of ~290 wines and about a quarter of them mix name, grapes and producer (e.g. producer 'Bellavista Alma Franciacorta Brut Grand Cuvée'). Glass sections skipped. Kept unpublished until the parse is improved or the venue publishes a cleaner list.",
+    "lat": 41.9181,
+    "lon": 14.06345,
+    "geo_approx": true
   },
   {
     "id": "n26s_castello_aragona",
@@ -9371,7 +9784,9 @@
     "type": "ristorante",
     "publish": false,
     "census_n": "533",
-    "notes": "UNRELIABLE: PDF 'settembre-ottobre' (uploaded 11/2026) 'Label Producer  2025  12,50°  20,00 €' with the producer sometimes first, sometimes last and no separator; the importer learns producers from repetitions but ~30% of rows are split wrongly (e.g. 'Malandrino Cataldi Madonna' as producer) and the type headings are not reliable (238 rows). Kept unpublished."
+    "notes": "UNRELIABLE: PDF 'settembre-ottobre' (uploaded 11/2026) 'Label Producer  2025  12,50°  20,00 €' with the producer sometimes first, sometimes last and no separator; the importer learns producers from repetitions but ~30% of rows are split wrongly (e.g. 'Malandrino Cataldi Madonna' as producer) and the type headings are not reliable (238 rows). Kept unpublished.",
+    "lat": 42.10521,
+    "lon": 14.70618
   },
   {
     "id": "n26s_da_micchele",
@@ -9385,7 +9800,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "534",
-    "notes": "menu.damicchele.it: sections ('Bianchi d'Abruzzo' / '16 vini'), items 'Producer' / 'Wine · Appellation' / '18 euro'. The 'Al calice' section (7 wines) skipped (Paolo). Test 26/11: 91 rows."
+    "notes": "menu.damicchele.it: sections ('Bianchi d'Abruzzo' / '16 vini'), items 'Producer' / 'Wine · Appellation' / '18 euro'. The 'Al calice' section (7 wines) skipped (Paolo). Test 26/11: 91 rows.",
+    "lat": 42.14878,
+    "lon": 14.71381
   },
   {
     "id": "n26s_il_timo",
@@ -9399,7 +9816,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "535",
-    "notes": "'Carta dei vini' page (05/2025): producer headers 'Producer,' + 'zONA: (…)', items 'LABEL - Appellation - 17€'; bubbles name the producer in the item. 'Esaurito' wines skipped (Paolo: Vigna Vetum Terzini); Comte de Montaigne kept as 'Champagne'. No vintages. 43 distinct wines on 26/11: just above the threshold."
+    "notes": "'Carta dei vini' page (05/2025): producer headers 'Producer,' + 'zONA: (…)', items 'LABEL - Appellation - 17€'; bubbles name the producer in the item. 'Esaurito' wines skipped (Paolo: Vigna Vetum Terzini); Comte de Montaigne kept as 'Champagne'. No vintages. 43 distinct wines on 26/11: just above the threshold.",
+    "lat": 42.10486,
+    "lon": 13.34809
   },
   {
     "id": "n26s_hostaria_del_pavone",
@@ -9414,7 +9833,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "536",
-    "notes": "PDF uploaded 06/2025 (~1,500 bottles, ends 'to be continued'; the type is shown only by colour, so sections are regions): 'PRODUCER (Town - Area)' headers, name line, grape / 'sboccatura' lines, price alone on a line; '1,5 l' / '3 l' / '6 l' formats. The site (SiteGround) sometimes answers with its bot-check page instead of the PDF (2 of 4 requests on 26/11): no rows that day, last valid rows kept. Test 26/11: 1,401 rows, 1,238 distinct."
+    "notes": "PDF uploaded 06/2025 (~1,500 bottles, ends 'to be continued'; the type is shown only by colour, so sections are regions): 'PRODUCER (Town - Area)' headers, name line, grape / 'sboccatura' lines, price alone on a line; '1,5 l' / '3 l' / '6 l' formats. The site (SiteGround) sometimes answers with its bot-check page instead of the PDF (2 of 4 requests on 26/11): no rows that day, last valid rows kept. Test 26/11: 1,401 rows, 1,238 distinct.",
+    "lat": 42.1124,
+    "lon": 14.71032
   },
   {
     "id": "n26s_aprudia",
@@ -9430,7 +9851,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "537",
-    "notes": "PDF uploaded 10/2026: 'year [(macerato|rosé)]  Producer  Wine [50cl]  price'. The opening 'La Selezione di Aprudia' page repeats wines listed later and is skipped (Paolo: import once). Test 26/11: 280 rows, 245 distinct."
+    "notes": "PDF uploaded 10/2026: 'year [(macerato|rosé)]  Producer  Wine [50cl]  price'. The opening 'La Selezione di Aprudia' page repeats wines listed later and is skipped (Paolo: import once). Test 26/11: 280 rows, 245 distinct.",
+    "lat": 42.75092,
+    "lon": 13.95778
   },
   {
     "id": "n26s_conchiglia_doro",
@@ -9488,7 +9911,10 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "541",
-    "notes": "WooCommerce catalogue (cantina.langolodabruzzo.com, 52 pages, ~80 s at 1.5 s per page): producer = product tag ('product_tag-<slug>') taken out of the title; category from product_cat (29 dessert and 4 fortified wines kept). Vintages mostly only in image names (not read). Test 26/11: 776 rows, 763 distinct."
+    "notes": "WooCommerce catalogue (cantina.langolodabruzzo.com, 52 pages, ~80 s at 1.5 s per page): producer = product tag ('product_tag-<slug>') taken out of the title; category from product_cat (29 dessert and 4 fortified wines kept). Vintages mostly only in image names (not read). Test 26/11: 776 rows, 763 distinct.",
+    "lat": 42.1229,
+    "lon": 13.11195,
+    "geo_approx": true
   },
   {
     "id": "n26s_ristorante_carmine",
@@ -9503,7 +9929,9 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "542",
-    "notes": "'carta aggiornata' PDF (no date, no venue name): 'Producer | Town' headers, 'Wine … vol.12%   30,00 €' items, Abruzzo split by province. The opening glasses/sfusi block, spirits and beers skipped (Paolo). Test 26/11: 319 rows."
+    "notes": "'carta aggiornata' PDF (no date, no venue name): 'Producer | Town' headers, 'Wine … vol.12%   30,00 €' items, Abruzzo split by province. The opening glasses/sfusi block, spirits and beers skipped (Paolo). Test 26/11: 319 rows.",
+    "lat": 42.42868,
+    "lon": 14.02457
   },
   {
     "id": "n26s_palaegade",
@@ -9520,7 +9948,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "553",
-    "notes": "The Formel B page Paolo found and palaegade.dk/wine embed a 'vinkort' widget whose JSON ('<worker>/api/wines/palaegade', updated 19/11/2026) is read by the fetcher: 'Producer \"Cuvée\", grapes, style, place', bottle and glass price (bottle kept). 'Vin på glas' and alcohol-free skipped; 'Magnums' kept as 1.5 l rows (Paolo: large formats repeat wines of the list, they do not change the count). Test 26/11: 1,121 rows, 802 distinct."
+    "notes": "The Formel B page Paolo found and palaegade.dk/wine embed a 'vinkort' widget whose JSON ('<worker>/api/wines/palaegade', updated 19/11/2026) is read by the fetcher: 'Producer \"Cuvée\", grapes, style, place', bottle and glass price (bottle kept). 'Vin på glas' and alcohol-free skipped; 'Magnums' kept as 1.5 l rows (Paolo: large formats repeat wines of the list, they do not change the count). Test 26/11: 1,121 rows, 802 distinct.",
+    "lat": 55.68232,
+    "lon": 12.58646
   },
   {
     "id": "n26s_restaurant_puk",
@@ -9537,7 +9967,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "554",
-    "notes": "PDF of 09/08/2026: 'year  Grape, Wine, Producer, Region, Country  [cl]  glass / bottle'; producer = part before the places (or the Château in Bordeaux lines); bottle price kept. 'Vine på glas', alcohol-free and repeated wines skipped (Paolo). ~85% producers right on spot-check (a few Burgundy 'Clos …' lines take the climat). Test 26/11: 222 rows, 205 distinct."
+    "notes": "PDF of 09/08/2026: 'year  Grape, Wine, Producer, Region, Country  [cl]  glass / bottle'; producer = part before the places (or the Château in Bordeaux lines); bottle price kept. 'Vine på glas', alcohol-free and repeated wines skipped (Paolo). ~85% producers right on spot-check (a few Burgundy 'Clos …' lines take the climat). Test 26/11: 222 rows, 205 distinct.",
+    "lat": 55.67619,
+    "lon": 12.57401
   },
   {
     "id": "n26s_bistro_royal",
@@ -9554,7 +9986,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "555",
-    "notes": "January 2026 PDF (Madklubben CMS): 'year  Wine  Producer  Area  price'. Test 26/11: 227 rows, 206 distinct."
+    "notes": "January 2026 PDF (Madklubben CMS): 'year  Wine  Producer  Area  price'. Test 26/11: 227 rows, 206 distinct.",
+    "lat": 55.68133,
+    "lon": 12.58499
   },
   {
     "id": "n26s_enomania",
@@ -9571,7 +10005,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "562",
-    "notes": "PDF of 30/09/2026 (http only), 40+ pages: Burgundy/Piedmont by village > 1er/Grand Cru > climat > 'year Producer'; the wine name is rebuilt from the headings. A few Tuscan entries (producer as heading) get the wine as producer. Test 26/11: 1,960 rows, 1,004 distinct."
+    "notes": "PDF of 30/09/2026 (http only), 40+ pages: Burgundy/Piedmont by village > 1er/Grand Cru > climat > 'year Producer'; the wine name is rebuilt from the headings. A few Tuscan entries (producer as heading) get the wine as producer. Test 26/11: 1,960 rows, 1,004 distinct.",
+    "lat": 55.67539,
+    "lon": 12.56681
   },
   {
     "id": "n26s_juuls_vaernedamsvej",
@@ -9604,7 +10040,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "565",
-    "notes": "September 2026 PDF: only the 'WINE BY BOTTLE' part ('year Wine, Producer, Region, Country.....price', some with ' - '); glasses and drinks before it skipped (Paolo). Test 26/11: 140 rows, 131 distinct."
+    "notes": "September 2026 PDF: only the 'WINE BY BOTTLE' part ('year Wine, Producer, Region, Country.....price', some with ' - '); glasses and drinks before it skipped (Paolo). Test 26/11: 140 rows, 131 distinct.",
+    "lat": 55.67879,
+    "lon": 12.58147
   },
   {
     "id": "n26s_restaurant_polly",
@@ -9621,7 +10059,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "566",
-    "notes": "October 2026 PDF: 'year  WINE  PRODUCER  GRAPES  REGION, COUNTRY  [glass]  bottle'; bottle price kept (Paolo). 55 distinct wines on 26/11."
+    "notes": "October 2026 PDF: 'year  WINE  PRODUCER  GRAPES  REGION, COUNTRY  [glass]  bottle'; bottle price kept (Paolo). 55 distinct wines on 26/11.",
+    "lat": 55.67467,
+    "lon": 12.56027
   },
   {
     "id": "n26s_koefoed",
@@ -9637,7 +10077,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "567",
-    "notes": "'vin' page (modified 06/11/2026): 'year Wine – Producer' / '1200,-'; Rare Bordeaux entries with only the château name use it as producer. Test 26/11: 137 rows."
+    "notes": "'vin' page (modified 06/11/2026): 'year Wine – Producer' / '1200,-'; Rare Bordeaux entries with only the château name use it as producer. Test 26/11: 137 rows.",
+    "lat": 55.68288,
+    "lon": 12.58556
   },
   {
     "id": "n26s_barabba",
@@ -9655,7 +10097,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "568",
-    "notes": "Squarespace PDF 'WL 21.11' (renamed with each update: pdf_link_pattern follows the link on barabba.dk): 'year  Producer Wine - Grape  price'; producer learnt from repeated names (~80% right on spot-check, e.g. 'Deboutbertin Baliverne' is split wrongly). 37,5/50/100/150 cl are separate rows; typo vintages (2219, 22-19) give no vintage. Test 26/11: 215 rows, 208 distinct."
+    "notes": "Squarespace PDF 'WL 21.11' (renamed with each update: pdf_link_pattern follows the link on barabba.dk): 'year  Producer Wine - Grape  price'; producer learnt from repeated names (~80% right on spot-check, e.g. 'Deboutbertin Baliverne' is split wrongly). 37,5/50/100/150 cl are separate rows; typo vintages (2219, 22-19) give no vintage. Test 26/11: 215 rows, 208 distinct.",
+    "lat": 55.68256,
+    "lon": 12.58645
   },
   {
     "id": "n26s_gorilla",
@@ -9671,7 +10115,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "569",
-    "notes": "'vine' page: 'year Wine - Producer - Region' / price, sections incl. magnums; the six Muri alcohol-free drinks skipped (Paolo). Test 26/11: 149 rows, 123 distinct."
+    "notes": "'vine' page: 'year Wine - Producer - Region' / price, sections incl. magnums; the six Muri alcohol-free drinks skipped (Paolo). Test 26/11: 149 rows, 123 distinct.",
+    "lat": 55.66771,
+    "lon": 12.56112
   },
   {
     "id": "n26s_grim",
@@ -9688,7 +10134,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "570",
-    "notes": "PDF without date: 'year  Producer, Wine / Producer “Vineyard” …  price' (producer before the first comma or quote, else learnt); glasses and the 3/5-glass wine menus skipped (Paolo). Test 26/11: 227 rows, 205 distinct."
+    "notes": "PDF without date: 'year  Producer, Wine / Producer “Vineyard” …  price' (producer before the first comma or quote, else learnt); glasses and the 3/5-glass wine menus skipped (Paolo). Test 26/11: 227 rows, 205 distinct.",
+    "lat": 55.69469,
+    "lon": 12.5707
   },
   {
     "id": "n26s_pate_pate",
@@ -9723,7 +10171,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "572",
-    "notes": "'Winelist Autumn' PDF (uploaded 24/11/2026; the old 09_NOV_2022.pdf linked on the same page is not used): 'year  Wine  Producer  Area · Country  price'. Glasses, beers and cider skipped (Paolo). Test 26/11: 526 rows, 479 distinct."
+    "notes": "'Winelist Autumn' PDF (uploaded 24/11/2026; the old 09_NOV_2022.pdf linked on the same page is not used): 'year  Wine  Producer  Area · Country  price'. Glasses, beers and cider skipped (Paolo). Test 26/11: 526 rows, 479 distinct.",
+    "lat": 55.67761,
+    "lon": 12.58209
   },
   {
     "id": "n26s_marv_og_ben",
@@ -9741,7 +10191,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "573",
-    "notes": "'Vinkort November 2026' PDF: 'year  Wine  Producer  Area  [1,5 L]  price'; the four alcohol-free drinks skipped (Paolo). Test 26/11: 418 rows."
+    "notes": "'Vinkort November 2026' PDF: 'year  Wine  Producer  Area  [1,5 L]  price'; the four alcohol-free drinks skipped (Paolo). Test 26/11: 418 rows.",
+    "lat": 55.6773,
+    "lon": 12.57694
   },
   {
     "id": "n26s_grimal",
@@ -9758,7 +10210,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "574",
-    "notes": "PDF 'winelist 30-10-26': 'year  Wine  Grape  Producer  Region  price', one line per wine. Test 26/11: 202 rows."
+    "notes": "PDF 'winelist 30-10-26': 'year  Wine  Grape  Producer  Region  price', one line per wine. Test 26/11: 202 rows.",
+    "lat": 55.66826,
+    "lon": 12.54976
   },
   {
     "id": "n26s_silberbauers_bistro",
@@ -9775,7 +10229,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "575",
-    "notes": "Bistrot (Bib Gourmand 2026). PDF without date: 'Producer  Cuvée  year  Grapes  price,-'. Test 26/11: 544 rows, 532 distinct."
+    "notes": "Bistrot (Bib Gourmand 2026). PDF without date: 'Producer  Cuvée  year  Grapes  price,-'. Test 26/11: 544 rows, 532 distinct.",
+    "lat": 55.69327,
+    "lon": 12.54343
   },
   {
     "id": "n26s_la_buca",
@@ -9792,7 +10248,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "576",
-    "notes": "36-page PDF uploaded 09/2026 (http): 'year  Wine (grapes)  PRODUCER, Region  1.230,-'. Glasses and spirits skipped (Paolo); a few entries without producer (Paolo) are not counted. Test 26/11: 363 rows, 274 distinct."
+    "notes": "36-page PDF uploaded 09/2026 (http): 'year  Wine (grapes)  PRODUCER, Region  1.230,-'. Glasses and spirits skipped (Paolo); a few entries without producer (Paolo) are not counted. Test 26/11: 363 rows, 274 distinct.",
+    "lat": 55.69333,
+    "lon": 12.51161
   },
   {
     "id": "n26s_the_pescatarian",
@@ -9809,7 +10267,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "577",
-    "notes": "'Wine list november' PDF (22/11/2026): 'year  Wine  Producer  price'; cocktails and alcohol-free skipped (Paolo). Test 26/11: 310 rows, 253 distinct."
+    "notes": "'Wine list november' PDF (22/11/2026): 'year  Wine  Producer  price'; cocktails and alcohol-free skipped (Paolo). Test 26/11: 310 rows, 253 distinct.",
+    "lat": 55.68783,
+    "lon": 12.59614
   },
   {
     "id": "n26s_lumskebugten",
@@ -9826,7 +10286,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "578",
-    "notes": "'Vinkort aug-26' PDF: 'year  Wine  Producer  [150 cl]  1.350,-' (half bottles and 150 cl as separate rows); the glass section skipped (Paolo). ~27% of lines carry no producer column (not counted). Test 26/11: 273 rows, 175 distinct."
+    "notes": "'Vinkort aug-26' PDF: 'year  Wine  Producer  [150 cl]  1.350,-' (half bottles and 150 cl as separate rows); the glass section skipped (Paolo). ~27% of lines carry no producer column (not counted). Test 26/11: 273 rows, 175 distinct.",
+    "lat": 55.68834,
+    "lon": 12.598
   },
   {
     "id": "n26s_anton",
@@ -9843,7 +10305,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "579",
-    "notes": "PDF uploaded 23/10/2026 ('2024' in the file name is the list title): 'year  Wine  Producer  price' by village; the first 17 glasses and 6 alcohol-free drinks skipped; the long list under a stray 'wines by the glass' title has bottle prices and is kept (Paolo). Test 26/11: 379 rows, 297 distinct."
+    "notes": "PDF uploaded 23/10/2026 ('2024' in the file name is the list title): 'year  Wine  Producer  price' by village; the first 17 glasses and 6 alcohol-free drinks skipped; the long list under a stray 'wines by the glass' title has bottle prices and is kept (Paolo). Test 26/11: 379 rows, 297 distinct.",
+    "lat": 55.68099,
+    "lon": 12.58794
   },
   {
     "id": "n26s_esmee",
@@ -9859,7 +10323,9 @@
     "country": "DK",
     "publish": true,
     "census_n": "580",
-    "notes": "Menu page, 'WINE' block: 'year, Wine, area, Producer' / 'glass/bottle' (bottle kept); the two alcohol-free drinks skipped and the 2021 PDF linked on the page not used (Paolo). 51 distinct wines on 26/11."
+    "notes": "Menu page, 'WINE' block: 'year, Wine, area, Producer' / 'glass/bottle' (bottle kept); the two alcohol-free drinks skipped and the 2021 PDF linked on the page not used (Paolo). 51 distinct wines on 26/11.",
+    "lat": 55.68128,
+    "lon": 12.58631
   },
   {
     "id": "n26s_baest",
@@ -9876,6 +10342,8 @@
     "country": "DK",
     "publish": true,
     "census_n": "581",
-    "notes": "Pizzeria. PDF of 04/2026: 'Producer – Town, Area' headers, 'year  Wine  Grape  kr 1'100' items; the broken g glyph (Ā) repaired; items whose price wraps to another line are lost (~10%). The 'recommended' extract is not imported (Paolo). Test 26/11: 582 rows, 386 distinct."
+    "notes": "Pizzeria. PDF of 04/2026: 'Producer – Town, Area' headers, 'year  Wine  Grape  kr 1'100' items; the broken g glyph (Ā) repaired; items whose price wraps to another line are lost (~10%). The 'recommended' extract is not imported (Paolo). Test 26/11: 582 rows, 386 distinct.",
+    "lat": 55.69241,
+    "lon": 12.55625
   }
 ]
