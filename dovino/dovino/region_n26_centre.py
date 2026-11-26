@@ -1937,7 +1937,385 @@ def n26c_daburde(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+
+
+# ==========================================================================
+# Bologna
+# ==========================================================================
+def n26c_dame(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Trattoria Da Me (spring 2026 file, Paolo): 'NAME   25€' / 'Method -
+    PRODUCER, VILLAGE (BO)' (or 'PRODUCER') / 'GRAPES - descriptors'.
+    Indented lines 'NAME 2017   60€' are further vintages of the producer
+    above. Italian half only (the English 'WINE LIST' repeats it); passiti
+    and spirits (priced by the glass) are skipped (Paolo)."""
+    lines = [l for l in _pdf_lines(raw) if l.strip()]
+    end = next((i for i, l in enumerate(lines) if l.strip() == "WINE LIST"), len(lines))
+    lines = lines[:end]
+    item = re.compile(r"^(?P<body>\S.*?\S)\s{2,}(?P<price>\d{1,4})\s*€$")
+    rows, section, last_prod, region = [], "?", None, None
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if re.search(r"(?i)prezzo al (?:calice|bicchiere)", s):
+            break
+        m = item.match(s)
+        if not m:
+            if len(s) < 40 and not re.search(r"\d", s) and re.match(r"(?i)bollicine|bianchi|rossi|rosati|ros[ée]|"
+                                                                      r"orange|macerati|champagne|vini", s):
+                section = s.title()
+            continue
+        indent = len(line) - len(line.lstrip())
+        nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
+        if indent >= 4 or item.match(nxt):
+            producer = last_prod
+        else:
+            p = nxt.rsplit(" - ", 1)[1] if " - " in nxt else nxt
+            p = re.sub(r",\s*[^,]*\([A-Z]{2}\)\s*$|\s*\([A-Z]{2}\)\s*$", "", p).strip()
+            producer = _titlecase(p) if p else None
+            last_prod = producer
+        body = m.group("body")
+        rows.append(_mk(venue_id, section, body.title() if _upper(body) else body, producer, f"{s} | {nxt}",
+                        _price(m.group("price")), fmt=_fmt_of(body)))
+    return rows
+
+
+BENTI_ITEM = re.compile(rf"^(?P<body>\S.*?)\s{{2,}}(?P<year>{YEAR}|-)?\s+(?:(?P<fmt>MAGNUM|JEROBOAM|DOPPIO MAGNUM|"
+                         r"MATHUSALEM|1[.,]5\s*L|3\s*L|375\s*ml|500\s*ml)\s+)?(?P<price>\d{1,4})$")
+
+
+def n26c_bentivoglio(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Cantina Bentivoglio (June 2026): '"LABEL"   PRODUCER   2021   [MAGNUM]
+    220' with the appellation on the next line (prefixed to the label).
+    'ÚÚ' or an empty producer column = same producer as above; a producer
+    wrapped onto the appellation line is joined. Half bottles (first pages)
+    get 375 ml."""
+    lines = [l for l in _pdf_lines(raw) if l.strip()]
+    rows, section, last_prod, half = [], "?", None, False
+    for i, line in enumerate(lines):
+        s = line.strip()
+        if re.search(r"(?i)^mezze bottiglie 375", s) and i > 5:
+            half = True
+            continue
+        m = BENTI_ITEM.match(s)
+        if m and not m.group("year") and not m.group("fmt"):
+            m = None
+        if not m:
+            if len(s) < 40 and not re.search(r"\d", s) and (len(line) - len(line.lstrip())) == 0:
+                if re.match(r"(?i)bollicine|vini |champagne|metodo|spumanti|rossi|bianchi|rosati|dolci|passiti|"
+                            r"grandi formati|magnum", s):
+                    section, half = s, False if re.match(r"(?i)bollicine|vini ", s) else half
+            continue
+        f = _fields(m.group("body"))
+        label = f[0][1]
+        prod = " ".join(t for _, t in f[1:]).strip()
+        if not prod or "ÚÚ" in prod or re.fullmatch(r"[Úú\s]+", prod):
+            prod = last_prod
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        app = None
+        if nxt.strip() and not BENTI_ITEM.match(nxt.strip()):
+            nf = _fields(nxt)
+            if nf and nf[0][0] >= 1 and nf[0][0] < 12:
+                app = nf[0][1]
+                if len(nf) > 1 and prod and prod == " ".join(t for _, t in f[1:]).strip():
+                    prod = f"{prod} {nf[1][1]}"           # 'FEUDI DI' / 'SAN GREGORIO'
+        last_prod = prod
+        name = label.strip('"“”').title() if _upper(label) else label
+        wine = clean_space(f"{app} {name}") if app and app.split()[0].lower() not in name.lower() else name
+        y = m.group("year") or "-"
+        rows.append(_mk(venue_id, section.title(), f"{wine} {y}" if y != "-" else wine, _titlecase(prod), f"{s} | {nxt.strip()}",
+                        _price(m.group("price")),
+                        fmt=_fmt_of(m.group("fmt") or "") or (500 if re.match(r"500", m.group("fmt") or "") else None)
+                        or (375 if half else 750)))
+    return rows
+
+
+def n26c_garganelli(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Ristorante Garganelli (Savoia Hotel Regency): wine list at the end of
+    the menu PDF (from 'La nostra carta dei vini'): region line underlined,
+    'Producer' line, then '“Label” Appellation   €. 25,00' lines. Champagne
+    lines 'Producer Cuvée   €. 70,00' (producer guessed). Half bottles
+    0,375 l; food pages and passiti by the glass skipped."""
+    lines = _pdf_lines(raw)
+    start = next((i for i, l in enumerate(lines) if "carta dei vini" in l.lower()), 0)
+    items, section, producer = [], "?", None
+    for i, line in enumerate(lines[start:], start):
+        s = line.strip()
+        if not s or PAGE_NO.match(s) or set(s) <= set("_ "):
+            continue
+        m = re.match(r"^(?P<body>.*?\S)\s*€\.?\s*(?P<price>\d{1,4}(?:[.,]\d{2})?)\s*$", s)
+        nxt = next((l.strip() for l in lines[i + 1:i + 3] if l.strip()), "")
+        if not m:
+            if set(nxt) <= set("_ ") and nxt:
+                producer = None                       # region line (underlined below)
+            elif (len(line) - len(line.lstrip()) >= 15 or re.match(r"(?i)vini |spumanti|champagne|piccoli formati", s)) \
+                    and len(s) < 60:
+                section, producer = s, None
+            elif len(s) < 60 and not re.search(r"\d", s):
+                producer = s
+            continue
+        if re.search(r"(?i)calice|bicchiere", section):
+            continue
+        items.append((section, producer, m.group("body"), m.group("price"), s))
+    sp = ProducerSplitter([b for _, p, b, _, _ in items if not p])
+    rows = []
+    for section, producer, body, price, s in items:
+        guessed = False
+        if not producer:
+            body, producer, guessed = sp.split(body)
+        producer = re.sub(r"(?i)^(?:azienda (?:agricola|vinicola)|società agricola|cantine?)\s+", "", producer or "")
+        producer = re.split(r"\s+[–-]\s+", producer)[0] or None
+        rows.append(_mk(venue_id, section, body, producer, s, _price(price),
+                        fmt=375 if "0,375" in section or "0,375" in section.replace(" ", "") else _fmt_of(body),
+                        guessed=guessed))
+    return rows
+
+
+def n26c_casamerlo(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Casa Merlò: 'Producer   Village' header lines, then 'Wine 2015
+    [Magnum 1.5 lt]   Grapes   €  280'. Many magnums and several vintages
+    of the same wine (one row each)."""
+    rows, producer, section = [], None, "?"
+    for line in _pdf_lines(raw):
+        s = line.strip()
+        if not s or PAGE_NO.match(s):
+            continue
+        m = re.match(r"^(?P<body>.*?\S)\s+€\s*(?P<price>\d{1,5}(?:[.,]\d{2})?)$", s)
+        f = _fields(m.group("body") if m else line)
+        if not m:
+            indent = len(line) - len(line.lstrip())
+            if indent >= 15 and len(f) == 1:
+                section, producer = f[0][1], None
+            elif len(f) == 2 and f[0][0] < 3 and not re.search(r"\d", f[0][1]):
+                producer = f[0][1]
+            continue
+        if not producer or re.search(r"(?i)calice|bicchiere", section):
+            continue
+        wine = _short_years(f[0][1])
+        grapes = " ".join(t for _, t in f[1:]) or None
+        rows.append(_mk(venue_id, section, wine, producer, s, _price(m.group("price")), grapes=grapes,
+                        fmt=_fmt_of(wine)))
+    return rows
+
+
+def n26c_gianni(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Trattoria Gianni: one HTML table 'Wine ’24 Producer | euro 20'; the
+    producer follows the vintage (else learnt/guessed from the end of the
+    line). Glass and by-the-glass rows are skipped (Paolo); a wine repeated
+    in half bottle counts once in the pipeline (same name + producer)."""
+    soup = _soup(raw)
+    items, section, skip = [], "?", False
+    for tr in soup.select("table tr"):
+        cells = [clean_space(td.get_text(" ")) for td in tr.find_all(["td", "th"])]
+        if not cells or not cells[0]:
+            continue
+        name, price = cells[0], (cells[1] if len(cells) > 1 else "")
+        mp = re.search(r"(\d{1,4}(?:[.,]\d{2})?)", price)
+        if not mp:
+            section, skip = name, bool(GLASS_RX.search(name) or _skip(name))
+            continue
+        if skip or GLASS_RX.search(name):
+            continue
+        items.append((section, name, mp.group(1)))
+    tail = TailSplitter([re.split(r"[’'‘]\s?\d{2}\b", n)[-1] for _, n, _ in items])
+    rows = []
+    for section, name, price in items:
+        n = _short_years(re.sub(r"[‘']\s?(\d{2})\b", r"’\1", name))
+        my = re.search(rf"\b{YEAR}\b", n)
+        guessed = False
+        if my and my.end() < len(n) - 2:
+            wine, producer = n[:my.end()], n[my.end():].strip()
+        else:
+            wine, producer, guessed = tail.split(n)
+        rows.append(_mk(venue_id, section, wine, producer, f"{name} | {price}", _price(price),
+                        fmt=375 if "0,375" in section else _fmt_of(name), guessed=guessed))
+    return rows
+
+
+def n26c_reno(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Antica Trattoria del Reno (Nov 2026): 'Producer (Village)' then its
+    wines 'Wine – Label 2024 €26'. Read with pdftotext -raw (the layout text
+    overlaps); repeated blocks are imported once. Craft beers skipped
+    (Paolo)."""
+    from .shops import _pdf_text
+    rows, seen, section, producer, skip = [], set(), "?", None, False
+    for l in _pdf_text(raw, "raw").splitlines():
+        s = clean_space(ZW_RX.sub("", l))
+        if not s or PAGE_NO.match(s):
+            continue
+        m = re.match(r"^(?P<body>.*?\S)\s*€\s*(?P<price>\d{1,4}(?:[.,]\d{2})?)$", s)
+        if not m:
+            if _upper(s) and not re.search(r"\d", s):
+                section, producer, skip = s.title(), None, bool(_skip(s) or _is_glass(s))
+            elif not re.search(r"%\s*\w+\)$|^\d", s) and len(s) < 60:
+                producer = re.sub(r"\s*\([^)]*\)\s*$", "", s).split(" – ")[0].strip()
+            continue
+        if skip or not producer:
+            continue
+        key = (m.group("body").lower(), producer.lower(), m.group("price"))
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(_mk(venue_id, section, m.group("body"), producer, f"{producer} | {s}", _price(m.group("price")),
+                        fmt=_fmt_of(m.group("body"))))
+    return rows
+
+
+FABB_ITEM = re.compile(r"^(?P<wine>.*?\S)\s{2,}(?P<abv>\d{1,2}(?:[.,]\d)?\s?%)\s+(?:(?:Bio|BIO)\s+)?(?P<prod>\S.*?)\s{2,}"
+                       r"€\s*(?P<price>\d{1,4}(?:[.,]\d{2})?)\s*$")
+
+
+def n26c_fabbreria(venue_id: str, raw: bytes) -> list[WineRow]:
+    """La Fabbreria: 'Wine ‘23 Doc   13%   [Bio]   Producer   € 30' with the
+    grapes and the village below. Farm beers, 'Dal bar' and spirits are
+    skipped (Paolo)."""
+    rows, section, skip = [], "?", False
+    for line in _pdf_lines(raw):
+        s = line.strip()
+        if not s or PAGE_NO.match(s):
+            continue
+        m = FABB_ITEM.match(s)
+        if not m:
+            if "€" not in s and len(s) < 60 and (len(line) - len(line.lstrip())) >= 15 and not re.search(r"\d", s):
+                if re.search(r"(?i)birr|dal bar|distillat|grapp|liquor|amari|cocktail|analcol", s):
+                    skip = True
+                elif re.match(r"(?i)bianchi|rossi|rosati|bollicine|champagne|vini|mondo|passiti|dolci|mezze|orange|macerat", s):
+                    section, skip = s, False
+            continue
+        if skip:
+            continue
+        wine = _short_years(re.sub(r"[‘']\s?(\d{2})\b", r"’\1", m.group("wine")))
+        rows.append(_mk(venue_id, section, wine, m.group("prod"), s, _price(m.group("price")),
+                        fmt=375 if re.search(r"(?i)mezz", section) else _fmt_of(wine)))
+    return rows
+
+
+def n26c_ilposto(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Il Posto (Bologna): five WordPress pages (fetcher n26c_pages: 'La
+    nostra selezione', 'Champagne e bollicine', 'Vini bianchi', 'Vini rossi e
+    rosati', 'Vini esteri e altri formati'), entries 'Producer Wine 2023' /
+    'grapes' / '44 €'. Producer split from the name with ProducerSplitter
+    (learnt from repeated prefixes, else guessed). Repeats across pages are
+    imported once."""
+    from .region_extra import _html_lines
+    from .shops import _pages as _blob_pages
+    items, seen = [], set()
+    for _, html in _blob_pages(raw):
+        lines = _html_lines(html)
+        section, block = "?", []
+        for l in lines:
+            m = re.fullmatch(r"(\d{1,4}(?:[.,]\d{2})?)\s*€", l)
+            if m:
+                if block:
+                    key = (block[0], m.group(1))
+                    if key not in seen:
+                        seen.add(key)
+                        items.append((section, block[0], block[1] if len(block) > 1 else None, m.group(1)))
+                block = []
+                continue
+            if _upper(l) and len(l) < 50:
+                section, block = l.title(), []
+                continue
+            block.append(l)
+            if len(block) > 3:
+                block = block[-2:]
+    sp = ProducerSplitter([b for _, b, _, _ in items])
+    rows = []
+    for section, name, grapes, price in items:
+        if _skip(section) or _is_glass(section):
+            continue
+        wine, producer, guessed = sp.split(name)
+        rows.append(_mk(venue_id, section, wine, producer, f"{name} | {grapes or ''} | {price} €", _price(price),
+                        grapes=grapes, fmt=_fmt_of(name), guessed=guessed))
+    return rows
+
+
+def n26c_boccone(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Il Boccone del Prete, 'La cantina' page: 'Producer' / 'Village' (or
+    '[Appellation]') / 'Wine 12,5%' / '[grapes]' / '2012' / '€ 820'; further
+    wines of the same producer start at the wine line. Headings such as
+    'Champagne [AOC]' or '… [Grandi Formati 1,5L]' set the section (and the
+    format)."""
+    from .region_extra import _html_lines
+    lines = _html_lines(raw)
+    start = next((i for i, l in enumerate(lines) if l.startswith("Ogni calice racconta")), 0)
+    lines = lines[start + 1:]
+    head_rx = re.compile(r"(?i)\[(?:aoc|doc|docg|igt|grandi formati|.*formati.*)[^\]]*\]$|^grandi formati|^(?:champagne|"
+                         r"metodo classico|bianchi|rossi|rosati|vini|bollicine|dolci|passiti)\b")
+    rows, section, producer, prev = [], "?", None, -1
+    for i, l in enumerate(lines):
+        m = re.fullmatch(r"€\s*(\d{1,5}(?:[.,]\d{2})?)", l)
+        if not m:
+            continue
+        j = i - 1
+        year = lines[j] if j > prev and re.fullmatch(rf"{YEAR}|n\.?\s?[mv]\.?|s\.?a\.?", lines[j], re.I) else None
+        if year:
+            j -= 1
+        grapes = lines[j].strip("[]") if j > prev and lines[j].startswith("[") else None
+        if grapes:
+            j -= 1
+        if j <= prev:
+            prev = i
+            continue
+        wine = lines[j]
+        before = lines[prev + 1:j]
+        for b in before:
+            if head_rx.search(b) and not b.startswith("[") or re.search(r"(?i)formati", b):
+                section = b
+        cands = [b for b in before if not b.startswith("[") and not head_rx.search(b) and not re.search(r"(?i)formati", b)
+                 and not _is_place(b) and not _is_place(re.sub(r"(?i)\s+(?:rossi|bianchi|rosati|bollicine)$", "", b))
+                 and not re.search(r"\b(?:DOCG?|IGT|AOC|DOP)\b", b) and not (b.isupper() and len(b.split()) <= 3)
+                 and not re.match(r"(?i)valle |vallée|côte|cote |borgogna|bordeaux|loira|alsazia|rodano", b)]
+        if cands:
+            producer = cands[0]
+        prev = i
+        if not producer:
+            continue
+        wine_n = re.sub(r"\s*\d{1,2}(?:[.,]\d)?\s?%\s*$", "", wine)
+        y = year if year and year[0].isdigit() else None
+        rows.append(_mk(venue_id, section, f"{wine_n} {y}" if y else wine_n, producer,
+                        " | ".join(lines[max(prev - 6, 0):i + 1][-6:]), _price(m.group(1)), grapes=grapes,
+                        fmt=_fmt_of(section + " " + wine)))
+    return rows
+
+
+def n26c_traviata(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Osteria La Traviata: 'Wine Appellation [Magnum 1,5L] – Producer   € 59'
+    (producer after the last dash) with the grapes below. 'Vini al calice'
+    is skipped up to the bottle sections ('I Grandi Formati'); the two
+    unpriced entries at the top are not imported (Paolo)."""
+    rows, section, glass = [], "?", False
+    for line in _pdf_lines(raw):
+        s = line.strip()
+        if not s or PAGE_NO.match(s):
+            continue
+        m = re.match(r"^(?P<body>.*?\S)\s+€\s*(?P<price>\d{1,4}(?:[.,]\d{2})?)$", s)
+        if not m:
+            if len(s) < 50 and not re.search(r"\d|%", s):
+                if re.search(r"(?i)al calice", s):
+                    glass = True
+                elif re.search(r"(?i)grandi formati|bottiglie|^le |^i |^gli |champagne|bollicine|spumanti", s) \
+                        and not re.search(r"(?i)calice", s):
+                    glass = False
+                section = s
+            continue
+        if glass or GLASS_RX.search(section):
+            continue
+        wine, producer = _last_sep(m.group("body"), (" – ", " - ", " — "))
+        rows.append(_mk(venue_id, section, wine.replace('"', "“"), producer, s, _price(m.group("price")),
+                        fmt=_fmt_of(wine)))
+    return rows
+
+
 REGION_IMPORTERS = {
+    "n26c_traviata": n26c_traviata,
+    "n26c_boccone": n26c_boccone,
+    "n26c_ilposto": n26c_ilposto,
+    "n26c_fabbreria": n26c_fabbreria,
+    "n26c_reno": n26c_reno,
+    "n26c_gianni": n26c_gianni,
+    "n26c_casamerlo": n26c_casamerlo,
+    "n26c_garganelli": n26c_garganelli,
+    "n26c_bentivoglio": n26c_bentivoglio,
+    "n26c_dame": n26c_dame,
     "n26c_daburde": n26c_daburde,
     "n26c_jardin_firenze": n26c_jardin_firenze,
     "n26c_broof": n26c_broof,
@@ -1984,4 +2362,8 @@ REGION_IMPORTERS = {
     "n26c_necci": n26c_necci,
 }
 
-REGION_FETCHERS: dict = {}
+from .shops import pages_fetch as _pages_fetch  # noqa: E402
+
+REGION_FETCHERS = {
+    "n26c_pages": _pages_fetch,       # 'url1 | url2 | …' -> one JSON blob (robots.txt + 1.5 s pause)
+}

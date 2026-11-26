@@ -22,8 +22,8 @@ import re
 import requests
 
 from .model import WineRow
-from .region_extra import (GRAPE_WORDS, _first_sep, YEAR, YEAR_RX, _dedupe_wine, _html_lines, _is_glass, _k1, _mk, _pdf_lines,
-                           _pget, _price, _skip, _tidy, _upper)
+from .region_extra import (GRAPE_WORDS, _first_sep, YEAR, YEAR_RX, _dedupe_wine, _html_lines, _k1, _mk, _pdf_lines,
+                           _pget, _price, _tidy, _upper)
 from .roma import ProducerSplitter
 from .shops import _is_region, _soup
 from .textutil import clean_space
@@ -1118,7 +1118,6 @@ def n26s_taverna_antica(venue_id: str, raw: bytes) -> list[WineRow]:
                     last = _mk(venue_id, section, re.sub(r"\s*\d{1,2}(?:,\d)?\s*%\s*Vol\.?.*$", "", t), producer, t, None)
                     rows.append(last)
                 continue
-            hm = re.match(r"^(?P<p>.+?)\s+(?:[A-Z][\w.’' ]+\s)?\((?:[A-Z][a-z]|[a-z]{2}\)|[A-Z][a-z]+)", t)
             if re.search(r"\((?:[A-Za-z]{2}|[A-Z][a-z]+(?: [A-Z][a-z]+)*)\)$", t) and len(t) < 70:
                 producer = re.sub(r"\s*\([^()]*\)$", "", t)
                 producer = re.sub(r"^(?:Azienda Agricola|Cantina|Cantine)\s+", "", producer)
@@ -1657,7 +1656,7 @@ def n26s_essentia(venue_id: str, raw: bytes) -> list[WineRow]:
     sections ('… AL CALICE') skipped (Paolo). Layout is messy: the producer
     and name columns are swapped in a few rows."""
     lines = _pdf_lines(raw)
-    rows, section, i = [], "?", 0
+    rows, section = [], "?"
     blocks, cur = [], []
     for l in lines:
         if not l.strip():
