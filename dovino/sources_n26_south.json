@@ -342,7 +342,7 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "506",
-    "notes": "'Carta dei vini' page (lower-case list, producer lines 'producer (region)' then items 'wine (grapes)' / 'N €'; Champagne items 'champagne … (producer)' with glass and bottle price: bottle kept). Entries without producer (Vigna Gatinera, Le Vigne di Zamò 'no name'; Paolo) dropped; the wine-map image is ignored. Test 26/11: 143 rows."
+    "notes": "'Carta dei vini' page (lower-case list, producer lines 'producer (region)' then items 'wine (grapes)' / 'N €'; Champagne items 'champagne … (producer)' with glass and bottle price: bottle kept). Entries without producer (Vigna Gatinera, Le Vigne di Zamò 'no name'; Paolo) dropped; the wine-map image is ignored. The site (SiteGround) sometimes answers with its bot-check page instead of the list (seen 2 times out of 4 on 26/11): the importer then returns nothing and the pipeline keeps the last valid rows. Test 26/11: 143 rows."
   },
   {
     "id": "n26s_oishi_sushi",
@@ -357,7 +357,7 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "507",
-    "notes": "WooCommerce shop on the official site, 'Carta Vini & Birrette' sub-categories (the parent page shows only sub-category tiles; beer sub-category not fetched, Paolo). Titles 'WINE – PRODUCER (B|R|ROSATO)'; products in two sub-categories counted once. Store API resets the connection, so the HTML category pages are read. 14 titles without dash have no producer. Test 26/11: 63 rows, 49 distinct."
+    "notes": "WooCommerce shop on the official site, 'Carta Vini & Birrette' sub-categories (the parent page shows only sub-category tiles; beer sub-category not fetched, Paolo). Titles 'WINE – PRODUCER (B|R|ROSATO)'; products in two sub-categories counted once. Store API resets the connection, so the HTML category pages are read. 14 titles without dash have no producer. Test 26/11: 63 rows, 49 with producer (the pipeline keeps only those for fetched shops)."
   },
   {
     "id": "n26s_la_lampara",
@@ -544,7 +544,7 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "529",
-    "notes": "Menu page (modified 11/11/2026): free-text names with the producer somewhere / '€ 27'; producer found by name (PEPE_PRODUCERS). The three entries without producer and the alcohol-free Riesling dropped (Paolo); Petrus kept without price ('trattativa riservata'). Test 26/11: 68 rows."
+    "notes": "Menu page (modified 11/11/2026): free-text names with the producer somewhere / '€ 27'; producer found by name (PEPE_PRODUCERS). The three entries without producer and the alcohol-free Riesling dropped (Paolo); Petrus kept without price ('trattativa riservata'). Test 26/11: 68 rows (the site reset the connection on later requests the same day)."
   },
   {
     "id": "n26s_ribot",
@@ -573,7 +573,7 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "531",
-    "notes": "WooCommerce list on ristorantereverwine.it (same 'Best Menu Group' platform as Terrazza Calabritto), one page per type; titles 'Wine Appellation 2019 Producer' (producer after the year/DOC mark, else tail heuristic with producer_guess). Titles fully in capitals mostly lack a producer (not counted). Out-of-stock/'Esaurito' items skipped (Paolo). Spot-check 26/11: ~8/10 producers right. Test 26/11: 307 rows, 206 distinct."
+    "notes": "WooCommerce list on ristorantereverwine.it (same 'Best Menu Group' platform as Terrazza Calabritto), one page per type; titles 'Wine Appellation 2019 Producer' (producer after the year/DOC mark, else tail heuristic with producer_guess). Titles fully in capitals mostly lack a producer (not counted). Out-of-stock/'Esaurito' items skipped (Paolo). Spot-check 26/11: ~8/10 producers right. Test 26/11: 307 rows, 207 with producer kept by the pipeline (shop rule), 206 distinct."
   },
   {
     "id": "n26s_essentia_pescocostanzo",
@@ -647,7 +647,7 @@
     "type": "ristorante",
     "publish": true,
     "census_n": "536",
-    "notes": "PDF uploaded 06/2025 (~1,500 bottles, ends 'to be continued'; the type is shown only by colour, so sections are regions): 'PRODUCER (Town - Area)' headers, name line, grape / 'sboccatura' lines, price alone on a line; '1,5 l' / '3 l' / '6 l' formats. Test 26/11: 1,401 rows, 1,238 distinct."
+    "notes": "PDF uploaded 06/2025 (~1,500 bottles, ends 'to be continued'; the type is shown only by colour, so sections are regions): 'PRODUCER (Town - Area)' headers, name line, grape / 'sboccatura' lines, price alone on a line; '1,5 l' / '3 l' / '6 l' formats. The site (SiteGround) sometimes answers with its bot-check page instead of the PDF (2 of 4 requests on 26/11): no rows that day, last valid rows kept. Test 26/11: 1,401 rows, 1,238 distinct."
   },
   {
     "id": "n26s_aprudia",
@@ -770,7 +770,7 @@
     "country": "DK",
     "publish": true,
     "census_n": "554",
-    "notes": "PDF of 09/08/2026: 'year  Grape, Wine, Producer, Region, Country  [cl]  glass / bottle'; producer = part before the places (or the Château in Bordeaux lines); bottle price kept. 'Vine på glas', alcohol-free and repeated wines skipped (Paolo). ~85% producers right on spot-check (a few Burgundy 'Clos …' lines take the climat). Test 26/11: 188 rows."
+    "notes": "PDF of 09/08/2026: 'year  Grape, Wine, Producer, Region, Country  [cl]  glass / bottle'; producer = part before the places (or the Château in Bordeaux lines); bottle price kept. 'Vine på glas', alcohol-free and repeated wines skipped (Paolo). ~85% producers right on spot-check (a few Burgundy 'Clos …' lines take the climat). Test 26/11: 222 rows, 205 distinct."
   },
   {
     "id": "n26s_bistro_royal",
@@ -888,7 +888,7 @@
     "country": "DK",
     "publish": true,
     "census_n": "568",
-    "notes": "Squarespace PDF 'WL 21.11' (renamed with each update: pdf_link_pattern follows the link on barabba.dk): 'year  Producer Wine - Grape  price'; producer learnt from repeated names (~80% right on spot-check, e.g. 'Deboutbertin Baliverne' is split wrongly). 37,5/50/100/150 cl are separate rows; typo vintages (2219, 22-19) give no vintage. Test 26/11: 180 rows."
+    "notes": "Squarespace PDF 'WL 21.11' (renamed with each update: pdf_link_pattern follows the link on barabba.dk): 'year  Producer Wine - Grape  price'; producer learnt from repeated names (~80% right on spot-check, e.g. 'Deboutbertin Baliverne' is split wrongly). 37,5/50/100/150 cl are separate rows; typo vintages (2219, 22-19) give no vintage. Test 26/11: 215 rows, 208 distinct."
   },
   {
     "id": "n26s_gorilla",
@@ -921,7 +921,7 @@
     "country": "DK",
     "publish": true,
     "census_n": "570",
-    "notes": "PDF without date: 'year  Producer, Wine / Producer “Vineyard” …  price' (producer before the first comma or quote, else learnt); glasses and the 3/5-glass wine menus skipped (Paolo). Test 26/11: 218 rows."
+    "notes": "PDF without date: 'year  Producer, Wine / Producer “Vineyard” …  price' (producer before the first comma or quote, else learnt); glasses and the 3/5-glass wine menus skipped (Paolo). Test 26/11: 227 rows, 205 distinct."
   },
   {
     "id": "n26s_pate_pate",
@@ -1025,7 +1025,7 @@
     "country": "DK",
     "publish": true,
     "census_n": "576",
-    "notes": "36-page PDF uploaded 09/2026 (http): 'year  Wine (grapes)  PRODUCER, Region  1.230,-'. Glasses and spirits skipped (Paolo); a few entries without producer (Paolo) are not counted. Test 26/11: 287 rows, 207 distinct."
+    "notes": "36-page PDF uploaded 09/2026 (http): 'year  Wine (grapes)  PRODUCER, Region  1.230,-'. Glasses and spirits skipped (Paolo); a few entries without producer (Paolo) are not counted. Test 26/11: 363 rows, 274 distinct."
   },
   {
     "id": "n26s_the_pescatarian",
