@@ -15,6 +15,22 @@
     "notes": "Dynamic list (carta.js): the wines are loaded at run time from a Supabase REST table with the key embedded in the page script; the static page has no wines. Not imported: needs a headless-browser renderer (none in tools/ for this platform) or the venue's OK to read the JSON directly. Paolo: use the 'Cantina' view, skip calici/mescita."
   },
   {
+    "id": "n26n_confine",
+    "name": "Confine Pizza e Cantina",
+    "page_url": "https://confinemilano.it/cantina/",
+    "list_url": "https://confinemilano.it/cantina/spumanti/ | https://confinemilano.it/cantina/champagne/ | https://confinemilano.it/cantina/bianchi-italia/ | https://confinemilano.it/cantina/bianchi-francia/ | https://confinemilano.it/cantina/bianchi-resto-del-mondo/ | https://confinemilano.it/cantina/rose/ | https://confinemilano.it/cantina/rossi-italia/ | https://confinemilano.it/cantina/rossi-francia/ | https://confinemilano.it/cantina/rossi-resto-del-mondo/ | https://confinemilano.it/cantina/dolci/",
+    "importer": "n26n_confine_html",
+    "city": "Milano",
+    "group": "milano",
+    "address": "Piazza Cardinal Massaia, angolo Via San Sisto, Milano",
+    "type": "ristorante",
+    "phone": null,
+    "publish": true,
+    "census_n": "44",
+    "notes": "HTML split in sub-pages by type (fetcher n26n_pages, 10 pages): 'Producer – Wine' / year / grapes / price. Glass, non-alcoholic, drinks, beers, ciders and spirits pages are not read (Paolo); 'Confine consiglia' and 'Special price' (repeats) not read.",
+    "fetcher": "n26n_pages"
+  },
+  {
     "id": "n26n_bele",
     "name": "Belé",
     "page_url": "https://www.beleristorante.com/",
@@ -62,6 +78,23 @@
     "notes": "EnoWeb platform (existing importer enoweb): the list is in the page as structured data, no browser needed."
   },
   {
+    "id": "n26n_eggs",
+    "name": "Eggs Milano",
+    "page_url": "https://www.eggsristorante.com/",
+    "list_url": "https://www.eggsristorante.com/wp-content/uploads/2026/11/Carta-Vini-Eggs-2-NOVEMBRE-2026.pdf",
+    "importer": "n26n_eggs_pdf",
+    "is_pdf": true,
+    "city": "Milano",
+    "group": "milano",
+    "address": "Via Solferino 35, Milano",
+    "type": "ristorante",
+    "phone": null,
+    "publish": true,
+    "census_n": "49",
+    "notes": "Paolo's PDF (menu of 6 Dec 2025) is now 404; the home links 'Carta-Vini-Eggs-2-NOVEMBRE-2026.pdf' (Milan), followed with pdf_link_pattern (the Rome PDFs are on another host). 'Wine 2019 – 12,5% - Producer  €90' + grapes; glass list, beers, ciders and cocktails skipped (Paolo).",
+    "pdf_link_pattern": "Carta-Vini-Eggs"
+  },
+  {
     "id": "n26n_remulass",
     "name": "Remulass",
     "page_url": "https://remulass.it/",
@@ -77,6 +110,21 @@
     "census_n": "50",
     "notes": "Text PDF (Oct 2026), 'Wine “Label” 2023, Producer   48' + grapes_region line. The file is renamed at each version: followed from the home with pdf_link_pattern.",
     "pdf_link_pattern": "CARTA[-_ ]?VINI"
+  },
+  {
+    "id": "n26n_nuovomacello",
+    "name": "Trattoria del Nuovo Macello",
+    "page_url": "https://www.trattoriadelnuovomacello.it/",
+    "list_url": "https://www.trattoriadelnuovomacello.it/menu/",
+    "importer": null,
+    "city": "Milano",
+    "group": "milano",
+    "address": "Via Cesare Lombroso 20, Milano",
+    "type": "ristorante",
+    "phone": null,
+    "publish": false,
+    "census_n": "51",
+    "notes": "Not reachable from the check environment (connection reset on every attempt). Paolo also notes prices are by the glass only (bottle list without bottle prices). Not imported."
   },
   {
     "id": "n26n_acquabella",
@@ -123,6 +171,22 @@
     "publish": true,
     "census_n": "54",
     "notes": "HTML: price tiers ('€24,00') then 'Wine' / 'Producer (Region)'. Repeated blocks, the glass/quartino and house-wine part are skipped and duplicates removed (Paolo). No vintages."
+  },
+  {
+    "id": "n26n_grandhotel",
+    "name": "L’Osteria Grand Hotel",
+    "page_url": "https://www.grandhotelosteria.it/i-vini/",
+    "list_url": "https://www.grandhotelosteria.it/i-vini/",
+    "importer": "n26n_grandhotel_html",
+    "city": "Milano",
+    "group": "milano",
+    "address": "Via Ascanio Sforza 75, Milano",
+    "type": "ristorante",
+    "phone": null,
+    "publish": true,
+    "census_n": "55",
+    "notes": "HTML 'I vini' page: 'WINE ’19' / '[(grapes)] Producer (Region)' or 'AZ. PRODUCER'; no prices (labels only). Partial: only the ~180 entries in these two shapes are read (the page lists 600-700); latest vintage 2020 (Paolo). The host resets some connections (first check failed, retry worked).",
+    "labels_only": true
   },
   {
     "id": "n26n_eden",
@@ -217,6 +281,22 @@
     "notes": "Text PDF (Feb 2026) in several columns; read in pdftotext reading order: 'Wine' / 'Az. Producer | 2019' [/ '| 2016' more vintages] / price lines, re-joined. ~20% rows without price where the PDF puts the price away from its block."
   },
   {
+    "id": "n26n_boer",
+    "name": "[bu:r] di Eugenio Boer",
+    "page_url": "https://www.restaurantboer.com/",
+    "list_url": "https://cdn.prod.website-files.com/65bcb4c23ba4ec33b072afba/67f9180702b3d9adfd4dac37_vini_04_2025_agg.pdf",
+    "importer": null,
+    "is_pdf": true,
+    "city": "Milano",
+    "group": "milano",
+    "address": "Via Giuseppe Mercalli 22, Milano",
+    "type": "ristorante",
+    "phone": null,
+    "publish": false,
+    "census_n": "62",
+    "notes": "Text PDF (Apr 2025): 5-column table (wine / year / producer / place / price) where wine, grapes, producer and place all wrap over 2-3 lines around the price line, and ligatures are lost ('Ultradi on'); rows cannot be re-joined reliably. Not imported."
+  },
+  {
     "id": "n26n_ratana",
     "name": "Ratanà",
     "page_url": "https://www.ratana.it/",
@@ -247,6 +327,23 @@
     "publish": true,
     "census_n": "64",
     "notes": "Text PDF (May 2026): 'Producer – Wine 2021 (grapes)   price' under region headings. Glass list, sweet wines by the glass (< 20 €), spirits, beer and vermouth skipped (Paolo)."
+  },
+  {
+    "id": "n26n_binari",
+    "name": "Osteria del Binari",
+    "page_url": "https://www.osteriadelbinari.it/",
+    "list_url": "https://www.osteriadelbinari.it/wp-content/uploads/2025/01/Carta-vini-no-prezzi.pdf",
+    "importer": "n26n_binari_pdf",
+    "is_pdf": true,
+    "city": "Milano",
+    "group": "milano",
+    "address": "Via Tortona 1, Milano",
+    "type": "ristorante",
+    "phone": null,
+    "publish": true,
+    "census_n": "65",
+    "notes": "Text PDF (Jan 2025), the version without prices: 'Wine  [2023]  Producer' by type and country (labels only). Glass list, beers, spirits and liqueurs skipped (Paolo); the old 2020 PDF is not used. The host resets some connections (retry worked).",
+    "labels_only": true
   },
   {
     "id": "n26n_passerotto",
@@ -691,6 +788,38 @@
     "notes": "Text PDF (no date): glass list first (skipped), then 'WINE LIST': 'Producer, Wine[, grapes]   2018   85' under letter-spaced region headings."
   },
   {
+    "id": "n26n_marina",
+    "name": "Ma.Ri.Na.",
+    "page_url": "https://www.ristorante-marina.it/menu/",
+    "list_url": "https://www.ristorante-marina.it/wp-content/uploads/2025/10/Marina-Carta-Dei-Vini.pdf",
+    "importer": "n26n_marina_pdf",
+    "is_pdf": true,
+    "city": "Olgiate Olona",
+    "group": "lombardia",
+    "address": "Piazza San Gregorio 11, Olgiate Olona",
+    "type": "ristorante",
+    "phone": null,
+    "publish": true,
+    "census_n": "202",
+    "notes": "Text PDF (Oct 2025): 'Producer' / 'Wine | 2023 | GRAPES   price' blocks; glass selection and the descriptive Champagne pages skipped; the '2042' vintage typo (Paolo) is dropped. The host resets some connections (retry worked)."
+  },
+  {
+    "id": "n26n_radicigallarate",
+    "name": "Radici Osteria Contemporanea",
+    "page_url": "https://radiciosteriacontemporanea.it/carta-vini/",
+    "list_url": "https://radiciosteriacontemporanea.it/bollicine/ | https://radiciosteriacontemporanea.it/bianchi-italiani/ | https://radiciosteriacontemporanea.it/bianchi-dal-mondo/ | https://radiciosteriacontemporanea.it/rossi-italiani/ | https://radiciosteriacontemporanea.it/rossi-dal-mondo/",
+    "importer": "n26n_radicigallarate_html",
+    "city": "Gallarate",
+    "group": "lombardia",
+    "address": "Via Giuseppe Mazzini 13, Gallarate",
+    "type": "ristorante",
+    "phone": null,
+    "publish": true,
+    "census_n": "203",
+    "notes": "HTML, one page per type linked from 'Carta vini' (fetcher n26n_pages; 'Al calice' and the bar not read, Paolo): price / 'Producer – Wine' / 'grapes, vol, year'. 'IN RIORDINO' (out of stock) rows keep no price.",
+    "fetcher": "n26n_pages"
+  },
+  {
     "id": "n26n_cut",
     "name": "Cut",
     "page_url": "https://www.cutristorante.it/",
@@ -816,6 +945,22 @@
     "publish": true,
     "census_n": "224",
     "notes": "Text PDF (10 Nov 2026, date in the file name): 'Wine 2024 “Label” – Producer   23.00 €' after 'Vini in bottiglia'; the glass list is skipped (Paolo). New dated files need list_url updated (no stable link pattern known)."
+  },
+  {
+    "id": "n26n_marchese",
+    "name": "Marchese",
+    "page_url": "https://ristorantemarchese.it/menu/",
+    "list_url": "http://ristorantemarchese.it/wp-content/uploads/2026/11/NUOVA-Carta-vini-uff-1.pdf",
+    "importer": null,
+    "is_pdf": true,
+    "city": "Torino",
+    "group": "piemonte",
+    "address": "Via Massena 5, Torino",
+    "type": "ristorante",
+    "phone": null,
+    "publish": false,
+    "census_n": "225",
+    "notes": "Blocked: the PDF answers HTTP 202 with a SiteGround bot challenge (/.well-known/sgcaptcha/). Not bypassed."
   },
   {
     "id": "n26n_piccololord",
@@ -1513,6 +1658,22 @@
     "notes": "HTML Cantina page: 'Wine Producer' run together on one line, no prices and no vintages; producers cannot be split reliably. Not imported."
   },
   {
+    "id": "n26n_masenini",
+    "name": "Trattoria I Masenini",
+    "page_url": "https://trattoriaimasenini.it/",
+    "list_url": "https://trattoriaimasenini.it/wp-content/uploads/2026/04/carta-vini-APRILE-vinitaly.pdf",
+    "importer": null,
+    "is_pdf": true,
+    "city": "Verona",
+    "group": "veneto",
+    "address": "Via Roma 34, Verona",
+    "type": "ristorante",
+    "phone": null,
+    "publish": false,
+    "census_n": "438",
+    "notes": "Not reachable from the check environment: every request was reset by the host (3 attempts over ~1 h). Not imported; retry from another network."
+  },
+  {
     "id": "n26n_greppia",
     "name": "Ristorante Greppia",
     "page_url": "https://ristorantegreppia.it/",
@@ -1560,6 +1721,22 @@
     "publish": false,
     "census_n": "441",
     "notes": "Text PDF (Nov 2026) in two columns where the price column is offset from the rows (prices land between lines in the extraction) and the whites have no price (Paolo); rows cannot be re-joined reliably. Not imported."
+  },
+  {
+    "id": "n26n_veciomacello",
+    "name": "Vecio Macello",
+    "page_url": "https://www.veciomacello.com/",
+    "list_url": "https://www.veciomacello.com/wp-content/uploads/2026/04/Menu_Vini_24x33cm_04-2026.pdf",
+    "importer": "n26n_veciomacello_pdf",
+    "is_pdf": true,
+    "city": "Verona",
+    "group": "veneto",
+    "address": "Via Macello 8, Verona",
+    "type": "ristorante",
+    "phone": null,
+    "publish": true,
+    "census_n": "442",
+    "notes": "Text PDF (Apr 2026 in the file name): producer headers / 'Wine …  € 22' / grapes; glass list skipped (Paolo). Few vintages printed in the names. The host resets many connections (one retry worked)."
   },
   {
     "id": "n26n_tremarchetti",
