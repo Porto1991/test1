@@ -5,10 +5,10 @@ Tuscany outside Florence, Bologna). Sources are in sources_n26_centre.json
 Every importer has the usual signature ``fn(venue_id, raw) -> list[WineRow]``
 and is registered in ``REGION_IMPORTERS`` under an ``n26c_`` name, so nothing
 clashes with the other region modules. Sources that need more than one HTTP
-request have a fetcher in ``REGION_FETCHERS`` (``fn(list_url) -> bytes``):
-every request goes through ``shops._get`` (same UA, robots.txt checked for
-each URL, 401/403/429 -> Blocked) and ``roma._sleep_for`` (>= 1.5 s between
-requests, or the site's Crawl-delay when it asks for more).
+request use the fetcher ``n26c_pages`` (``shops.pages_fetch``: one JSON
+blob for 'url1 | url2 | …'; every request goes through ``shops._get`` -
+same UA, robots.txt checked for each URL, 401/403/429 -> Blocked - with
+1.5 s between requests).
 
 Paolo's per-venue notes (skip glasses, beer, spirits, cocktails, alcohol-free
 drinks, named sections; keep the bottle price) are applied in each importer;
@@ -18,17 +18,14 @@ carries the flag ``producer_guess``.
 """
 from __future__ import annotations
 
-import json
 import re
 
-import requests
-
 from .model import WineRow
-from .region_centro_sud import _despace_caps, _titlecase
+from .region_centro_sud import _titlecase
 from .region_extra import (GLASS_RX, SKIP_RX, YEAR_RX, _first_sep, _grapes_paren, _is_glass, _last_sep, _mk,
-                           _pdf_lines, _pget, _price, _skip, _tidy, _upper)
+                           _pdf_lines, _price, _skip, _upper)
 from .roma import ProducerSplitter, ZW_RX
-from .shops import _is_not_wine, _is_region, _soup
+from .shops import _is_region, _soup
 from .textutil import clean_space
 
 YEAR = r"(?:19[4-9]\d|20[0-3]\d)"
