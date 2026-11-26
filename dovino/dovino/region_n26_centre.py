@@ -2305,7 +2305,65 @@ def n26c_traviata(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+def n26c_settetavoli(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Settetavoli: four pages (bolle, bianchi, rosati, rossi; fetcher
+    n26c_pages), table rows 'Wine 2021 | Producer | 49'. Struck-through rows
+    (<s>, not available) and the SoloUva sparkling wines without a producer
+    are skipped (Paolo)."""
+    from .shops import _pages as _blob_pages
+    rows = []
+    for url, html in _blob_pages(raw):
+        section = re.sub(r"[/-]", "", url.rstrip("/").rsplit("/", 1)[-1]).title() or "?"
+        for tr in _soup(html).select("tr"):
+            td = tr.find_all("td")
+            if len(td) < 3:
+                continue
+            if tr.find("s") or tr.find("del") or "line-through" in str(tr):
+                continue
+            wine, producer, price = (clean_space(t.get_text(" ")) for t in td[:3])
+            if not wine or not re.search(r"\d", price) or not producer:
+                continue
+            rows.append(_mk(venue_id, section, wine, producer, f"{wine} | {producer} | {price}", _price(price),
+                            fmt=_fmt_of(wine)))
+    return rows
+
+
+def _fix_ligatures(s: str) -> str:
+    """Cuoco di Latta's PDF maps the 'tt'/'ti' ligatures to U+FFFD: between
+    two vowels it is 'tt' (Spinetta, Burlotto, Dolcetto), elsewhere 'ti'
+    (Asti, Viberti, Vermentino); a doubled one opens a quote."""
+    s = s.replace("\ufffd\ufffd", "“")
+    s = re.sub(r"(?<=[aeiouAEIOU])\ufffd(?=[aeiou])", "tt", s)
+    return s.replace("Gati", "Gatti").replace("\ufffd", "ti")
+
+
+def n26c_cuocodilatta(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Cuoco di Latta: dot-leader lines 'Wine “Label” 2020 - Producer .....
+    57€' with the grapes in brackets below. The 'tt' ligature comes out of
+    the PDF as an unreadable character and is restored (Paolo: Spinetta,
+    Burlotto). Glasses and the B.Y.O.B. section are skipped."""
+    rows, section, skip = [], "?", False
+    for line in _pdf_lines(raw):
+        s = clean_space(_fix_ligatures(line))
+        if not s or PAGE_NO.match(s) or s.startswith("("):
+            continue
+        m = re.match(r"^(?P<body>.*?\S)\s*(?:\s?\.){2,}\s*(?P<price>\d{1,4}(?:[.,]\d{2})?)\s*€$", s)
+        if not m:
+            if len(s) < 50 and not re.search(r"\d", s):
+                section = s
+                skip = bool(re.search(r"(?i)calic|bicchier|b\.?y\.?o\.?b", s) or _skip(s))
+            continue
+        if skip:
+            continue
+        wine, producer = _last_sep(m.group("body").rstrip(" ."), (" – ", " - ", " — "))
+        rows.append(_mk(venue_id, section, wine.replace('"', "“"), _titlecase(producer), s, _price(m.group("price")),
+                        fmt=_fmt_of(wine + " " + section)))
+    return rows
+
+
 REGION_IMPORTERS = {
+    "n26c_cuocodilatta": n26c_cuocodilatta,
+    "n26c_settetavoli": n26c_settetavoli,
     "n26c_traviata": n26c_traviata,
     "n26c_boccone": n26c_boccone,
     "n26c_ilposto": n26c_ilposto,
