@@ -91,8 +91,7 @@
     "phone": null,
     "publish": true,
     "census_n": "49",
-    "notes": "Paolo's PDF (menu of 6 Dec 2025) is now 404; the home links 'Carta-Vini-Eggs-2-NOVEMBRE-2026.pdf' (Milan), followed with pdf_link_pattern (the Rome PDFs are on another host). 'Wine 2019 – 12,5% - Producer  €90' + grapes; glass list, beers, ciders and cocktails skipped (Paolo).",
-    "pdf_link_pattern": "Carta-Vini-Eggs"
+    "notes": "Paolo's PDF (menu of 6 Dec 2025) is now 404; the home links 'Carta-Vini-Eggs-2-NOVEMBRE-2026.pdf' (Milan) (the Rome PDFs are on another host). 'Wine 2019 – 12,5% - Producer  €90' + grapes; glass list, beers, ciders and cocktails skipped (Paolo). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
   },
   {
     "id": "n26n_remulass",
@@ -470,8 +469,7 @@
     "phone": null,
     "publish": true,
     "census_n": "181",
-    "notes": "Text PDF (~110 pages, Aug 2026): upper-case producer header / 'Wine  2023  55' / grapes. The opening 'I consigliati da Mina e Graziano' repeats wines of the list. File name carries the month: followed with pdf_link_pattern.",
-    "pdf_link_pattern": "CARTA"
+    "notes": "Text PDF (~110 pages, Aug 2026): upper-case producer header / 'Wine  2023  55' / grapes. The opening 'I consigliati da Mina e Graziano' repeats wines of the list. File name carries the month. New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
   },
   {
     "id": "n26n_porticciolo",
@@ -674,8 +672,7 @@
     "phone": null,
     "publish": true,
     "census_n": "194",
-    "notes": "Text PDF (Oct 2026): glass list first (skipped), then upper-case producer / 'Wine 2021  € 35' / '2016  € 65' (more vintages). 'Le Piccole' half bottles skipped (Paolo). Italian/foreign sections are grouped by region, not producer: those rows have no producer (not counted). Take-away 15% off (no per-wine price).",
-    "pdf_link_pattern": "carta-vini"
+    "notes": "Text PDF (Oct 2026): glass list first (skipped), then upper-case producer / 'Wine 2021  € 35' / '2016  € 65' (more vintages). 'Le Piccole' half bottles skipped (Paolo). Italian/foreign sections are grouped by region, not producer: those rows have no producer (not counted). Take-away 15% off (no per-wine price). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
   },
   {
     "id": "n26n_frate",
@@ -1037,8 +1034,7 @@
     "phone": null,
     "publish": true,
     "census_n": "230",
-    "notes": "Text PDF (Sept 2026, ~32 pages): 'Wine  2023  Producer  36,00' (+ grapes in brackets; long names wrap onto the line above). Glass and Coravin page skipped; spirits skipped (Paolo).",
-    "pdf_link_pattern": "Carta-Vini"
+    "notes": "Text PDF (Sept 2026, ~32 pages): 'Wine  2023  Producer  36,00' (+ grapes in brackets; long names wrap onto the line above). Glass and Coravin page skipped; spirits skipped (Paolo). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
   },
   {
     "id": "n26n_guarini",
@@ -1402,8 +1398,7 @@
     "phone": null,
     "publish": true,
     "census_n": "287",
-    "notes": "Text PDF (Oct 2026): 'Appellation ’Label’ Producer DOCG 2023   € 29'. When there is no quoted label the producer is split off by learnt suffixes (flagged producer_guess, ~40% of rows).",
-    "pdf_link_pattern": "Carta_dei_Vini"
+    "notes": "Text PDF (Oct 2026): 'Appellation ’Label’ Producer DOCG 2023   € 29'. When there is no quoted label the producer is split off by learnt suffixes (flagged producer_guess, ~40% of rows). New uploads get a new file name: list_url must be updated by hand (the page link could not be followed automatically during the check)."
   },
   {
     "id": "n26n_ventuno",
