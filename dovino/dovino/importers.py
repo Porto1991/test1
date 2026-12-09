@@ -137,7 +137,9 @@ def pdf_to_text(raw: bytes) -> str:
     with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
         f.write(raw)
         f.flush()
-        out = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, check=True)
+        # a damaged or non-PDF download must not stop the whole run: it yields no text,
+        # so the importer finds no rows and the guard keeps the last valid list
+        out = subprocess.run(["pdftotext", "-layout", f.name, "-"], capture_output=True, check=False)
     return out.stdout.decode("utf-8", errors="replace")
 
 
