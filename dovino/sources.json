@@ -3024,7 +3024,9 @@
     "phone": "+39 351 540 0293",
     "notes": "Restaurant (owner's choice); the list gives table / take-away prices: take-away price used.",
     "publish": true,
-    "group": "veneto"
+    "group": "veneto",
+    "lat": 45.4400548,
+    "lon": 11.0131984
   },
   {
     "id": "pv_filia",
@@ -5753,7 +5755,9 @@
     "publish": true,
     "census_n": "44",
     "notes": "HTML split in sub-pages by type (fetcher n26n_pages, 10 pages): 'Producer – Wine' / year / grapes / price. Glass, non-alcoholic, drinks, beers, ciders and spirits pages are not read (Paolo); 'Confine consiglia' and 'Special price' (repeats) not read.",
-    "fetcher": "n26n_pages"
+    "fetcher": "n26n_pages",
+    "lat": 45.4607683,
+    "lon": 9.1815524
   },
   {
     "id": "n26n_bele",
@@ -6283,6 +6287,7 @@
     "page_url": "https://www.trattoriadicoronate.it/la-cantina/",
     "list_url": "https://www.trattoriadicoronate.it/wp-content/uploads/LISTA-VINI-NOVEMBRE-2026.pdf",
     "importer": "n26n_coronate_pdf",
+    "importer_rev": 2,
     "is_pdf": true,
     "city": "Morimondo",
     "group": "lombardia",
@@ -8592,7 +8597,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF: 'PRODUCER' then '“LABEL” Appellation   42E', grapes in brackets below; few vintages.",
-    "census_n": "371"
+    "census_n": "371",
+    "lat": 43.7708555,
+    "lon": 11.256231
   },
   {
     "id": "n26c_trattoria_boboli",
