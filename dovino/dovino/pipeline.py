@@ -211,7 +211,12 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
         (raw_dir / f"{vid}.{'pdf' if is_pdf else 'html'}").write_bytes(body)
 
         # ---- 3: import + diff ---------------------------------------------
-        rows = [r.to_dict() for r in ALL_IMPORTERS[src["importer"]](vid, body)]
+        try:
+            rows = [r.to_dict() for r in ALL_IMPORTERS[src["importer"]](vid, body)]
+        except Exception as e:   # a venue that changed its page must not stop the whole group
+            v["error"] = f"importer: {type(e).__name__}: {e}"
+            all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
+            continue
         if src.get("fetcher"):
             # online shop catalogues mix wine with other goods: keep only rows with a producer
             # (Paolo's minimum: wine name + producer)

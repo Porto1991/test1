@@ -588,7 +588,7 @@ def n26n_alfresco_html(venue_id: str, raw: bytes) -> list[WineRow]:
 def n26n_acquabella_html(venue_id: str, raw: bytes) -> list[WineRow]:
     lines = _html_lines(raw)
     heads = {"Rossi", "Bianchi", "da Dessert", "Spumanti", "Rosati"}
-    start = max(i for i, l in enumerate(lines[:60]) if l in heads)          # after the tab bar
+    start = max((i for i, l in enumerate(lines[:60]) if l in heads), default=0)          # after the tab bar
     start = next(i for i, l in enumerate(lines) if i > start - 1 and l in heads and lines[i + 1] not in heads)
     rows, section = [], "?"
     i = start
