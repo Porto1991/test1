@@ -2,7 +2,8 @@
    window.DV = {lang, root, home, aroundKm, radiusKm, everywhere, cities, t} is set by each page.
 
    data/index.json rows: [venue, wine, producer, vintage, ml, price bottle (in sala), price glass, extra text, wine id,
-                          price take-away?]  (the 10th column is present only when the list gives a take-away price) */
+                          price take-away?, [wine, producer] as printed?]  (the last two only when present: the take-away
+                          price when the list gives it, the printed text when the names were made uniform, point 11) */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
@@ -10,7 +11,7 @@
   const T = DV.t;
   const IT = DV.lang === 'it';
   const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
-  const EXAMPLES = ['Barolo', 'Brunello', 'Sassicaia', 'Franciacorta', 'Etna Rosso', 'Chablis', 'Mascarello', 'Champagne', 'Amarone'];
+  const EXAMPLES = ['Mascarello', 'Barolo', 'Brunello', 'Sassicaia', 'Franciacorta', 'Etna Rosso', 'Chablis', 'Champagne', 'Amarone'];
   const STOP = new Set(['di', 'del', 'della', 'dei', 'delle', 'd', 'la', 'il', 'le', 'lo', 'i', 'e', 'a', 'da', 'doc', 'docg', 'igt', 'igp', 'aoc', 'vino', 'vini', 'wine', 'the', 'of']);
   const NUM = IT ? 'it-IT' : 'en-GB';
   const ALL_TYPES = ['enoteca', 'wine bar', 'ristorante'];
@@ -29,15 +30,39 @@
   }
   const area = loadArea();
   const state = {
-    q: '', pos: null, sort: 'dist', view: 'list', shown: 30, types: loadTypes(),
+    q: '', pos: null, sort: 'dist', view: 'list', shown: 50, types: loadTypes(), wine: null,
     annata: area.annata || '', maxPrice: area.maxPrice || '',
     radius: area.radius || DEF_RADIUS,                       // km, or 'all' (Paolo 22/11, 11)
     city: area.city && CITIES[area.city] ? area.city : '',    // city chosen in the filters (Paolo 22/11, 13)
     cityAuto: area.cityAuto !== false,                       // true: the city shown is the user's, and the radius decides
   };
-  let DATA = null, ROWS = [], map = null, onPos = () => {};
+  let DATA = null, ROWS = [], BY_WINE = new Map(), map = null, onPos = () => {};
 
   const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  /* the wine name shown next to its vintage and producer: without the year when it is the vintage, and without the
+     producer when the name starts or ends with it (same as clean_name() in dovino/normalize.py) */
+  const nkey = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  const LETTER = /[A-Za-zÀ-ÖØ-öø-ÿĀ-ž]/;
+  function tidy(s) {
+    return s.replace(/\s+/g, ' ').trim().replace(/^(?:[-–—,;:/|·]\s*)+|(?:\s*[-–—,;:/|·])+$/g, '').trim();
+  }
+  function cleanName(w, p, y) {
+    let toks = (w || '').split(/\s+/).filter(Boolean);
+    if (y) {
+      const i = toks.findIndex((t) => { const m = t.match(/^[(\[]?((?:19|20)\d\d)[)\],;.]?$/); return m && +m[1] === y; });
+      if (i >= 0) toks.splice(i, 1);
+    }
+    const pk = nkey(p);
+    if (pk) {
+      for (let k = Math.min(6, toks.length - 1); k > 0; k--) {
+        if (toks.slice(0, k).map(nkey).join('') === pk && LETTER.test(toks.slice(k).join(' '))) { toks = toks.slice(k); break; }
+        if (toks.slice(-k).map(nkey).join('') === pk && LETTER.test(toks.slice(0, -k).join(' '))) { toks = toks.slice(0, -k); break; }
+      }
+    }
+    const s = tidy(toks.join(' ')).replace(/\s+([-–—])\s+(?:[-–—]\s+)+/g, ' $1 ');
+    return s || w || '';
+  }
+  const wineTitle = (r) => { const n = nice(cleanName(r.w, r.p, r.y)); return r.y ? n + ' ' + r.y : n; };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   /* price in the venue's currency, as on the mockup: "45 €", "7,50 €" (it), "€45" (en), "450 kr" */
   const money = (n, cur) => {
@@ -51,7 +76,12 @@
   const nice = (s) => (s && (s === s.toUpperCase() || s === s.toLowerCase())) ? s.toLowerCase().replace(/(^|[\s\-'’(«"“])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()) : s;
   const km = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
   const kmTxt = (k) => k < 1 ? Math.round(k * 100) * 10 + ' m' : (k < 100 ? k.toFixed(1) : String(Math.round(k))).replace('.', IT ? ',' : '.') + ' km';
-  const typeLine = (v) => [T.types && T.types[v.type], v.type === 'ristorante' ? T.takeaway : ''].filter(Boolean).join(' · ');
+  const typeLine = (v) => (T.types && T.types[v.type || 'enoteca']) || '';
+  /* each venue type has its colour (Paolo, second round, 4): bordeaux restaurants, gold wine shops, green wine bars */
+  const tcls = (ty) => 't-' + (ty || 'enoteca').replace(/\s+/g, '');
+  const tdot = (ty) => `<i class="tdot ${tcls(ty)}" aria-hidden="true"></i>`;
+  const LEGEND_HTML = () => '<div class="legend">' + ['ristorante', 'enoteca', 'wine bar'].map((k) => `<span>${tdot(k)}${esc(T.typesPl[k])}</span>`).join('')
+    + `<span><i class="tdot t-me" aria-hidden="true"></i>${esc(T.you)}</span></div>`;
   const cityName = (c) => (CITIES[c] && CITIES[c].name) || c;
   const radiusTxt = (r) => r === 'all' ? DV.everywhere : fmt(T.kmShort, { n: r });
   const boundsCentre = (b) => [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2];
@@ -102,23 +132,62 @@
     const s = out.join(', ');
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
+  /* the week as a table, as on Google Maps: "Mo-Fr 10:00-20:00; Sa 10:00-13:00" -> Lunedì 10–20 ... Domenica Chiuso
+     (OSM: a day no rule names is closed; a later rule wins for its days). null when the syntax is not understood. */
+  function hoursWeek(oh) {
+    oh = (oh || '').trim();
+    if (!oh) return null;
+    const week = new Array(7).fill(null);
+    if (oh === '24/7') return week.map(() => T.always);
+    let any = false;
+    for (let rule of oh.replace(/(\d)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g, '$1;').split(';')) {
+      rule = rule.trim(); if (!rule) continue;
+      const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)\s*(.*)$/);
+      let days, rest;
+      if (m) { days = m[1].trim().replace(/,$/, ''); rest = m[2].trim(); } else { days = 'Mo-Su'; rest = rule; }
+      if (!/^(off|closed|\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d(\+)?(\s*,\s*\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d(\+)?)*)$/i.test(rest)) return null;
+      const idx = [];
+      for (const part of days.split(/\s*,\s*/)) {
+        if (part === 'PH') continue;
+        const [a, b] = part.split(/\s*-\s*/).map((d) => OSM_DAYS.indexOf(d));
+        if (a < 0 || (b != null && b < 0)) return null;
+        if (b == null) idx.push(a); else for (let i = a; ; i = (i + 1) % 7) { idx.push(i); if (i === b) break; }
+      }
+      const txt = /^(off|closed)$/i.test(rest) ? null : rest.split(/\s*,\s*/).map((x) => x.replace(/\s*-\s*/, '–').replace(/^0(\d)/, '$1')).join(', ');
+      idx.forEach((i) => { week[i] = txt; }); any = any || idx.length > 0;
+    }
+    return any ? week : null;
+  }
   function initHours(root) {
-    (root || document).querySelectorAll('.hrs-box:not([data-ok])').forEach((b) => {
+    (root || document).querySelectorAll('.hrs:not([data-ok])').forEach((b) => {
       b.dataset.ok = '1';
-      const line = hoursLine(b.dataset.hours);
-      b.textContent = line || T.hoursNd;
+      const oh = b.dataset.hours, week = hoursWeek(oh);
+      if (week) {
+        b.innerHTML = `<b>${esc(T.hoursTitle)}</b><table>${week.map((t, i) => `<tr><td>${esc(T.dayNames[i])}</td><td>${esc(t || T.closedCap)}</td></tr>`).join('')}</table>`;
+      } else {
+        const line = hoursLine(oh);
+        b.innerHTML = line ? `<b>${esc(T.hoursTitle)}</b><p>${esc(line)}</p>` : '';
+      }
+      b.hidden = !b.innerHTML;
     });
   }
-  // the (i) opens the days and hours inline, under the name; one open at a time
+  // the (i) opens the hours (when known) and «Orari su Google Maps» inline, under the name; one open at a time
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.ibtn'); if (!btn) return;
     e.preventDefault(); e.stopPropagation();
-    const box = btn.closest('.ven, .venue-head, .vres').querySelector('.hrs-box'); if (!box) return;
+    const box = btn.closest('.ven, .venue-head').querySelector('.hrs-box'); if (!box) return;
     const open = box.hidden;
     document.querySelectorAll('.hrs-box:not([hidden])').forEach((x) => { x.hidden = true; });
     document.querySelectorAll('.ibtn[aria-expanded=true]').forEach((x) => x.setAttribute('aria-expanded', 'false'));
     box.hidden = !open; btn.setAttribute('aria-expanded', String(open));
   });
+  /* "oggi", "ieri", "il 08/12/2026" */
+  function whenTxt(d) {
+    d = (d || '').slice(0, 10); if (!d) return '';
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const days = Math.round((t0 - new Date(d + 'T00:00:00')) / 864e5);
+    return days <= 0 ? T.today : days === 1 ? T.yesterday : fmt(T.onDate, { d: d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) });
+  }
 
   /* ---------- sheets, language choice, company details, check date ---------- */
   function initChrome() {
@@ -134,10 +203,7 @@
     // «Carta controllata ieri, 214 vini»
     document.querySelectorAll('.checked[data-date]').forEach((el) => {
       const d = el.dataset.date; if (!d) return;
-      const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-      const days = Math.round((t0 - new Date(d + 'T00:00:00')) / 864e5);
-      const when = days <= 0 ? T.today : days === 1 ? T.yesterday : fmt(T.onDate, { d: d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) });
-      el.textContent = fmt(T.checkedLine, { d: when, n: Number(el.dataset.n).toLocaleString(NUM) });
+      el.textContent = fmt(T.checkedLine, { d: whenTxt(d), n: Number(el.dataset.n).toLocaleString(NUM) });
     });
     initHours();
   }
@@ -185,9 +251,18 @@
     return rad == null || (d != null && d <= rad);
   }
 
-  /* ---------- position sheet «Dove sei?» (Paolo 22/11, 11 15) ---------- */
-  function loadPos() { try { return JSON.parse(sessionStorage.getItem('dovino.pos')); } catch (e) { return null; } }
-  function savePos(p) { try { p ? sessionStorage.setItem('dovino.pos', JSON.stringify(p)) : sessionStorage.removeItem('dovino.pos'); } catch (e) { /* private mode */ } }
+  /* ---------- position sheet «Dove sei?» (Paolo, second round, 9) ----------
+     The position is kept in localStorage, so the sheet does not come back while it is set. */
+  function loadPos() {
+    for (const st of ['localStorage', 'sessionStorage']) {
+      try { const p = JSON.parse(window[st].getItem('dovino.pos')); if (p && typeof p.lat === 'number') return p; } catch (e) { /* blocked */ }
+    }
+    return null;
+  }
+  function savePos(p) {
+    try { p ? localStorage.setItem('dovino.pos', JSON.stringify(p)) : localStorage.removeItem('dovino.pos'); } catch (e) { /* private mode */ }
+    try { p ? sessionStorage.setItem('dovino.pos', JSON.stringify(p)) : sessionStorage.removeItem('dovino.pos'); } catch (e) { /* private mode */ }
+  }
   const posName = (p) => (p.label === 'me' ? T.yourPos : p.label);
   function setPos(p) {
     state.pos = p; savePos(p);
@@ -205,29 +280,32 @@
     const place = [p.postcode, p.city || p.town || p.village || p.county].filter(Boolean).join(' ');
     return { main, place, city: p.city || p.town || p.village || p.county || '' };
   };
-  function initPos() {
-    const sheet = $('#posSheet'), msg = $('#addrMsg'), geo = $('#geo'), inp = $('#addr'), list = $('#addrList'), rsel = $('#posRadius');
+  let openPos = () => {};
+  function initPos(first) {
+    const sheet = $('#posSheet'), msg = $('#addrMsg'), geo = $('#geo'), geoTxt = $('#geo span'), inp = $('#addr'), list = $('#addrList');
     let pending = null;
-    const open = () => {
+    openPos = (asked) => {
       msg.textContent = ''; pending = null;
       inp.value = state.pos && state.pos.label !== 'me' ? state.pos.label : '';
-      rsel.value = state.radius;
-      sheet.showModal();
+      $('#posX').hidden = !!asked;                     // on opening the site: no ×, the sheet asks first
+      if (!sheet.open) sheet.showModal();
+      if (!asked) setTimeout(() => inp.focus(), 50);
     };
-    $('#posBtn').onclick = open;
-    document.addEventListener('click', (e) => { if (e.target.closest('[data-pos]')) { e.preventDefault(); open(); } });
+    $('#posBtn').onclick = () => openPos(false);
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-pos]')) { e.preventDefault(); openPos(false); } });
+    // closed without a position: do not ask again in this visit (it asks again on the next one)
+    sheet.addEventListener('close', () => { if (!state.pos) { try { sessionStorage.setItem('dovino.asked', '1'); } catch (e) { /* ignore */ } } });
     const apply = (p) => {
-      const r = rsel.value;
-      if (r !== state.radius || p) { state.radius = r; state.cityAuto = true; state.city = ''; }
+      state.cityAuto = true; state.city = '';
       sheet.close();
-      if (p) setPos(p); else { saveArea(); onPos(); }
+      setPos(p);
     };
     geo.onclick = () => {
       if (!navigator.geolocation) { msg.textContent = T.geoNo; return; }
-      geo.textContent = T.detecting;
+      geoTxt.textContent = T.detecting; msg.textContent = '';
       navigator.geolocation.getCurrentPosition(
-        (p) => { geo.textContent = T.useMine; apply({ label: 'me', lat: p.coords.latitude, lon: p.coords.longitude }); },
-        () => { geo.textContent = T.useMine; msg.textContent = T.geoFail; },
+        (p) => { geoTxt.textContent = T.useMine; apply({ label: 'me', lat: p.coords.latitude, lon: p.coords.longitude }); },
+        () => { geoTxt.textContent = T.useMine; msg.textContent = T.geoFail; inp.focus(); },
         { enableHighAccuracy: true, timeout: 8000 });
     };
 
@@ -281,10 +359,11 @@
       if (i >= 0) inp.setAttribute('aria-activedescendant', 'addrOpt' + i); else inp.removeAttribute('aria-activedescendant');
     };
     const labelOf = (it) => it.main + (it.city ? ', ' + it.city : '');
-    const choose = (it) => {
+    const choose = (it) => {                          // a suggestion sets the position at once
       close(); msg.textContent = '';
       pending = { label: labelOf(it), lat: it.lat, lon: it.lon };
       inp.value = pending.label;
+      apply(pending);
     };
     /* the part already typed in bold, as on Google Maps */
     const bolded = (s, typed) => {
@@ -322,10 +401,11 @@
     $('#addrForm').onsubmit = (ev) => {
       ev.preventDefault();
       clearTimeout(timer);
-      if (!list.hidden && idx >= 0) { choose(items[idx]); }
+      if (!list.hidden && idx >= 0) { choose(items[idx]); return; }
       if (pending) { apply(pending); return; }
       const typed = inp.value.trim();
-      if (!typed || (state.pos && typed === state.pos.label)) { apply(null); return; }
+      if (!typed) return;
+      if (state.pos && typed === state.pos.label) { sheet.close(); return; }
       msg.textContent = T.searching;
       lookup(typed, 1).then((res) => {
         if (!res.length) { msg.textContent = T.addrNotFound; return; }
@@ -334,6 +414,9 @@
       }).catch(() => { msg.textContent = T.addrNotFound; });
     };
     setPos(loadPos());
+    let asked = false;
+    try { asked = !!sessionStorage.getItem('dovino.asked'); } catch (e) { /* ignore */ }
+    if (first && !state.pos && !asked) openPos(true);       // first of all, where are you?
   }
 
   /* ---------- map locked to a city (Paolo 22/11, 4): maxBounds on the comune, viscosity 1, minZoom 11 ---------- */
@@ -362,24 +445,40 @@
     const b = CITIES[city] && CITIES[city].bounds;
     return !b || (lat >= b[0][0] && lat <= b[1][0] && lon >= b[0][1] && lon <= b[1][1]);
   };
-  const meMarker = (lat, lon) => L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<span class="me-dot"></span>', iconSize: [34, 34] }), title: T.you, interactive: false, keyboard: false, zIndexOffset: -100 });
+  const meMarker = (lat, lon) => L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<span class="me-dot"></span>', iconSize: [30, 30] }), title: T.you, interactive: false, keyboard: false, zIndexOffset: -100 });
 
-  /* ---------- enoteche.html «Locali vicino a te»: by distance, city, list or map ---------- */
+  /* ---------- enoteche.html «Locali vicino a te»: by distance, city, type of venue, list or map ---------- */
   function initVenues() {
-    const box = $('#venues'), items = [...box.children], vsel = $('#vcity');
+    const box = $('#venues'), items = [...box.children], vsel = $('#vcity'), chips = $('#vtypes'), hint = $('#vhint');
+    const types = new Set(ALL_TYPES);                  // all on at the start, at least one stays on (Paolo, second round, 1)
     let vmap = null;
+    const isMap = () => !$('#vmapBox').hidden;
     onPos = () => {
-      const p = state.pos;
+      const p = state.pos, count = {};
       if (vsel) vsel.value = shownCity();
       items.forEach((a) => {
         const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
         const pt = !isNaN(lat) ? [lat, lon] : venuePoint({ city: a.dataset.city });
         a._d = p && pt ? km(p.lat, p.lon, pt[0], pt[1]) : null;
         a.querySelector('.dist').textContent = a._d == null ? '' : kmTxt(a._d);
-        a.hidden = !inArea({ city: a.dataset.city }, a._d);
+        const here = inArea({ city: a.dataset.city }, a._d);
+        if (here) count[a.dataset.type] = (count[a.dataset.type] || 0) + 1;
+        a.hidden = !here || !types.has(a.dataset.type);
+      });
+      chips.querySelectorAll('.tchip').forEach((c) => {
+        c.setAttribute('aria-pressed', types.has(c.dataset.type));
+        const n = c.querySelector('[data-n]'); if (n) n.textContent = count[c.dataset.type] || 0;
       });
       if (p) items.slice().sort((a, b) => (a._d == null) - (b._d == null) || (a._d - b._d) || 0).forEach((a) => box.appendChild(a));
-      if (vmap && !$('#vmap').hidden) drawVenuesMap();
+      if (vmap && isMap()) drawVenuesMap();
+    };
+    chips.onclick = (e) => {
+      const c = e.target.closest('.tchip'); if (!c) return;
+      const ty = c.dataset.type;
+      if (types.has(ty) && types.size === 1) { hint.textContent = T.typeHint; return; }
+      types.has(ty) ? types.delete(ty) : types.add(ty);
+      hint.textContent = '';
+      onPos();
     };
     if (vsel) vsel.onchange = () => {
       const auto = state.pos && vsel.value === ((detectCity(state.pos)) || '');
@@ -394,11 +493,10 @@
       if (state.pos && inBounds(city, state.pos.lat, state.pos.lon)) meMarker(state.pos.lat, state.pos.lon).addTo(vmap._layer);
       items.forEach((a) => {
         const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
-        if (isNaN(lat) || a.dataset.city !== city) return;
+        if (isNaN(lat) || a.dataset.city !== city || !types.has(a.dataset.type)) return;
         const name = a.querySelector('.vn b').textContent, link = a.querySelector('.vn a').getAttribute('href');
         const addr = a.querySelector('.maplink');
-        const wb = a.dataset.type === 'wine bar';
-        L.marker([lat, lon], { icon: L.divIcon({ className: '', html: `<span class="dot${wb ? ' wb' : ''}"></span>`, iconSize: [18, 18] }), title: name })
+        L.marker([lat, lon], { icon: L.divIcon({ className: '', html: `<span class="vpin ${tcls(a.dataset.type)}"></span>`, iconSize: [18, 18] }), title: name })
           .bindPopup(`<b>${esc(name)}</b><br><span class="pop-t">${esc(a.dataset.typeName || '')}</span>${addr ? '<br>' + addr.outerHTML : ''}<br><a href="${link}">${T.openCarta}</a>`)
           .addTo(vmap._layer);
         pts.push([lat, lon]);
@@ -406,13 +504,12 @@
       lockToCity(vmap, city, pts, pts.length);
     }
     document.querySelectorAll('#vtabs button').forEach((b) => b.onclick = () => {
-      const isMap = b.dataset.view === 'map';
+      const m = b.dataset.view === 'map';
       document.querySelectorAll('#vtabs button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-      box.hidden = isMap; $('#vmap').hidden = !isMap; $('#vmapNote').hidden = !isMap;
-      if (isMap) drawVenuesMap();
+      box.hidden = m; $('#vmapBox').hidden = !m;
+      if (m) drawVenuesMap();
     });
-    initPos();
-    if (!state.pos) $('#posBtn').click();
+    initPos(true);
   }
 
   /* ---------- search ---------- */
@@ -428,11 +525,12 @@
     }
     return d + (la - i) + (lb - j) <= 1;
   }
+  /* 1: the token starts a word; 2: one typo away from a word; 0: no match */
   function tokMatch(t, words, str) {
-    if ((' ' + str).includes(' ' + t)) return true;          // prefix of some word
-    if (t.length < 5) return false;
-    for (const w of words) if (Math.abs(w.length - t.length) <= 1 && lev1(t, w)) return true;
-    return false;
+    if ((' ' + str).includes(' ' + t)) return 1;             // prefix of some word
+    if (t.length < 5) return 0;
+    for (const w of words) if (Math.abs(w.length - t.length) <= 1 && lev1(t, w)) return 2;
+    return 0;
   }
   function parseQuery(q) {
     let year = null;
@@ -446,32 +544,40 @@
     return { toks, year };
   }
 
-  /* Order (Paolo 22/11, 10): one row per venue. Distance: the venue nearest the user first;
-     price: the venue with the cheapest bottle first (lowest price in sala / da asporto, in euro). No price last. */
+  /* Results are wines, not venues (Paolo, second round, 5 and 10): one row per bottle in one venue.
+     Distance: the nearest venue first and, in the same venue, the cheapest bottle first, bottles without a price after
+     the priced ones. «Prezzo più basso»: the cheapest bottle first, bottles without a price last (after the most
+     expensive), then by distance. A price of 0 counts as no price (see ROWS). */
   const cmpNull = (x, y) => (x == null) - (y == null) || (x == null ? 0 : x - y);
-  const byDistance = (a, b) => cmpNull(a.d, b.d) || cmpNull(a.eur, b.eur);
-  const byPrice = (a, b) => cmpNull(a.eur, b.eur) || cmpNull(a.d, b.d);
+  const byDistance = (a, b) => cmpNull(a.d, b.d) || a.r.v - b.r.v || cmpNull(a.r.eur, b.r.eur) || a.r.i - b.r.i;
+  const byPrice = (a, b) => cmpNull(a.r.eur, b.r.eur) || cmpNull(a.d, b.d) || a.r.v - b.r.v || a.r.i - b.r.i;
 
   function search() {
     const { toks, year } = parseQuery(state.q);
     const wantYear = state.annata ? +state.annata : year;
     // the vintage alone is a filter, not a search: wait for the user to type a wine (Paolo 22/11, 14)
-    if (!toks.length) return { list: [], n: 0, empty: true };
+    if (!toks.length) return { list: [], n: 0, nv: 0, empty: true };
     const maxP = state.maxPrice ? +state.maxPrice : null, cf = cityFilter(), rad = cf ? null : radiusKm();
     const seen = new Set();
     let hits = [];
     const allTypes = state.types.size === ALL_TYPES.length;
     const missed = { city: 0, radius: 0, nearest: null };
+    // typos are forgiven only when nothing matches as typed: "Barolo" does not bring "Brolo di Campofiorin"
+    let anyExact = false;
     for (const r of ROWS) {
       const v = DATA.venues[r.v];
       if (!allTypes && !state.types.has(v.type || 'enoteca')) continue;
-      let ok = true, inWine = true;
+      let ok = true, inWine = true, typo = false;
       for (const t of toks) {
-        if (!tokMatch(t, r.words, r.str)) { ok = false; break; }
+        const m = tokMatch(t, r.words, r.str);
+        if (!m) { ok = false; break; }
+        if (m === 2) typo = true;
         if (inWine && !tokMatch(t, r.wwords, r.wstr)) inWine = false;
       }
       if (!ok) continue;
       if (maxP != null && (v.currency || 'EUR') === 'EUR' && (r.low == null || r.low > maxP)) continue;   // max price: euro lists only
+      if (typo && anyExact) continue;
+      if (!typo && !anyExact) { anyExact = true; hits = hits.filter((h) => !h.typo); }
       if (cf && v.city !== cf) { missed.city++; continue; }
       if (rad != null && (r.d == null || r.d > rad)) {
         missed.radius++;
@@ -481,7 +587,7 @@
       const key = r.v + '|' + r.wid + '|' + r.y + '|' + r.f + '|' + r.pb + '|' + r.pt;
       if (seen.has(key)) continue;
       seen.add(key);
-      hits.push({ r, tier: inWine ? 0 : 1 });
+      hits.push({ r, v, d: r.d, tier: inWine ? 0 : 1, typo });
     }
     // "Barolo": Barolo wines, not every wine of "Marchesi di Barolo" (those only when no wine is called so)
     if (hits.some((h) => h.tier === 0)) hits = hits.filter((h) => h.tier === 0);
@@ -490,48 +596,67 @@
       const exact = hits.filter((h) => h.r.y === wantYear);
       if (exact.length) hits = exact; else noVintage = hits.length > 0;
     }
-    const byV = new Map();
-    for (const h of hits) {
-      let g = byV.get(h.r.v);
-      if (!g) { g = { i: h.r.v, v: DATA.venues[h.r.v], d: h.r.d, hits: [], low: null, eur: null }; byV.set(h.r.v, g); }
-      g.hits.push(h);
-      if (h.r.eur != null && (g.eur == null || h.r.eur < g.eur)) { g.eur = h.r.eur; g.low = h.r.low; }
-    }
-    const list = [...byV.values()];
-    list.sort(state.sort === 'dist' && state.pos ? byDistance : byPrice);
-    list.forEach((g) => g.hits.sort((a, b) => cmpNull(a.r.eur, b.r.eur)));
-    return { list, n: hits.length, missed, noVintage, wantYear, empty: false };
+    hits.sort(state.sort === 'dist' && state.pos ? byDistance : byPrice);
+    const nv = new Set(hits.map((h) => h.r.v)).size;
+    return { list: hits, n: hits.length, nv, missed, noVintage, wantYear, empty: false };
   }
 
+  /* bottle price (and the take-away price under it); «prezzo non indicato» when the list gives none */
   function priceHTML(r, cur) {
-    if (r.pb != null) return `<div class="price">${money(r.pb, cur)}${r.pt != null ? `<small>${T.asporto} ${money(r.pt, cur)}</small>` : ''}</div>`;
-    if (r.pt != null) return `<div class="price"><small class="only">${T.asporto}</small>${money(r.pt, cur)}</div>`;
-    return `<div class="price nd">${T.priceNd}</div>`;
+    if (r.pb != null) return `<span class="wr-price">${money(r.pb, cur)}${r.pt != null ? `<small>${T.asporto} ${money(r.pt, cur)}</small>` : ''}</span>`;
+    if (r.pt != null) return `<span class="wr-price"><small class="only">${T.asporto}</small>${money(r.pt, cur)}</span>`;
+    return `<span class="wr-price na">${T.priceNd}</span>`;
   }
-  /* what the user typed, as it reads in «14 Barolo in carta» */
+  /* what the user typed, as it reads in «36 Barolo in 12 locali» */
   const qLabel = () => { const q = state.q.trim().replace(/\s+/g, ' '); return q === q.toLowerCase() ? nice(q) : q; };
-  function inCartaTxt(g) {
-    const n = g.hits.length, q = qLabel();
-    const prices = new Set(g.hits.map((h) => h.r.low).filter((x) => x != null));
-    if (g.low == null) return fmt(T.inCarta, { n, q });
-    return fmt(prices.size > 1 ? T.inCartaFrom : T.inCartaAt, { n, q, p: money(g.low, g.v.currency) });
+  /* one bottle in one venue: wine and vintage, producer, then the venue with its type; price and distance on the right */
+  function hitRow(h) {
+    const r = h.r, v = h.v;
+    return `<li class="wres" data-i="${r.i}"><a href="${esc(wineHref(r.i))}" class="wr-a"><span class="wr-main"><span class="wr-name">${esc(wineTitle(r))}</span>`
+      + (r.p ? `<span class="wr-prod">${esc(nice(r.p))}</span>` : '')
+      + `<span class="wr-loc">${tdot(v.type)}<b>${esc(v.name)}</b><span class="wr-t">· ${esc(typeLine(v))}</span></span></span>`
+      + `<span class="wr-side">${priceHTML(r, v.currency)}<span class="wr-dist">${h.d != null ? kmTxt(h.d) : ''}</span></span></a></li>`;
   }
-  function venueRow(g, k) {
-    const v = g.v;
-    return `<details class="vres" data-k="${k}"><summary><div class="vr-main"><b class="vr-name">${esc(v.name)}</b>`
-      + `<span class="vt">${esc(typeLine(v))}</span><span class="vr-n">${esc(inCartaTxt(g))}</span>${mapLink(v)}</div>`
-      + `<em class="dist">${g.d != null ? kmTxt(g.d) : ''}</em></summary><div class="vr-wines"></div></details>`;
+  const wineHref = (i) => { const u = new URL(location.href); u.searchParams.set('w', i); return u.pathname.split('/').pop() + u.search; };
+
+  /* ---------- the wine card («scheda»): venue, price, distance, the carta, directions; «Lo trovi anche in» ---------- */
+  const dirHref = (v) => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(v.name + ', ' + (v.address || cityName(v.city)));
+  function printed(r) {
+    const w = r.o ? r.o[0] : r.w, p = r.o ? r.o[1] : r.p;
+    return p && !nkey(w).includes(nkey(p)) ? w + ' · ' + p : w;
   }
-  /* tapping a venue opens the wines it has that match, cheapest first, and a link to its carta */
-  function venueWines(g) {
-    const v = g.v, max = 25;
-    let h = g.hits.slice(0, max).map(({ r }) => {
-      const sub = [nice(r.p), r.y || T.nv, fmtName(r.f)].filter(Boolean).join(', ');
-      return `<div class="wr"><div class="wn"><b>${esc(nice(r.w))}</b><span>${esc(sub)}</span></div>${priceHTML(r, v.currency)}</div>`;
-    }).join('');
-    const link = `carta/${v.id}.html?w=${encodeURIComponent(state.q.trim())}`;
-    h += `<p class="vr-foot"><span class="meta">${fmt(T.checked, { d: (v.checked || '').slice(8, 10) + '/' + (v.checked || '').slice(5, 7) + '/' + (v.checked || '').slice(0, 4) })}</span>`
-      + `<a class="btn ghost small" href="${link}">${g.hits.length > max ? esc(fmt(T.allInCarta, { n: g.hits.length })) : T.openCarta}</a></p>`;
+  function wineCard(i) {
+    const r = ROWS[i]; if (!r) return '';
+    const v = DATA.venues[r.v], cur = v.currency;
+    const others = [], seen = new Set();
+    for (const x of (BY_WINE.get(r.wid) || [])) {
+      if (x.v === r.v) continue;
+      const xv = DATA.venues[x.v];
+      if (!inArea(xv, x.d)) continue;
+      const k = x.v + '|' + x.y + '|' + x.f + '|' + x.pb + '|' + x.pt; if (seen.has(k)) continue; seen.add(k);
+      others.push(x);
+    }
+    others.sort((a, b) => cmpNull(a.d, b.d) || cmpNull(a.eur, b.eur));
+    const price = r.pb != null || r.pt != null
+      ? `<span class="w-price">${money(r.pb != null ? r.pb : r.pt, cur)} <small>${r.pb != null ? T.perBottle : T.asporto}</small>${r.pb != null && r.pt != null ? `<small class="w-take">${T.asporto} ${money(r.pt, cur)}</small>` : ''}</span>`
+      : `<span class="w-price"><small>${T.priceNdCarta}</small></span>`;
+    const carta = `carta/${v.id}.html?w=${encodeURIComponent((r.o ? r.o[0] : r.w).replace(/\s*\b(19|20)\d\d\b\s*/g, ' ').trim())}`;
+    let h = `<button type="button" class="back" id="wineBack"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg>${esc(fmt(T.back, { q: qLabel() }))}</button>`
+      + `<h2 class="w-name">${esc(wineTitle(r))}</h2>${r.p || (r.f && r.f !== 750) ? `<p class="w-prod">${esc([nice(r.p), r.f && r.f !== 750 ? fmtName(r.f) : ''].filter(Boolean).join(' · '))}</p>` : ''}`
+      + `<div class="w-box"><div class="w-top">${price}<span class="w-dist">${r.d != null ? kmTxt(r.d) : ''}</span></div>`
+      + `<div class="w-loc">${tdot(v.type)}${esc(v.name)}</div>`
+      + `<p class="w-meta">${esc(typeLine(v))}${v.address ? ` · <a href="${esc(mapsHref(v))}" target="_blank" rel="noopener">${esc(v.address)}</a>` : ''}</p>`
+      + `<p class="raw">${esc(T.printed)} <q>${esc(printed(r))}</q></p>`
+      + `<p class="w-note">${esc(fmt(T.wNote, { d: whenTxt(v.checked) }))}</p>`
+      + `<div class="w-btns"><a class="p" href="${esc(carta)}">${T.openCarta}</a><a class="s" href="${esc(dirHref(v))}" target="_blank" rel="noopener">${T.directions}</a></div></div>`;
+    if (others.length) {
+      h += `<h3 class="w-sec">${T.alsoIn}</h3><ol class="hits also">` + others.slice(0, 20).map((x) => {
+        const xv = DATA.venues[x.v];
+        return `<li class="wres" data-i="${x.i}"><a href="${esc(wineHref(x.i))}" class="wr-a"><span class="wr-main"><span class="wr-name">${esc(xv.name)}</span>`
+          + `<span class="wr-loc">${tdot(xv.type)}<span class="wr-t">${esc([typeLine(xv), x.y ? fmt(T.vintageY, { y: x.y }) : '', x.f && x.f !== 750 ? fmtName(x.f) : ''].filter(Boolean).join(' · '))}</span></span></span>`
+          + `<span class="wr-side">${priceHTML(x, xv.currency)}<span class="wr-dist">${x.d != null ? kmTxt(x.d) : ''}</span></span></a></li>`;
+      }).join('') + '</ol>';
+    } else h += `<p class="w-note">${T.noOthers}</p>`;
     return h;
   }
 
@@ -583,8 +708,9 @@
     const cf = cityFilter();
     if (cf) return `${esc(fmt(T.inCityLine, { c: cityName(cf) }))} · <button type="button" class="link" data-filters>${T.changeArea}</button>`;
     if (!state.pos) return `${esc(T.noPosLine)} · <button type="button" class="link" data-pos>${T.set}</button>`;
-    if (state.radius === 'all') return `${esc(fmt(T.fromX, { x: posName(state.pos) }))} · <button type="button" class="link" data-filters>${T.changeArea}</button>`;
-    return `${esc(fmt(T.withinFrom, { r: radiusTxt(state.radius), x: posName(state.pos) }))} · <button type="button" class="link" data-filters>${T.widen}</button>`;
+    const me = state.pos.label === 'me';               // «Entro 50 km dalla tua posizione» (Paolo, second round, 8)
+    if (state.radius === 'all') return `${esc(me ? T.fromMe : fmt(T.fromX, { x: posName(state.pos) }))} · <button type="button" class="link" data-filters>${T.changeArea}</button>`;
+    return `${esc(me ? fmt(T.withinMe, { r: radiusTxt(state.radius) }) : fmt(T.withinFrom, { r: radiusTxt(state.radius), x: posName(state.pos) }))} · <button type="button" class="link" data-filters>${T.widen}</button>`;
   }
 
   /* nothing within the radius / in the city: say where the wine is and offer to widen */
@@ -617,28 +743,47 @@
     renderAround(!res.empty);
     $('#sort').value = state.sort === 'dist' && !state.pos ? 'price' : state.sort;
     $('#sort').querySelector('option[value=dist]').disabled = !state.pos;
-    if (res.empty) { out.innerHTML = ''; $('#map').hidden = true; out.hidden = false; }
-    else {
-      const n = res.n, nv = res.list.length;
-      $('#count').textContent = n ? fmt(nv === 1 ? T.result1 : T.results, { n: n.toLocaleString(NUM), v: nv }) : T.noResults;
+    const wi = state.wine;
+    $('#wine').hidden = wi == null || res.empty;
+    if (res.empty) { out.innerHTML = ''; $('#mapBox').hidden = true; out.hidden = false; }
+    else if (wi != null) {
+      // the wine card replaces the results until «Risultati per …»
+      $('#bar').hidden = true; out.hidden = true; $('#mapBox').hidden = true;
+      $('#wine').innerHTML = wineCard(wi);
+      $('#wineBack').onclick = () => { if (history.state && history.state.dvWine != null && history.length > 1) history.back(); else showWine(null); };
+    } else {
+      const n = res.n, nv = res.nv;
+      $('#count').textContent = n ? fmt(nv === 1 ? T.result1 : T.results, { n: n.toLocaleString(NUM), v: nv.toLocaleString(NUM), q: qLabel() }) : T.noResults;
       $('#areaLine').innerHTML = areaLine();
       let html = '';
       if (!n) html = missedHTML(res.missed) || `<p class="empty">${T.noResultsLong}</p>`;
       if (res.noVintage) html += `<p class="group-title">${esc(fmt(T.noVintage, { y: res.wantYear }))}</p>`;
-      html += res.list.slice(0, state.shown).map(venueRow).join('');
-      if (nv > state.shown) html += `<p style="text-align:center"><button class="ghost" id="more">${T.moreVenues}</button></p>`;
+      if (n) html += '<ol class="hits">' + res.list.slice(0, state.shown).map(hitRow).join('') + '</ol>';
+      if (n > state.shown) html += `<p class="more-p"><button class="ghost" id="more">${T.moreWines}</button></p>`;
       out.innerHTML = html;
-      const more = $('#more'); if (more) more.onclick = () => { state.shown += 30; render(); };
+      const more = $('#more'); if (more) more.onclick = () => { state.shown += 50; render(); };
       out.hidden = state.view !== 'list';
-      $('#map').hidden = state.view !== 'map';
+      $('#mapBox').hidden = state.view !== 'map';
       document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view));
       if (state.view === 'map') drawMap(res);
     }
     const u = new URL(location.href);
     state.q ? u.searchParams.set('q', state.q) : u.searchParams.delete('q');
-    history.replaceState(null, '', u);
+    wi != null ? u.searchParams.set('w', wi) : u.searchParams.delete('w');
+    history.replaceState(history.state, '', u);
+  }
+  /* open (i) or close (null) a wine card; a new history entry, so the phone's back button returns to the results */
+  function showWine(i) {
+    state.wine = i;
+    if (i != null) {
+      const u = new URL(location.href); u.searchParams.set('w', i);
+      history.pushState({ dvWine: i }, '', u);
+      window.scrollTo(0, 0);
+    }
+    render();
   }
 
+  /* map of the results: each point is a venue, with the number of wines found there, in the colour of its type */
   function drawMap(res) {
     if (!window.L) return;
     if (!map) map = cityMap('map');
@@ -646,13 +791,22 @@
     map._layer.clearLayers();
     const c = state.pos ? [state.pos.lat, state.pos.lon] : null;
     if (c && inBounds(city, c[0], c[1])) meMarker(c[0], c[1]).addTo(map._layer);
-    for (const g of res.list) {
-      const v = g.v;
-      if (v.lat == null || v.city !== city) continue;
-      const tl = typeLine(v);
-      L.marker([v.lat, v.lon], { icon: L.divIcon({ className: '', html: `<span class="dot${v.type === 'wine bar' ? ' wb' : ''}"></span>`, iconSize: [18, 18] }), title: v.name })
-        .bindPopup(`<b>${esc(v.name)}</b>${tl ? '<br><span class="pop-t">' + esc(tl) + '</span>' : ''}${v.address ? '<br>' + mapLink(v) : ''}`
-          + `<br>${esc(inCartaTxt(g))}${g.d != null ? ' · ' + kmTxt(g.d) : ''}<br><a href="carta/${v.id}.html?w=${encodeURIComponent(state.q.trim())}">${T.openCarta}</a>`)
+    const byV = new Map();
+    for (const h of res.list) {
+      if (h.v.lat == null || h.v.city !== city) continue;
+      if (!byV.has(h.r.v)) byV.set(h.r.v, []);
+      byV.get(h.r.v).push(h);
+    }
+    for (const hs of byV.values()) {
+      const v = hs[0].v, d = hs[0].d;
+      const top = hs.slice().sort((a, b) => cmpNull(a.r.eur, b.r.eur)).slice(0, 3);
+      const all = hs.length > 3
+        ? `<a class="go" href="carta/${v.id}.html?w=${encodeURIComponent(state.q.trim())}">${esc(fmt(T.popAll, { n: hs.length, q: qLabel() }))}</a>`
+        : `<a class="go" href="carta/${v.id}.html?w=${encodeURIComponent(state.q.trim())}">${T.openCarta}</a>`;
+      L.marker([v.lat, v.lon], { icon: L.divIcon({ className: '', html: `<span class="cpin ${tcls(v.type)}">${hs.length}</span>`, iconSize: [0, 0], iconAnchor: [0, 0] }), title: v.name, riseOnHover: true })
+        .bindPopup(`<div class="pop"><b>${esc(v.name)}</b><span class="k">${esc(typeLine(v))}${d != null ? ' · ' + kmTxt(d) : ''}</span>`
+          + '<ul>' + top.map((h) => `<li><a href="#" data-open="${h.r.i}">${esc(wineTitle(h.r))}</a><span>${h.r.low != null ? money(h.r.low, v.currency) : '–'}</span></li>`).join('') + '</ul>'
+          + all + '</div>')
         .addTo(map._layer);
       pts.push([v.lat, v.lon]);
     }
@@ -668,22 +822,22 @@
     const inp = $('#q'), fsheet = $('#filterSheet');
     let t;
     rotatePlaceholder(inp);
-    const run = () => { state.q = inp.value; state.shown = 30; render(); };
+    const run = () => { state.q = inp.value; state.shown = 50; state.wine = null; render(); };
     inp.oninput = () => { clearTimeout(t); t = setTimeout(run, 160); };
     $('#form').onsubmit = (e) => { e.preventDefault(); clearTimeout(t); run(); inp.blur(); };
     const openFilters = () => { syncArea(); fsheet.showModal(); };
     $('#filterBtn').onclick = $('#filterBtn2').onclick = openFilters;
     document.addEventListener('click', (e) => { if (e.target.closest('[data-filters]')) openFilters(); });
-    for (const id of ['annata', 'maxPrice']) $('#' + id).onchange = (e) => { state[id] = e.target.value; saveArea(); state.shown = 30; render(); };
+    for (const id of ['annata', 'maxPrice']) $('#' + id).onchange = (e) => { state[id] = e.target.value; saveArea(); state.shown = 50; render(); };
     const syncArea = () => { $('#city').value = shownCity(); $('#radius').value = state.radius; $('#annata').value = state.annata; $('#maxPrice').value = state.maxPrice; saveArea(); };
     // city and radius are one "where" choice: the last one touched wins
     $('#city').onchange = (e) => {
       const v = e.target.value, auto = state.pos && v === (detectCity(state.pos) || '');
       state.cityAuto = !!auto; state.city = auto ? '' : v;
-      syncArea(); state.shown = 30; render();
+      syncArea(); state.shown = 50; render();
     };
-    $('#radius').onchange = (e) => { state.radius = e.target.value; state.city = ''; state.cityAuto = true; syncArea(); state.shown = 30; render(); };
-    $('#sort').onchange = (e) => { state.sort = e.target.value; state.shown = 30; render(); };
+    $('#radius').onchange = (e) => { state.radius = e.target.value; state.city = ''; state.cityAuto = true; syncArea(); state.shown = 50; render(); };
+    $('#sort').onchange = (e) => { state.sort = e.target.value; state.shown = 50; render(); };
     $('#reset').onclick = () => {
       state.annata = ''; state.maxPrice = '';
       state.radius = DEF_RADIUS; state.cityAuto = true; state.city = '';
@@ -691,16 +845,22 @@
     };
     const widen = (w) => {
       if (w === 'city') { state.city = ''; state.cityAuto = true; state.radius = 'all'; } else { state.radius = w; }
-      syncArea(); state.shown = 30; render();
+      syncArea(); state.shown = 50; render();
     };
     $('#results').addEventListener('click', (e) => { const b = e.target.closest('[data-widen]'); if (b) widen(b.dataset.widen); });
-    // a venue opens on tap: its matching wines are drawn the first time
-    $('#results').addEventListener('toggle', (e) => {
-      const d = e.target;
-      if (!d.matches || !d.matches('details.vres') || !d.open || !LAST) return;
-      const box = d.querySelector('.vr-wines');
-      if (!box.dataset.ok) { box.dataset.ok = '1'; box.innerHTML = venueWines(LAST.list[+d.dataset.k]); }
-    }, true);
+    // a wine opens its card (from the list, from «Lo trovi anche in», from a map popup)
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('#results .wres a, #wine .wres a, .leaflet-popup [data-open]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      if (map) map.closePopup();
+      showWine(+(a.dataset.open || a.closest('.wres').dataset.i));
+    });
+    window.addEventListener('popstate', () => {
+      const w = new URL(location.href).searchParams.get('w');
+      state.wine = w != null && ROWS[+w] ? +w : null;
+      render();
+    });
     $('#active').onclick = (e) => {
       const b = e.target.closest('[data-k]'); if (!b) return;
       const k = b.dataset.k;
@@ -717,7 +877,7 @@
       const c = e.target.closest('.tchip'); if (!c) return;
       const ty = c.dataset.type;
       if (state.types.has(ty)) { if (state.types.size > 1) state.types.delete(ty); } else state.types.add(ty);
-      saveTypes(state.types); syncTypeChips(); state.shown = 30; render();
+      saveTypes(state.types); syncTypeChips(); state.shown = 50; render();
     };
     document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { state.view = b.dataset.view; render(); });
     onPos = () => {
@@ -729,23 +889,30 @@
       if (DATA) syncArea();
       render();
     };
-    initPos();
+    initPos(true);
     fetch(DV.root + 'data/index.json').then((r) => r.json()).then((d) => {
       DATA = d;
       const years = new Set();
-      ROWS = d.rows.map((a) => {
-        const r = { v: a[0], w: a[1], p: a[2], y: a[3], f: a[4], pb: a[5], pg: a[6], x: a[7], wid: a[8], pt: a[9] == null ? null : a[9], d: null };
-        if (r.pb === 0) r.pb = null;
-        const ps = [r.pb, r.pt].filter((x) => x != null && x > 0);
+      ROWS = d.rows.map((a, i) => {
+        const r = { i, v: a[0], w: a[1], p: a[2], y: a[3], f: a[4], pb: a[5], pg: a[6], x: a[7], wid: a[8], pt: a[9] == null ? null : a[9], o: a[10] || null, d: null };
+        if (!(r.pb > 0)) r.pb = null;                                  // a price of 0 € counts as missing (Paolo, second round, 10)
+        if (!(r.pt > 0)) r.pt = null;
+        const ps = [r.pb, r.pt].filter((x) => x != null);
         r.low = ps.length ? Math.min(...ps) : null;                    // in the venue's currency
         r.eur = r.low == null ? null : r.low * (EUR_PER[d.venues[r.v].currency || 'EUR'] || 1);
-        r.wstr = norm(r.w + ' ' + (r.x || '')); r.wwords = r.wstr.split(' ');
+        if (!BY_WINE.has(r.wid)) BY_WINE.set(r.wid, []);
+        BY_WINE.get(r.wid).push(r);
+        // searched as printed: a producer moved out of the wine name still counts as part of the name
+        r.wstr = norm((r.o ? r.o[0] + ' ' : '') + r.w + ' ' + (r.x || '')); r.wwords = r.wstr.split(' ');
         r.str = r.wstr + ' ' + norm(r.p); r.words = r.str.split(' ');
         if (r.y) years.add(r.y);
         return r;
       });
       $('#annata').innerHTML = $('#annata').options[0].outerHTML + [...years].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
-      state.q = new URL(location.href).searchParams.get('q') || '';
+      const u = new URL(location.href);
+      state.q = u.searchParams.get('q') || '';
+      const w = u.searchParams.get('w');
+      state.wine = w != null && ROWS[+w] ? +w : null;
       inp.value = state.q;
       onPos();
     }).catch(() => { $('#results').innerHTML = `<p class="empty">${T.loadErr}</p>`; });
