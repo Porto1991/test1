@@ -488,7 +488,7 @@ dialog.lsheet h2{font:600 24px/1.15 var(--serif);margin:0 0 6px;padding-right:44
 #addrForm .ac-list{position:static;flex:0 0 100%;margin-top:6px;border:1px solid var(--filo-forte);border-radius:14px;background:var(--carta);box-shadow:0 10px 24px -14px rgba(37,26,28,.35)}
 #addrForm .ac-list li{font-size:14.5px;color:var(--inchiostro-2)}
 /* (6) footer: links, IT EN in the middle, then who runs the service */
-footer .langs{display:flex;justify-content:center;gap:12px;margin:0 0 8px;font-size:13.5px}
+footer .langs{display:flex;justify-content:center;gap:12px;margin:0 0 28px;font-size:13.5px}  /* Paolo 10/12: at least 28px above the company line */
 footer .langs a{margin:0;font-weight:600;color:var(--inchiostro-3)}
 footer .langs a[aria-current]{color:var(--bordeaux);text-decoration:underline;text-underline-offset:3px}
 footer p.legal{display:block;text-align:center;font-size:11.5px;line-height:1.6;color:var(--inchiostro-3);margin:0;border:0;padding:0}

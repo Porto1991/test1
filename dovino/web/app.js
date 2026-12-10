@@ -590,7 +590,10 @@
       hits.push({ r, v, d: r.d, tier: inWine ? 0 : 1, typo });
     }
     // "Barolo": Barolo wines, not every wine of "Marchesi di Barolo" (those only when no wine is called so)
-    if (hits.some((h) => h.tier === 0)) hits = hits.filter((h) => h.tier === 0);
+    // ... but a producer ("Mascarello") is kept even when a few wine names carry the word too (Paolo, 10/12): the
+    // producer-only bottles are dropped only when the wines named so are at least as many
+    const t0 = hits.filter((h) => h.tier === 0).length;
+    if (t0 && t0 >= hits.length - t0) hits = hits.filter((h) => h.tier === 0);
     let noVintage = false;
     if (wantYear) {
       const exact = hits.filter((h) => h.r.y === wantYear);
@@ -904,7 +907,7 @@
         BY_WINE.get(r.wid).push(r);
         // searched as printed: a producer moved out of the wine name still counts as part of the name
         r.wstr = norm((r.o ? r.o[0] + ' ' : '') + r.w + ' ' + (r.x || '')); r.wwords = r.wstr.split(' ');
-        r.str = r.wstr + ' ' + norm(r.p); r.words = r.str.split(' ');
+        r.str = r.wstr + ' ' + norm(r.p + (r.o && r.o[1] ? ' ' + r.o[1] : '')); r.words = r.str.split(' ');
         if (r.y) years.add(r.y);
         return r;
       });
