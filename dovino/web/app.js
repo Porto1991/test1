@@ -525,11 +525,12 @@
     }
     return d + (la - i) + (lb - j) <= 1;
   }
+  /* 1: the token starts a word; 2: one typo away from a word; 0: no match */
   function tokMatch(t, words, str) {
-    if ((' ' + str).includes(' ' + t)) return true;          // prefix of some word
-    if (t.length < 5) return false;
-    for (const w of words) if (Math.abs(w.length - t.length) <= 1 && lev1(t, w)) return true;
-    return false;
+    if ((' ' + str).includes(' ' + t)) return 1;             // prefix of some word
+    if (t.length < 5) return 0;
+    for (const w of words) if (Math.abs(w.length - t.length) <= 1 && lev1(t, w)) return 2;
+    return 0;
   }
   function parseQuery(q) {
     let year = null;
@@ -561,16 +562,22 @@
     let hits = [];
     const allTypes = state.types.size === ALL_TYPES.length;
     const missed = { city: 0, radius: 0, nearest: null };
+    // typos are forgiven only when nothing matches as typed: "Barolo" does not bring "Brolo di Campofiorin"
+    let anyExact = false;
     for (const r of ROWS) {
       const v = DATA.venues[r.v];
       if (!allTypes && !state.types.has(v.type || 'enoteca')) continue;
-      let ok = true, inWine = true;
+      let ok = true, inWine = true, typo = false;
       for (const t of toks) {
-        if (!tokMatch(t, r.words, r.str)) { ok = false; break; }
+        const m = tokMatch(t, r.words, r.str);
+        if (!m) { ok = false; break; }
+        if (m === 2) typo = true;
         if (inWine && !tokMatch(t, r.wwords, r.wstr)) inWine = false;
       }
       if (!ok) continue;
       if (maxP != null && (v.currency || 'EUR') === 'EUR' && (r.low == null || r.low > maxP)) continue;   // max price: euro lists only
+      if (typo && anyExact) continue;
+      if (!typo && !anyExact) { anyExact = true; hits = hits.filter((h) => !h.typo); }
       if (cf && v.city !== cf) { missed.city++; continue; }
       if (rad != null && (r.d == null || r.d > rad)) {
         missed.radius++;
@@ -580,7 +587,7 @@
       const key = r.v + '|' + r.wid + '|' + r.y + '|' + r.f + '|' + r.pb + '|' + r.pt;
       if (seen.has(key)) continue;
       seen.add(key);
-      hits.push({ r, v, d: r.d, tier: inWine ? 0 : 1 });
+      hits.push({ r, v, d: r.d, tier: inWine ? 0 : 1, typo });
     }
     // "Barolo": Barolo wines, not every wine of "Marchesi di Barolo" (those only when no wine is called so)
     if (hits.some((h) => h.tier === 0)) hits = hits.filter((h) => h.tier === 0);

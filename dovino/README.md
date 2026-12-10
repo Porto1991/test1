@@ -40,8 +40,9 @@ Sitio estático pensado para el móvil, sin cuentas ni servidor: `site/` se pued
 - **Búsqueda** (`web/app.js`): productor, etiqueta o denominación, tolerante a erratas; añada pedida primero y las demás en grupo aparte; filtros de añada, precio máximo y distancia; orden por cercanía o precio; posición del móvil o zona de Milán.
 - **Mapa** (Leaflet + OpenStreetMap): todos los locales, o solo los que tienen el vino buscado con su precio mínimo.
 - **Cartas dentro de Dovino** (`carta/<local>.html`): mismo formato para todos, vino buscado resaltado, fuente y fecha del último control, enlace discreto al original.
-- **Páginas para Google**: una por carta y una por vino presente en 2+ locales ("Dove trovare … a Milano", 823 páginas), más `sitemap.xml`.
-- **Horarios** (`python tools/hours.py`): busca `opening_hours` de cada local en OpenStreetMap (Nominatim con extratags; `--overpass` prueba antes la API Overpass), 1 petición cada 2 s, y los guarda en `hours.json` (no en `sources.json`). `site.py` los incluye en el índice; el icono (i) los muestra ("Lun–Sab 10:00–20:00") o «Orari non disponibili» con el teléfono.
+- **Resultados por vino** (segunda ronda de Paolo): cada fila es una botella en un local; al tocarla se abre su ficha con «Lo trovi anche in». Nombres de vinos y productores uniformes (`dovino/normalize.py`, conservador; la ficha muestra siempre el texto original).
+- **Páginas para Google**: una por carta, más `sitemap.xml` (las páginas por vino «Vini presenti in più locali» se quitaron).
+- **Horarios** (`python tools/hours.py`): busca `opening_hours` de cada local en OpenStreetMap (Nominatim con extratags; `--overpass` prueba antes la API Overpass), 1 petición cada 2 s, y los guarda en `hours.json` (no en `sources.json`). `site.py` los incluye en el índice; el icono (i) los muestra como tabla de la semana, siempre con el enlace «Orari su Google Maps» (gratis, sin clave API).
 - Pendiente: medir búsquedas y aperturas de carta por local (necesita un pequeño servicio de analítica).
 
 ## Qué hace

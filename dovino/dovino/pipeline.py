@@ -6,6 +6,9 @@ Usage:  python -m dovino.pipeline [--offline DIR]
 Index output (out/index.json): one dict per listing with the WineRow fields (see model.py)
 plus venue_name, lat, lon, address, labels_only, checked_at, wine_id and:
 
+  wine_orig, producer_orig  only on rows whose names normalize.py made uniform (point 11 of Paolo's second
+                  round): the wine and producer as the list printed them. wine/producer hold the uniform form.
+
   price_takeaway  optional (float | None, Paolo 22/11 point 16 bis). When a list gives two
                   bottle prices, price_bottle is the price "in sala" (on site) and
                   price_takeaway the price "da asporto" (take-away). None = only one price.
@@ -49,6 +52,7 @@ for _m in pkgutil.iter_modules([str(Path(__file__).resolve().parent)]):
         ALL_IMPORTERS.update(getattr(_mod, "REGION_IMPORTERS", {}))
         ALL_FETCHERS.update(getattr(_mod, "REGION_FETCHERS", {}))
 from .match import build_catalog
+from .normalize import normalize_rows
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -263,6 +267,9 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
                      lon=meta[r["venue_id"]].get("lon"), address=meta[r["venue_id"]].get("address"),
                      labels_only=bool(meta[r["venue_id"]].get("labels_only")))
                 for r in all_rows if meta[r["venue_id"]].get("publish", True)]
+    # Paolo, second round (11): uniform wine and producer names (conservative; the printed text is kept in
+    # wine_orig / producer_orig on the rows it changes)
+    all_rows, report["normalize"] = normalize_rows(all_rows)
     catalog, review = build_catalog(all_rows)
     multi = [c for c in catalog if len(c.venues) > 1]
     report["catalog"] = {

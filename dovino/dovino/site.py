@@ -486,7 +486,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     venues = []
     for vid, rows in by_venue.items():
         s = sources[vid]
-        venues.append({"id": vid, "name": apostrophes(s["name"], names=True), "lat": s.get("lat"), "lon": s.get("lon"), "address": s.get("address"),
+        venues.append({"id": vid, "name": apostrophes(s["name"], names=True), "lat": s.get("lat"), "lon": s.get("lon"),
+                       "address": apostrophes(s["address"]) if s.get("address") else s.get("address"),
                        "type": s.get("type"), "phone": s.get("phone"),
                        "checked": max(r["checked_at"] or "" for r in rows), "url": s.get("page_url") or s["list_url"],
                        "labels_only": bool(s.get("labels_only")), "n": len(rows), "city": s.get("city") or "Milano"})
