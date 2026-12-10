@@ -138,6 +138,10 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
             continue
         is_pdf = bool(src.get("is_pdf") or (src["list_url"].lower().endswith(".pdf") and not src.get("fetcher")))
         prev_state = store.load(vid, "state") or {}
+        rewritten = bool(prev_state) and prev_state.get("importer_rev") != src.get("importer_rev")
+        if rewritten:
+            # the importer was rewritten: read the list again even if it has not changed
+            prev_state = {k: v for k, v in prev_state.items() if k not in ("etag", "last_modified", "sha256")}
         prev_rows = store.load(vid, "rows") or []
         if index_only or (only_city and (src.get("city") or "Milano") != only_city) \
                 or (only_group and group_of(src) != only_group):
@@ -226,7 +230,9 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
         v["change"] = "nessuna" if d.empty else d.summary()
 
         # ---- 4: guard -----------------------------------------------------
-        reason = suspicious(prev_rows, rows, d, bool(src.get("labels_only")))
+        # a rewritten importer changes many rows on purpose: only an empty or halved list is blocked
+        reason = suspicious([] if rewritten and len(rows) >= 0.5 * len(prev_rows) else prev_rows, rows, d,
+                            bool(src.get("labels_only")))
         if reason:
             v["blocked"] = reason          # keep last valid version, flag for a human
             all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
@@ -251,6 +257,7 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
             "last_modified": fr.last_modified if fr else None,
             "sha256": fr.sha256 if fr else None,
             "checked_at": now,
+            "importer_rev": src.get("importer_rev"),
         })
         all_rows += [dict(r, checked_at=now) for r in rows]
 

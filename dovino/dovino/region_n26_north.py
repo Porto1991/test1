@@ -942,44 +942,76 @@ AGEING_RX = re.compile(r"(?i)mesi|anni|barrique|acciaio|legno|anfora|cemento|ton
 CORONATE_PRICE = re.compile(r"^(?P<text>.*?)\s*(?P<year>(?:19|20)\d{2}|N\.?M\.?|S\.?A\.?)?\s+(?P<vol>\d{1,2}(?:,\d)?)\s+€\s*(?P<price>[\d.,]+)$")
 
 
+def _pdf_words(raw: bytes) -> list[list[tuple[float, float, float, str]]]:
+    """Words of each page with their box (x0, y0, height, text), from pdftotext -bbox."""
+    import html as _html
+    import subprocess
+    import tempfile
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(raw)
+        f.flush()
+        out = subprocess.run(["pdftotext", "-bbox", f.name, "-"], capture_output=True, check=False).stdout
+    pages = []
+    for pg in out.decode("utf-8", "replace").split("<page ")[1:]:
+        pages.append([(float(x0), float(y0), float(y1) - float(y0), _html.unescape(t)) for x0, y0, x1, y1, t in
+                      re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>', pg)])
+    return pages
+
+
+def _rows_by_y(words, tol=2.5):
+    rows: list[list] = []
+    for w in sorted(words, key=lambda w: (w[1], w[0])):
+        if rows and abs(rows[-1][0][1] - w[1]) <= tol:
+            rows[-1].append(w)
+        else:
+            rows.append([w])
+    return [(sum(w[1] for w in r) / len(r), " ".join(w[3] for w in sorted(r))) for r in rows]
+
+
 def n26n_coronate_pdf(venue_id: str, raw: bytes) -> list[WineRow]:
-    rows, section = [], "?"
-    block: dict | None = None
-
-    def flush():
-        if block and block.get("wine") and block["prices"]:
-            for y, pr, l in block["prices"]:
-                rows.append(_mk(venue_id, section, block["wine"], block.get("producer"), f'{block.get("producer")} | {block["wine"]} | {l}',
-                                pr, year=y if y and y[0].isdigit() else "-", grapes=block.get("grapes"),
-                                fmt=_fmt(block["wine"], section)))
-
-    for l in _pdf_flat(raw):
-        st = l.strip()
-        if not st or re.fullmatch(r"\d{1,3}", st) or st.startswith("Affinamento"):
+    """Each wine is a few lines in the left column (producer, wine, grapes; a long name wraps on one
+    more line); the ageing sits in a middle column and the vintages with their prices in a right
+    column, centred on the wine, so a vintage line may come before the producer (Paolo 10/12:
+    «Bartolo Mascarello» read as a wine). Read with the word positions: the wines are the runs of
+    close left-column lines, and each price line goes to the wine whose lines it is nearest to."""
+    rows: list[WineRow] = []
+    for words in _pdf_words(raw):
+        title = [w for w in words if w[2] > 14 and w[1] < 70]
+        if not title:
             continue
-        m = CORONATE_PRICE.match(st)
-        if not l.startswith(" ") and not m:
-            flush()
-            section, block = st.rstrip(":"), None
-            continue
-        texts = [c for c in _cols(m.group("text") if m else st) if not AGEING_RX.search(c)]
-        for t in texts:
-            if block is None or block.get("done") or ("wine" in block and not _desc_like(t) and not m):
-                flush()
-                block = {"prices": []}
-            if "producer" not in block:
-                block["producer"] = t.rstrip(".")
-            elif "wine" not in block:
-                block["wine"] = t
+        section = " ".join(w[3] for w in sorted(title, key=lambda w: w[0])).rstrip(":")
+        body = [w for w in words if w[1] > 75 and w[2] < 14]
+        left = _rows_by_y([w for w in body if w[0] < 355])
+        right = _rows_by_y([w for w in body if w[0] >= 440])
+        entries: list[list] = []
+        for y, t in left:
+            if re.fullmatch(r"\d{1,3}", t):
+                continue
+            # lines of one wine are 13.4-13.6 pt apart; the next wine starts after a wider gap (15.5 pt or
+            # more), or overlaps the line before it when the list is squeezed
+            if entries and 6 < y - entries[-1][-1][0] < 14.6:
+                entries[-1].append((y, t))
             else:
-                block["grapes"], block["done"] = t, True
-        if m:
-            if block is None or block.get("done"):
-                flush()
-                block = {"prices": []}
-            block["prices"].append((m.group("year"), _price(m.group("price")), st))
-    flush()
-    return [r for r in rows if not _sec_skip(r.section)]
+                entries.append([(y, t)])
+        # some pages have no wider gap between wines: there a run of lines is cut every three lines
+        entries = [c for e in entries for c in ([e] if len(e) <= 4 else [e[i:i + 3] for i in range(0, len(e), 3)])]
+        entries = [e for e in entries if len(e) >= 2]
+        if not entries:
+            continue
+        for y, t in right:
+            m = re.search(r"(?P<year>(?:19|20)\d{2}(?:/(?:19|20)\d{2})?|N\.?M\.?|S\.?A\.?)?\s*(?P<vol>\d{1,2}(?:[,.]\d)?)\s+€\s*(?P<price>[\d.,]+)\s*$", t)
+            if not m:
+                continue
+            e = min(entries, key=lambda e: abs((e[0][0] + e[-1][0]) / 2 - y))
+            lines = [x[1].rstrip(".") for x in e]
+            prod = lines[0]
+            grapes = lines[-1] if len(lines) > 2 else None
+            wine = " ".join(lines[1:-1]) if len(lines) > 2 else lines[1]
+            y0 = m.group("year")
+            year = y0.split("/")[0] if y0 and y0[0].isdigit() else "-"
+            rows.append(_mk(venue_id, section, wine, prod, f"{prod} | {wine} | {t}", _price(m.group("price")),
+                            year=year, grapes=grapes, fmt=_fmt(wine, section)))
+    return [r for r in _dedupe(rows) if not _sec_skip(r.section)]
 
 
 # ==========================================================================
