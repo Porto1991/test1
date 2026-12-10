@@ -374,3 +374,130 @@ footer .legal{border-top:0;padding-top:0}
 details.vres summary{padding:14px 0}
 .vr-name{font-size:17.5px}
 .cityrow select{width:auto;min-width:130px}
+
+/* ---------- Paolo, second round ---------- */
+:root{--t-ristorante:#6F102E;--t-enoteca:#C08A2B;--t-winebar:#3E6B58;--t-me:#251A1C}
+/* (4) one colour per type of venue: dots in lists, pins on the maps, legend */
+.t-ristorante{--tc:var(--t-ristorante)}.t-enoteca{--tc:var(--t-enoteca)}.t-winebar{--tc:var(--t-winebar)}.t-me{--tc:var(--t-me)}
+.tdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tc,var(--bordeaux));flex:0 0 auto;margin-right:6px;vertical-align:1px}
+.vpin{display:block;width:18px;height:18px;border-radius:50%;background:var(--tc,var(--bordeaux));border:2.5px solid #FFF8F0;box-shadow:0 2px 6px rgba(37,26,28,.35)}
+.cpin{transform:translate(-50%,-50%);display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--tc,var(--bordeaux));color:#FFF8F0;font:700 12.5px/1 var(--sans);border:2.5px solid #FFF8F0;box-shadow:0 2px 6px rgba(37,26,28,.35);white-space:nowrap}
+.me-dot{display:block;width:30px;height:30px;border-radius:50%;background:rgba(37,26,28,.16);position:relative}
+.me-dot::after{content:"";position:absolute;left:8px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--t-me);border:3px solid #fff;box-sizing:border-box}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px;color:var(--inchiostro-2)}
+.legend span{display:inline-flex;align-items:center}
+.legend .tdot{width:11px;height:11px;border:2px solid #FFF8F0;box-shadow:0 0 0 1px rgba(37,26,28,.18);box-sizing:content-box}
+.vt{display:flex;align-items:center}
+.vt a.tel{display:block}
+/* (1) type of venue above the list */
+.typerow{margin:4px 0 14px}
+.typerow>span{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.tchip{display:inline-flex;align-items:center;gap:0;height:38px;padding:0 13px;font-size:14.5px;font-weight:600;border-radius:999px;border:1px solid var(--filo-forte);background:var(--carta);color:var(--inchiostro-2)}
+.tchip[aria-pressed=true]::before,.tchip[aria-pressed=false]::before{content:none}
+.tchip .ck{width:15px;height:15px;margin-right:7px;display:none}
+.tchip[aria-pressed=true]{border-color:var(--bordeaux);background:var(--mosto);color:var(--bordeaux-2)}
+.tchip[aria-pressed=true] .ck{display:block}
+.tchip[aria-pressed=false]{color:var(--inchiostro-2);border-color:var(--filo-forte);font-weight:600}
+.tchip .tdot{width:8px;height:8px}
+.tchip small{font-weight:500;color:var(--inchiostro-3);margin-left:5px;font-size:13px}
+.typechips{gap:8px}
+.hint{margin:6px 0 0;font-size:13px;color:var(--inchiostro-3);min-height:1.2em}
+/* (2) the (i): known hours and «Orari su Google Maps» */
+.hrs-box{display:block!important;margin:8px 0 6px;padding:10px 12px 9px;border:1px solid #DADCE0;border-radius:12px;background:#fff;font-size:12.5px;line-height:1.5;color:#3C4043;max-width:290px;text-align:left}
+.hrs-box[hidden]{display:none!important}
+.hrs b{display:block;font-size:13px;color:#202124;margin-bottom:4px}
+.hrs p{margin:0}
+.hrs table{border-collapse:collapse;width:100%}
+.hrs td{padding:1px 0;vertical-align:top}
+.hrs td+td{text-align:right;padding-left:10px}
+.hrs:not([hidden])+.gmaps{margin-top:7px;padding-top:6px;border-top:1px solid #EEE}
+.hrs-box .gmaps{display:block;font-size:13px;color:#1A73E8;text-decoration:none;font-weight:500}
+.vh-top h1 .ibtn{font-family:var(--serif)}
+/* (5) results: wines, not venues */
+ol.hits{list-style:none;margin:8px 0 0;padding:0}
+.wres{border-bottom:1px solid var(--filo)}
+.wres .wr-a{display:flex;justify-content:space-between;gap:12px;padding:13px 2px;color:inherit;text-decoration:none;border-radius:6px}
+.wres .wr-a:hover{background:rgba(111,16,46,.035)}
+.wr-main{display:flex;flex-direction:column;min-width:0;line-height:1.4}
+.wr-name{font-weight:600;font-size:15.5px;color:var(--bordeaux)}
+.wr-prod{font-size:13.5px;color:var(--inchiostro-2)}
+.wr-loc{display:flex;align-items:center;margin-top:4px;font-size:13px;color:var(--inchiostro-2);min-width:0}
+.wr-loc .tdot{margin-right:6px}
+.wr-loc b{font-weight:600;color:var(--inchiostro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wr-loc .wr-t{white-space:nowrap;margin-left:4px}
+.wr-side{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:6px}
+.wr-price{font-weight:700;font-size:16px;color:var(--inchiostro);white-space:nowrap;line-height:1.25}
+.wr-price small{display:block;font-weight:500;font-size:12px;color:var(--inchiostro-2)}
+.wr-price.na{font-weight:500;font-size:12px;color:var(--inchiostro-3);white-space:normal;max-width:72px}
+.wr-dist{font-size:13.5px;font-weight:700;color:var(--bordeaux);white-space:nowrap}
+.more-p{text-align:center;margin:18px 0}
+#mapBox{margin:0 0 10px}
+#mapBox #map{margin-bottom:0}
+.leaflet-popup-content .pop b{display:block;color:var(--bordeaux);font-size:15px}
+.pop .k{color:var(--ocra)}
+.pop ul{margin:6px 0 4px;padding:0;list-style:none}
+.pop li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;border-top:1px solid var(--filo)}
+.pop li a{color:var(--inchiostro);text-decoration:none}
+.pop li span{font-weight:700;white-space:nowrap}
+.pop a.go{display:inline-block;margin-top:4px;color:var(--bordeaux);font-weight:600}
+/* the wine card */
+.wine{padding:18px 0 8px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--bordeaux);font-weight:600;font-size:14.5px}
+.back svg{width:18px;height:18px}
+.w-name{font:600 25px/1.15 var(--serif);margin:14px 0 4px;letter-spacing:-.01em}
+.w-prod{margin:0;font-size:15px;color:var(--inchiostro-2)}
+.w-box{margin:18px 0 0;padding:14px;border:1px solid var(--filo-forte);border-radius:14px;background:var(--carta)}
+.w-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.w-price{font:700 24px/1.1 var(--sans);color:var(--inchiostro)}
+.w-price small{font:500 13px/1 var(--sans);color:var(--inchiostro-2)}
+.w-price small.w-take{display:block;margin-top:4px}
+.w-dist{font-weight:700;color:var(--bordeaux);font-size:15px;white-space:nowrap}
+.w-loc{display:flex;align-items:center;margin-top:12px;font-weight:600;font-size:16px;color:var(--bordeaux)}
+.w-loc .tdot{margin-right:7px}
+.w-meta{margin:2px 0 0;font-size:13.5px;color:var(--inchiostro-2)}
+.w-meta a{color:var(--inchiostro);text-underline-offset:2px;text-decoration-color:var(--filo-forte)}
+.raw{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:var(--avorio);font-size:12.5px;color:var(--inchiostro-2)}
+.raw q{quotes:"«" "»";font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--inchiostro)}
+.w-note{margin:10px 0 0;font-size:12.5px;color:var(--inchiostro-3)}
+.w-btns{display:flex;gap:8px;margin-top:14px}
+.w-btns a{flex:1;height:42px;display:inline-grid;place-items:center;border-radius:10px;font-weight:600;font-size:14.5px;text-decoration:none}
+.w-btns .p{background:var(--bordeaux);color:#FFF8F0}
+.w-btns .s{border:1.5px solid var(--bordeaux);color:var(--bordeaux)}
+.w-sec{font:600 17px/1.2 var(--serif);margin:24px 0 2px}
+.also .wr-name{font-size:15px}
+.also .wr-loc{margin-top:2px}
+/* (9) «Dove sei?» */
+dialog.lsheet{padding:22px 20px 26px;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px -18px rgba(37,26,28,.5);max-height:92vh;overflow:auto}
+@media(min-width:600px){dialog.lsheet{border-radius:22px}}
+@media(max-width:599px){#posSheet{min-height:0}}
+dialog.lsheet h2{font:600 24px/1.15 var(--serif);margin:0 0 6px;padding-right:44px}
+.lsheet .ls-intro{margin:0 0 16px;font-size:14.5px;color:var(--inchiostro-2)}
+.lsheet #posX{position:absolute;right:16px;top:16px;width:38px;height:38px}
+.lsheet .btn-p{width:100%;height:48px;font-size:15.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:0}
+.lsheet .btn-p svg{width:18px;height:18px}
+.lsheet .or{display:block;text-align:center;margin:14px 0 10px;font-size:13px;color:var(--inchiostro-3)}
+.lsheet .ls-note{display:block;margin-top:12px;font-size:12px;color:var(--inchiostro-3);text-align:center}
+.lsheet .addr-msg{margin:8px 0 0;font-size:13px;min-height:0}
+.lsheet .addr-msg:empty{display:none}
+#addrForm{padding:0}
+#addrForm .ac{position:relative;display:flex;flex-wrap:wrap;align-items:center}
+#addrForm .ac .ic{position:absolute;left:16px;top:14px;display:flex;color:var(--inchiostro-3);pointer-events:none}
+#addrForm .ac .ic svg{width:20px;height:20px}
+#addrForm .ac input{width:100%;height:48px;font:inherit;font-size:16px;padding:0 16px 0 46px;border:1px solid var(--filo-forte);border-radius:999px;background:var(--carta);color:inherit}
+#addrForm .ac input::placeholder{color:#A09389}
+#addrForm .ac-list{position:static;flex:0 0 100%;margin-top:6px;border:1px solid var(--filo-forte);border-radius:14px;background:var(--carta);box-shadow:0 10px 24px -14px rgba(37,26,28,.35)}
+#addrForm .ac-list li{font-size:14.5px;color:var(--inchiostro-2)}
+/* (6) footer: links, IT EN in the middle, then who runs the service */
+footer .langs{display:flex;justify-content:center;gap:12px;margin:0 0 8px;font-size:13.5px}
+footer .langs a{margin:0;font-weight:600;color:var(--inchiostro-3)}
+footer .langs a[aria-current]{color:var(--bordeaux);text-decoration:underline;text-underline-offset:3px}
+footer p.legal{display:block;text-align:center;font-size:11.5px;line-height:1.6;color:var(--inchiostro-3);margin:0;border:0;padding:0}
+footer p.legal a{color:var(--inchiostro-3);text-decoration:underline;text-decoration-color:var(--filo-forte);text-underline-offset:2px}
+footer p.legal button.link.small{font-size:11.5px;font-weight:400;color:var(--inchiostro-3);border:0;text-decoration:underline;text-decoration-color:var(--filo-forte);text-underline-offset:2px;padding:0;margin:0}
+.co-links{font-size:14px;margin:12px 0 0}
+dialog.lsheet h2:focus{outline:0}
+footer{background:transparent;border-top:1px solid var(--filo)}
+footer .flinks{gap:4px 14px;margin:2px 0 10px}
+footer .flinks a{font-size:12.5px;color:var(--inchiostro-2)}
+footer p.legal{font-size:11px}
+footer p.legal button.link.small{font-size:11px}
