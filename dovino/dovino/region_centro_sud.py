@@ -2171,7 +2171,7 @@ REGION_IMPORTERS = {
     # generic / platform
     "woo_plus": woo_plus,
     "shopify_title": shopify_title,
-    "woo_loop": woo_loop,
+    "woo_loop_cs": woo_loop,
     "ps16": _fixed(ps16),
     "html_table": html_table,
     "schema_menu": _fixed(schema_menu),
@@ -2179,7 +2179,7 @@ REGION_IMPORTERS = {
     "hagakure_json": hagakure_json,
     "wines_json": wines_json,
     "leggimenu": _fixed(leggimenu),
-    "wix_store": _fixed(wix_store),
+    "wix_store_cs": _fixed(wix_store),
     "elementor_desc_producer": elementor_desc_producer,
     "elementor_title_producer": elementor_title_producer,
     "qode_pricing": qode_pricing,
@@ -2218,12 +2218,12 @@ REGION_IMPORTERS = {
 
 # Sources that need more than one request (key = "fetcher" in sources_centro_sud.json).
 REGION_FETCHERS = {
-    "woo_loop": woo_loop_fetch,
+    "woo_loop_cs": woo_loop_fetch,
     "ps16": ps16_fetch,
     "trimani": trimani_fetch,
     "divi_links": divi_links_fetch,
     "paged": paged_fetch,
-    "wix_store": wix_store_fetch,
+    "wix_store_cs": wix_store_fetch,
     "vinipad": vinipad_fetch,
     "hagakure": hagakure_fetch,
     "leggimenu": leggimenu_fetch,
