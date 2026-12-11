@@ -49,8 +49,12 @@ import pkgutil  # noqa: E402
 for _m in pkgutil.iter_modules([str(Path(__file__).resolve().parent)]):
     if _m.name.startswith("region_"):
         _mod = importlib.import_module(f"dovino.{_m.name}")
-        ALL_IMPORTERS.update(getattr(_mod, "REGION_IMPORTERS", {}))
-        ALL_FETCHERS.update(getattr(_mod, "REGION_FETCHERS", {}))
+        for _reg, _new in ((ALL_IMPORTERS, getattr(_mod, "REGION_IMPORTERS", {})),
+                           (ALL_FETCHERS, getattr(_mod, "REGION_FETCHERS", {}))):
+            _clash = [k for k in _new if k in _reg and _reg[k] is not _new[k]]
+            if _clash:   # two modules with the same name: one would silently replace the other
+                raise RuntimeError(f"{_m.name}: importer/fetcher names already used: {_clash}")
+            _reg.update(_new)
 from .match import build_catalog
 from .normalize import normalize_rows
 
