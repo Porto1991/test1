@@ -1,0 +1,19 @@
+# One-off: attach the custom domain to the Netlify site (run by hand from the Actions tab).
+name: dovino-domain
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  domain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set custom domain on Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID || '9ea4cbda-9b0c-44bb-a1d1-61fbc14acef4' }}
+        run: |
+          curl -sSf -X PATCH -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/json" \
+            -d '{"custom_domain":"dovino.it","domain_aliases":["www.dovino.it"]}' \
+            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);print({k:d.get(k) for k in ['custom_domain','domain_aliases','url','ssl_url','force_ssl']})"
