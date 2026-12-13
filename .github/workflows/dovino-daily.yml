@@ -120,7 +120,7 @@ jobs:
           key: dovino-data-${{ github.run_id }}
 
       - name: Build site
-        run: python -m dovino.site --base-url "${{ vars.DOVINO_BASE_URL || 'https://dovino-milano.netlify.app' }}" ${{ vars.DOVINO_INDEX == 'true' && ' ' || '--noindex' }}
+        run: python -m dovino.site --base-url "${{ vars.DOVINO_BASE_URL || 'https://dovino.it' }}" ${{ vars.DOVINO_INDEX == 'false' && '--noindex' || ' ' }}
 
       - name: Publish on Netlify
         if: vars.HOST != 'cloudflare'
