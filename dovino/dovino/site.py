@@ -530,7 +530,10 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
         urls += [prefix(lang) + x for x in ["", "enoteche.html", "carte.html", *(f"{k}.html" for k in PAGES[lang]),
                                              *(f'carta/{v["id"]}.html' for v in venues)]]
 
-    (SITE / "_redirects").write_text(REDIRECTS)
+    # own domain: the old netlify.app address sends visitors (and Google) to it
+    own = "" if not BASE or "netlify.app" in BASE else \
+        "".join(f"{s}://dovino-milano.netlify.app/*  {BASE}/:splat  301!\n" for s in ("https", "http"))
+    (SITE / "_redirects").write_text(own + REDIRECTS)
     if BASE:
         (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                           + "".join(f"<url><loc>{BASE}/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
