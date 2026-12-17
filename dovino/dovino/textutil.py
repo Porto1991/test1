@@ -24,11 +24,15 @@ def clean_space(s: str) -> str:
 
 
 THOUSANDS_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?(?![\d])")
+ODD_THOUSANDS_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:(?:[ \u00a0\u202f]|,)\d{3})+),(\d{2})(?![\d])")  # "1 120,00" / "2,100,00"
 EN_THOUSANDS_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+)(?:\.(\d{1,2}))?(?![\d,])")  # "1,080.00"
 
 
 def parse_price(s: str) -> float | None:
     s = (s or "").replace("€", "")
+    m = ODD_THOUSANDS_RE.search(s)
+    if m:
+        return float(re.sub(r"\D", "", m.group(1)) + "." + m.group(2))
     m = THOUSANDS_RE.search(s)              # "1.490,00" / "1.245" (Italian thousands)
     if m:
         return float(m.group(1).replace(".", "") + "." + (m.group(2) or "0"))
