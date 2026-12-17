@@ -286,7 +286,7 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
 <html lang="{t["html_lang"]}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {'<meta name="robots" content="noindex">' if NOINDEX else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}">{links}
-<link rel="icon" href="{up}logo.svg" type="image/svg+xml">
+<link rel="icon" href="{up}favicon.ico" sizes="48x48"><link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="icon" href="{up}icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 <link rel="stylesheet" href="{up}fonts.css"><link rel="stylesheet" href="{up}style.css">{head}
 <script src="{up}{prefix(lang)}cfg.js"></script><script>window.DV=Object.assign({{}},window.DVC,{cfg})</script></head>
 <body class="{'is-home' if home else 'is-page'}">
@@ -625,7 +625,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     (SITE / "data").mkdir(parents=True)
     for lang in LANGS:
         (SITE / prefix(lang) / "carta").mkdir(parents=True, exist_ok=True)
-    for f in ("style.css", "fonts.css", "app.js", "logo.svg"):
+    for f in ("style.css", "fonts.css", "app.js", "logo.svg", "icon.svg", "favicon.ico", "apple-touch-icon.png",
+              "icon-48.png", "icon-96.png", "icon-192.png", "icon-512.png"):
         shutil.copy(WEB / f, SITE / f)
     shutil.copytree(WEB / "fonts", SITE / "fonts")
     for f in WEB.glob("google*.html"):      # Google Search Console ownership file (must stay online)
