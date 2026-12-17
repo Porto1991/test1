@@ -101,6 +101,8 @@ def test_prices():
     assert parse_price("1.245 €") == 1245.0
     assert parse_price("7.5") == 7.5
     assert parse_price("53") == 53.0
+    assert parse_price("1,080.00 €") == 1080.0
+    assert parse_price("2,250") == 2250.0
 
 
 def test_takeaway_price_split_and_glass_names():

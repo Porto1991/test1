@@ -181,7 +181,7 @@ def _fixed(fn):
 
 
 def _price_any(s: str) -> float | None:
-    m = re.search(r"(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)", (s or "").replace("€", " "))
+    m = re.search(r"(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)", (s or "").replace("€", " "))
     return parse_price(m.group(1)) if m else None
 
 
