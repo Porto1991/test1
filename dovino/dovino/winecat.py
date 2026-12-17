@@ -1,0 +1,78 @@
+"""Wine category of a listing: r red, w white, s sparkling, p rosé, d sweet, o orange ('' unknown).
+
+From the list section first ('Rossi', 'Bollicine', 'Vini bianchi francesi', 'Rød'...), else from the wine name
+(appellations and words such as 'Rosso', 'Brut', 'Passito'). Used by the phrase search («bollicine a Roma sotto 50 €»).
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+
+def _n(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s or "")
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+SEC = [  # order matters: «rossi e rosati» → red, «champagne rosé» → sparkling, «bianchi dolci» → sweet
+    ("s", r"bollicin|spumant|sparkl|bubbl|champagne|cremant|cava\b|franciacorta|trento ?doc|metodo classico|prosecco|"
+          r"blanc de (?:blancs|noirs)|\bbrut\b|mousserende|bobler|frizzant|petnat|pet nat|col fondo|ancestral"),
+    ("d", r"\bdolc|passit|dessert|sweet|vini da meditazione|meditazion|sauternes|muffat|vendemmia tardiva|fortified|"
+          r"liquoros|marsala|porto\b|\bport\b|sherry|madeira|tokaj|\bsød"),
+    ("o", r"\borange|macerat|maceration|ramato|skin contact|\bmacerazione"),
+    ("p", r"rosat|\brose\b|\brosé|\brosati|rosado|\brosa\b"),
+    ("r", r"\bross[oi]\b|\bred\b|\breds\b|rouge|\brod\b|\brød|tinto|\brotwein|\brot\b"),
+    ("w", r"\bbianch|\bbianco|\bwhite|\bblanc\b|\bblancs\b|\bhvid|\bweiss|\bblanco"),
+]
+SEC = [(k, re.compile(p)) for k, p in SEC]
+
+NAME = [
+    ("s", r"champagne|franciacorta|trento ?doc|trentodoc|prosecco|cremant|\bcava\b|alta langa|oltrepo pavese metodo|"
+          r"metodo classico|\bbrut\b|extra brut|pas dose|dosaggio zero|dosage zero|blanc de blancs|blanc de noirs|"
+          r"spumante|\bpet ?nat|col fondo|lambrusco|frizzant|asti spumante|cartizze|valdobbiadene|conegliano"),
+    ("d", r"passito|vin santo|vinsanto|recioto|sauternes|moscato d.asti|brachetto|\btokaj|\bporto\b|marsala|"
+          r"vendemmia tardiva|late harvest|picolit|ramandolo|sagrantino passito|aleatico|malvasia delle lipari|"
+          r"barsac|beerenauslese|eiswein|icewine|ice wine|madeira|sherry|\bpx\b|pedro ximenez|banyuls|maury"),
+    ("p", r"\brosato\b|\brose\b|\brosé\b|cerasuolo d.abruzzo|chiaretto|\brosado|\brosa\b|\bkretikos rose"),
+    ("o", r"\borange\b|macerat|ramato"),
+    ("r", r"\bbarolo|barbaresco|brunello|rosso di montalcino|nobile di montepulciano|chianti|amarone|valpolicella|"
+          r"ripasso|\btaurasi|aglianico|primitivo|negroamaro|nero d.avola|cannonau|sagrantino|montepulciano d.abruzzo|"
+          r"\bnebbiolo|barbera|dolcetto|grignolino|freisa|ruche|pelaverga|valtellina|sforzato|sfursat|inferno|grumello|"
+          r"sassella|gattinara|ghemme|lessona|bramaterra|\bboca\b|carema|roero(?! arneis)|langhe nebbiolo|teroldego|"
+          r"lagrein|schiava|refosco|schioppettino|pignolo|tignanello|sassicaia|ornellaia|bolgheri(?! bianco| vermentino)|"
+          r"morellino|carmignano|montecucco|sangiovese|merlot|cabernet|syrah|shiraz|pinot noir|pinot nero|"
+          r"\bgamay|beaujolais|bourgogne rouge|pommard|volnay|gevrey|chambolle|vosne|nuits|morey|chambertin|clos de vougeot|"
+          r"corton(?!-charlemagne| charlemagne)|bordeaux|pauillac|margaux|saint.julien|saint.estephe|pomerol|"
+          r"saint.emilion|haut.medan|cote rotie|hermitage(?! blanc)|cornas|crozes|chateauneuf(?!.*blanc)|gigondas|"
+          r"rioja|ribera del duero|priorat|malbec|zinfandel|tempranillo|grenache|garnacha|mencia|etna rosso|"
+          r"frappato|cerasuolo di vittoria|\brosso\b|\brouge\b|\btinto\b|\bred\b|lacrima|gaglioppo|ciro rosso|"
+          r"susumaniello|bonarda|buttafuoco|sangue di giuda|ruche|tazzelenghe|marzemino|corvina|nerello|perricone|"
+          r"\bcesanese|montefalco rosso|torgiano rosso|rosso conero|lacrima di morro|aglianico del vulture"),
+    ("w", r"\bbianco\b|\bblanc\b|\bwhite\b|chardonnay|sauvignon|riesling|gewurztraminer|traminer|pinot grigio|"
+          r"pinot gris|pinot bianco|pinot blanc|muller|kerner|sylvaner|gruner|vermentino|verdicchio|fiano|greco di tufo|"
+          r"falanghina|\bcoda di volpe|\bsoave|lugana|trebbiano|pecorino|passerina|\bgavi\b|cortese|arneis|timorasso|"
+          r"erbaluce|favorita|nascetta|friulano|ribolla|malvasia(?! delle lipari)|vitovska|garganega|catarratto|grillo|"
+          r"inzolia|insolia|carricante|etna bianco|zibibbo secco|chablis|meursault|puligny|chassagne|montrachet|"
+          r"corton.charlemagne|pouilly|sancerre|vouvray|savennieres|muscadet|condrieu|viognier|albarino|godello|"
+          r"verdejo|assyrtiko|vernaccia|grechetto|orvieto|frascati|est! ?est|nuragus|vermentino di gallura|"
+          r"moscato secco|alvarinho|txakoli|semillon|chenin|marsanne|roussanne|picpoul|aligote|silvaner"),
+]
+NAME = [(k, re.compile(p)) for k, p in NAME]
+
+
+def wine_cat(section: str | None, wine: str | None, extra: str | None = "") -> str:
+    s = _n(section or "")
+    for k, rx in SEC:
+        if rx.search(s):
+            # a red/white section that names sparkling or sweet wines inside the name keeps the name's verdict
+            if k in "rw":
+                nm = _n(wine or "")
+                for k2, rx2 in NAME[:2]:
+                    if rx2.search(nm):
+                        return k2
+            return k
+    t = _n(" ".join(x for x in (wine, extra) if x))
+    for k, rx in NAME:
+        if rx.search(t):
+            return k
+    return ""

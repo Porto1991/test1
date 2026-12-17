@@ -11,7 +11,6 @@
   const T = DV.t;
   const IT = DV.lang === 'it';
   const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o[k] != null ? o[k] : m));
-  const EXAMPLES = ['Mascarello', 'Barolo', 'Brunello', 'Sassicaia', 'Franciacorta', 'Etna Rosso', 'Chablis', 'Champagne', 'Amarone'];
   const STOP = new Set(['di', 'del', 'della', 'dei', 'delle', 'd', 'la', 'il', 'le', 'lo', 'i', 'e', 'a', 'da', 'doc', 'docg', 'igt', 'igp', 'aoc', 'vino', 'vini', 'wine', 'the', 'of']);
   const NUM = IT ? 'it-IT' : 'en-GB';
   const ALL_TYPES = ['enoteca', 'wine bar', 'ristorante'];
@@ -552,12 +551,96 @@
   const byDistance = (a, b) => cmpNull(a.d, b.d) || a.r.v - b.r.v || cmpNull(a.r.eur, b.r.eur) || a.r.i - b.r.i;
   const byPrice = (a, b) => cmpNull(a.r.eur, b.r.eur) || cmpNull(a.d, b.d) || a.r.v - b.r.v || a.r.i - b.r.i;
 
+  /* ---------- phrase search (Paolo, 17/12): «bollicine a Roma sotto 50 €» sets wine type, city, venue type and max
+     price by itself; the words left are searched as usual. A phrase that is a wine name («Rosso di Montalcino») stays a
+     plain search. What was understood shows under the bar, and each part can be removed. ---------- */
+  const W = (src) => new RegExp('(?:^|[\\s,;(])(' + src + ')(?=$|[\\s,;.!?)])', 'i');
+  const CAT_RX = [
+    ['s', W('(?:vin[oi] )?(?:bollicin[ae]|spumant[ei]|sparkling(?: wines?)?|bubbl(?:es|y)|metodo classico)')],
+    ['d', W('(?:vin[oi] )?(?:dolc[ei]|passit[oi]|da dessert|da meditazione|dessert wines?|sweet(?: wines?)?)')],
+    ['o', W('(?:vin[oi] )?(?:orange(?: wines?)?|macerat[oi])')],
+    ['p', W('(?:vin[oi] )?(?:rosat[oi]|ros[éè]|rosé wines?|rose wines?)')],
+    ['r', W('(?:vin[oi] )?(?:ross[oi]|reds?(?: wines?)?)')],
+    ['w', W('(?:vin[oi] )?(?:bianc(?:o|hi)|whites?(?: wines?)?)')],
+  ];
+  const VT_RX = [['enoteca', W('enotec(?:a|he)|wine ?shops?')], ['wine bar', W('wine ?bars?')], ['ristorante', W('ristorant[ei]|restaurants?')]];
+  const PRICE_RX = [
+    W('(?:sotto|meno di|massimo|max\\.?|fino a|entro|non oltre|under|below|less than|up to|at most|max of)\\s*(?:i|the)?\\s*(?:€|eur|euro)?\\s*(\\d{1,4})\\s*(?:€|euro|eur)?'),
+    W('€\\s*(\\d{1,4})|(\\d{1,4})\\s*(?:€|euro|eur)'),
+  ];
+  const FILLER = new Set(['dove', 'where', 'bere', 'drink', 'trovo', 'trovare', 'find', 'cerco', 'voglio', 'want', 'un', 'una', 'uno',
+    'an', 'bottiglia', 'bottiglie', 'bottle', 'bottles', 'per', 'for', 'con', 'with', 'and', 'or', 'o', 'vicino', 'near', 'me',
+    'intorno', 'around', 'at', 'in', 'ad', 'to', 'some', 'qualche', 'un\'', 'buon', 'buono', 'buoni', 'good', 'prezzo', 'price']);
+  const CITY_ALIAS = { Roma: ['rome'], Milano: ['milan'], Napoli: ['naples'], Firenze: ['florence'], Torino: ['turin'],
+    Venezia: ['venice'], Genova: ['genoa'], Copenhagen: ['copenaghen', 'københavn', 'kobenhavn'] };
+  const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let cityRx = null;
+  const inWineNames = new Map();
+  function cityInWines(a) {            // «Barolo», «Montalcino»: towns that are also wine names need «a» / «in» before them
+    if (!inWineNames.has(a)) {        // «Napoli» in a few producer names is still a city; «Barolo» in thousands of wines is not
+      const n = ' ' + norm(a) + ' '; let k = 0;
+      for (const r of ROWS) if ((' ' + r.wstr + ' ').includes(n) && ++k >= 40) break;
+      inWineNames.set(a, k >= 40);
+    }
+    return inWineNames.get(a);
+  }
+  function cityRules() {
+    if (cityRx) return cityRx;
+    const list = [];
+    for (const c of Object.keys(CITIES)) {
+      const names = new Set([c, cityName(c), ...(CITY_ALIAS[c] || [])].map((x) => x.toLowerCase()));
+      for (const a of names) list.push({ c, a, prep: W('(?:a|ad|in|at|near|vicino a|intorno a|around|di|del|da)\\s+' + reEsc(a)), bare: W(reEsc(a)) });
+    }
+    list.sort((x, y) => y.a.length - x.a.length);
+    return (cityRx = list);
+  }
+  const blank = (s, m) => { const i = m.index + m[0].length - m[1].length; return s.slice(0, i) + ' '.repeat(m[1].length) + s.slice(i + m[1].length); };
+  const rawOf = (q, m) => { const i = m.index + m[0].length - m[1].length; return q.slice(i, i + m[1].length); };
+  const PH = { q: null, p: null };
+  function phrase(q) {
+    if (PH.q === q) return PH.p;
+    let s = q.toLowerCase();
+    const parts = [], P = { cat: '', city: '', maxP: null, vtype: '', parts, rest: '' };
+    for (const rx of PRICE_RX) {
+      const m = rx.exec(s);
+      if (m) { const n = +(m[2] || m[3] || m[1].replace(/\D/g, '')); if (n > 0) { P.maxP = n; parts.push({ k: 'maxP', label: fmt(T.upTo, { p: n }), raw: rawOf(q, m) }); s = blank(s, m); } break; }
+    }
+    for (const x of cityRules()) {
+      let m = x.prep.exec(s);
+      if (!m && !cityInWines(x.a)) m = x.bare.exec(s);
+      if (m) { P.city = x.c; parts.push({ k: 'city', label: cityName(x.c), raw: rawOf(q, m) }); s = blank(s, m); break; }
+    }
+    for (const [k, rx] of VT_RX) {
+      const m = rx.exec(s);
+      if (m) { P.vtype = k; parts.push({ k: 'vtype', label: T.types[k], raw: rawOf(q, m) }); s = blank(s, m); break; }
+    }
+    for (const [k, rx] of CAT_RX) {
+      const m = rx.exec(s);
+      if (m) { P.cat = k; parts.push({ k: 'cat', label: T.cats[k], raw: rawOf(q, m) }); s = blank(s, m); break; }
+    }
+    P.rest = parts.length ? s.split(/\s+/).filter((w) => w && !FILLER.has(w) && !STOP.has(norm(w))).join(' ') : q;
+    // the whole phrase is a wine name: plain search («Rosso di Montalcino», «Bianco di Custoza»), unless it is only a type
+    if (parts.length && !(parts.length === 1 && P.cat && !norm(P.rest)) && isWineName(q)) { P.parts.length = 0; P.cat = ''; P.city = ''; P.maxP = null; P.vtype = ''; P.rest = q; }
+    PH.q = q; PH.p = P;
+    return P;
+  }
+  function isWineName(q) {
+    const { toks } = parseQuery(q);
+    if (!toks.length) return false;
+    let k = 0;                            // a few stray matches («… Giacomo Milano») do not make a wine name
+    for (const r of ROWS) if (toks.every((t) => (' ' + r.wstr).includes(' ' + t)) && ++k >= 3) return true;
+    return false;
+  }
+
   function search() {
-    const { toks, year } = parseQuery(state.q);
+    const P = phrase(state.q), ph = P.parts.length > 0;
+    const { toks, year } = parseQuery(P.rest);
     const wantYear = state.annata ? +state.annata : year;
     // the vintage alone is a filter, not a search: wait for the user to type a wine (Paolo 22/11, 14)
-    if (!toks.length) return { list: [], n: 0, nv: 0, empty: true };
-    const maxP = state.maxPrice ? +state.maxPrice : null, cf = cityFilter(), rad = cf ? null : radiusKm();
+    if (!toks.length && !ph) return { list: [], n: 0, nv: 0, empty: true };
+    const maxPs = [state.maxPrice ? +state.maxPrice : null, P.maxP].filter((x) => x != null);
+    const maxP = maxPs.length ? Math.min(...maxPs) : null, cf = P.city || cityFilter(), rad = cf ? null : radiusKm();
+    const cat = P.cat, cats = DATA.cat || '';
     const seen = new Set();
     let hits = [];
     const allTypes = state.types.size === ALL_TYPES.length;
@@ -567,6 +650,8 @@
     for (const r of ROWS) {
       const v = DATA.venues[r.v];
       if (!allTypes && !state.types.has(v.type || 'enoteca')) continue;
+      if (P.vtype && (v.type || 'enoteca') !== P.vtype) continue;
+      if (cat && cats[r.i] !== cat) continue;
       let ok = true, inWine = true, typo = false;
       for (const t of toks) {
         const m = tokMatch(t, r.words, r.str);
@@ -601,7 +686,7 @@
     }
     hits.sort(state.sort === 'dist' && state.pos ? byDistance : byPrice);
     const nv = new Set(hits.map((h) => h.r.v)).size;
-    return { list: hits, n: hits.length, nv, missed, noVintage, wantYear, empty: false };
+    return { list: hits, n: hits.length, nv, missed, noVintage, wantYear, empty: false, P };
   }
 
   /* bottle price (and the take-away price under it); «prezzo non indicato» when the list gives none */
@@ -611,7 +696,11 @@
     return `<span class="wr-price na">${T.priceNd}</span>`;
   }
   /* what the user typed, as it reads in «36 Barolo in 12 locali» */
-  const qLabel = () => { const q = state.q.trim().replace(/\s+/g, ' '); return q === q.toLowerCase() ? nice(q) : q; };
+  const qLabel = () => {
+    const P = phrase(state.q);
+    const q = (P.parts.length ? P.rest || (P.cat ? T.cats[P.cat] : '') || '' : state.q).trim().replace(/\s+/g, ' ');
+    return q === q.toLowerCase() ? nice(q) : q;
+  };
   /* one bottle in one venue: wine and vintage, producer, then the venue with its type; price and distance on the right */
   function hitRow(h) {
     const r = h.r, v = h.v;
@@ -676,6 +765,14 @@
     $('#filterBtn2').textContent = labels.length ? fmt(T.filtersN, { n: labels.length }) : T.filters;
   }
 
+  /* «Ho capito: Bollicine × Roma × fino a 50 € ×» under the bar; one tap takes that part out of the phrase */
+  function renderUnderstood(res) {
+    const el = $('#understood'); if (!el) return;
+    const parts = (res.P && res.P.parts) || [];
+    el.hidden = !parts.length;
+    el.innerHTML = parts.length ? `<span>${esc(T.understood)}:</span>` + parts.map((p, i) => `<button type="button" class="chip on" data-part="${i}" aria-label="${esc(T.removeFilter + ': ' + p.label)}">${esc(p.label)} <span aria-hidden="true">×</span></button>`).join('') : '';
+  }
+
   /* «8 locali e 4.353 vini intorno a te» (Paolo 22/11, 1): the same area the search uses, with a short count-up */
   let aroundTimer = null, aroundKey = '';
   function renderAround(hasQuery) {
@@ -720,7 +817,7 @@
   function missedHTML(m) {
     let h = '';
     if (m.city) {
-      h += `<p class="empty">${esc(fmt(T.noneInCity, { c: cityName(cityFilter()) }))} ${esc(fmt(T.elsewhere, { n: m.city.toLocaleString(NUM) }))}</p>`
+      h += `<p class="empty">${esc(fmt(T.noneInCity, { c: cityName(phrase(state.q).city || cityFilter()) }))} ${esc(fmt(T.elsewhere, { n: m.city.toLocaleString(NUM) }))}</p>`
         + `<p><button type="button" class="ghost small" data-widen="city">${esc(T.allCitiesBtn)}</button></p>`;
     } else if (m.radius) {
       const r = radiusKm();
@@ -743,6 +840,7 @@
     document.body.classList.toggle('has-q', !res.empty);
     $('#bar').hidden = res.empty;
     renderActive();
+    renderUnderstood(res);
     renderAround(!res.empty);
     $('#sort').value = state.sort === 'dist' && !state.pos ? 'price' : state.sort;
     $('#sort').querySelector('option[value=dist]').disabled = !state.pos;
@@ -817,8 +915,11 @@
   }
 
   function rotatePlaceholder(inp) {
+    // wines and, now and then, a phrase: you can also search with a sentence (Paolo, 17/12)
+    const ph = T.exPhrase || [], list = ['Barolo', 'Sassicaia', ph[0], 'Brunello', 'Champagne', ph[1], 'Mascarello', 'Franciacorta'].filter(Boolean);
     let ex = 0;
-    setInterval(() => { ex = (ex + 1) % EXAMPLES.length; inp.placeholder = T.tryWith + ' ' + EXAMPLES[ex]; }, 2600);
+    inp.placeholder = T.tryWith + ' ' + list[0];
+    setInterval(() => { ex = (ex + 1) % list.length; inp.placeholder = T.tryWith + ' ' + list[ex]; }, 2600);
   }
 
   function initSearch() {
@@ -864,6 +965,13 @@
       state.wine = w != null && ROWS[+w] ? +w : null;
       render();
     });
+    $('#understood').onclick = (e) => {
+      const b = e.target.closest('[data-part]'); if (!b) return;
+      const p = phrase(state.q).parts[+b.dataset.part]; if (!p) return;
+      const i = inp.value.toLowerCase().indexOf(p.raw.toLowerCase());
+      if (i >= 0) inp.value = (inp.value.slice(0, i) + inp.value.slice(i + p.raw.length)).replace(/\s+/g, ' ').trim();
+      run();
+    };
     $('#active').onclick = (e) => {
       const b = e.target.closest('[data-k]'); if (!b) return;
       const k = b.dataset.k;

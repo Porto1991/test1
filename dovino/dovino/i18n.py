@@ -117,7 +117,7 @@ T = {
         "service_line": "Dovino è un servizio di {name}, {place}",
         "js": {
             "posNotSet": "Posizione non impostata", "near": "Vicino a {x}", "nearMe": "Vicino a te", "change": "Cambia", "set": "Imposta",
-            "tryWith": "Prova con", "results": "{n} {q} in {v} locali", "result1": "{n} {q} in 1 locale", "noResults": "Nessun risultato",
+            "tryWith": "Prova con", "cats": {"r": "Rossi", "w": "Bianchi", "s": "Bollicine", "p": "Rosati", "d": "Dolci", "o": "Orange"}, "understood": "Ho capito", "exPhrase": ["“bollicine sotto 50 €”", "“rosso a Roma sotto 40 €”"], "results": "{n} {q} in {v} locali", "result1": "{n} {q} in 1 locale", "noResults": "Nessun risultato",
             "noResultsLong": "Nessun locale ha questo vino nella carta online. Prova con meno parole, senza annata o togliendo un filtro.",
             "needPos": "Per filtrare per distanza imposta prima la posizione.", "vintage": "Annata", "other": "Altre annate o annata non indicata",
             "more": "Mostra altri risultati", "vintageNd": "annata non indicata", "bottle": "bottiglia", "glass": "calice", "byGlass": "al calice",
@@ -265,7 +265,7 @@ T = {
         "service_line": "Dovino is a service of {name}, {place}",
         "js": {
             "posNotSet": "Location not set", "near": "Near {x}", "nearMe": "Near you", "change": "Change", "set": "Set",
-            "tryWith": "Try", "results": "{n} {q} in {v} venues", "result1": "{n} {q} in 1 venue", "noResults": "No results",
+            "tryWith": "Try", "cats": {"r": "Red", "w": "White", "s": "Sparkling", "p": "Rosé", "d": "Sweet", "o": "Orange"}, "understood": "Understood", "exPhrase": ["“sparkling under €50”", "“red in Rome under €40”"], "results": "{n} {q} in {v} venues", "result1": "{n} {q} in 1 venue", "noResults": "No results",
             "noResultsLong": "No venue has this wine on its online list. Try fewer words, no vintage, or remove a filter.",
             "needPos": "Set your location first to filter by distance.", "vintage": "Vintage", "other": "Other vintages or vintage not listed",
             "more": "Show more results", "vintageNd": "vintage not listed", "bottle": "bottle", "glass": "glass", "byGlass": "by the glass",

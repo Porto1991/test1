@@ -22,6 +22,7 @@ import shutil
 from pathlib import Path
 
 from .i18n import DRAFT, LANGS, PAGES, T
+from .winecat import wine_cat
 from .normalize import apostrophes, clean_name, normalize_rows
 from .textutil import strip_accents
 
@@ -322,6 +323,7 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
 <a class="biglogo" href="index.html" aria-label="Dovino"><img src="{"../" if lang != "it" else ""}logo.svg" alt="Dovino"></a>
 <p class="tagline">{t["tagline"]}</p>
 {searchbar(lang, "", True)}
+<div class="understood" id="understood" hidden></div>
 <div class="active" id="active"></div>
 <p class="around" id="around" hidden></p>
 <p class="nearby"><a href="enoteche.html">{t["nearby_link"]}</a></p>
@@ -666,7 +668,11 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
             a.pop()
         return a
     rows = [compact(r) for r in index]
-    (SITE / "data" / "index.json").write_text(json.dumps({"venues": venues, "rows": rows}, ensure_ascii=False, separators=(",", ":")))
+    # one letter per row, same order: r red, w white, s sparkling, p rosé, d sweet, o orange, - unknown (phrase search)
+    cat = "".join(wine_cat(r.get("section"), r["wine"], " ".join(x for x in (r.get("grapes"), r.get("region")) if x)) or "-"
+                  for r in index)
+    (SITE / "data" / "index.json").write_text(json.dumps({"venues": venues, "rows": rows, "cat": cat},
+                                                         ensure_ascii=False, separators=(",", ":")))
 
     urls = []
     seo = seo_groups(index, venues)
