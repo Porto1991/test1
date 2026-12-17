@@ -116,3 +116,14 @@ def test_takeaway_price_split_and_glass_names():
     assert r["price_takeaway"] == 31.5
     assert with_takeaway({"price_bottle": 0, "flags": [], "raw": ""})["price_bottle"] is None
     assert GLASS_NAME.search("Mastro Rosso IGT (Calice)") and not GLASS_NAME.search("Valpolicella Classico Il Calice")
+
+
+def test_wine_cat():
+    from dovino.winecat import wine_cat
+    assert wine_cat("Rossi", "Barolo 2019") == "r"
+    assert wine_cat("Bollicine", "Franciacorta Brut") == "s"
+    assert wine_cat("Vini", "Champagne Brut Réserve") == "s"
+    assert wine_cat("?", "Rosso di Montalcino") == "r"
+    assert wine_cat("Bianchi", "Moscato d'Asti") == "d"
+    assert wine_cat("Rosati", "Cerasuolo d'Abruzzo") == "p"
+    assert wine_cat("Vini", "Zero Infinito") == ""

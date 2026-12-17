@@ -501,3 +501,8 @@ footer .flinks{gap:4px 14px;margin:2px 0 10px}
 footer .flinks a{font-size:12.5px;color:var(--inchiostro-2)}
 footer p.legal{font-size:11px}
 footer p.legal button.link.small{font-size:11px}
+/* phrase search: what Dovino understood, under the bar (Paolo, 17/12) */
+.understood{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:10px 0 0;font-size:13.5px;color:var(--inchiostro-2)}
+body.has-q .home{flex-wrap:wrap;row-gap:8px}
+body.has-q .understood{justify-content:flex-start;flex:0 0 100%;margin:0}
+.understood .chip{padding:4px 10px;font-size:13.5px}
