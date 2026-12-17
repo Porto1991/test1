@@ -447,7 +447,9 @@ def build_cartas(lang: str, venues: list[dict]) -> str:
         cartas = "".join(f'<a href="carta/{v["id"]}.html"><b>{t["carta_h1"].format(name=e(v["name"]))}</b> '
                          f'<span>· {t["n_wines"].format(n=num(v["n"], lang))} · {t["checked_on"].format(date=date_fmt(v["checked"], lang))}</span></a>'
                          for v in venues if v["city"] == c)
-        parts.append(f'<h2>{e(city_name(c, lang))}</h2><div class="list">{cartas}</div>')
+        hub = (f'<p class="vh-meta"><a href="vini/{slug(CITY_SLUG_NAME(c))}.html">{e(SEO_T[lang]["hub_link"].format(city=city_name(c, lang)))}</a></p>'
+               if c in SEO_HUBS else "")
+        parts.append(f'<h2>{e(city_name(c, lang))}</h2>{hub}<div class="list">{cartas}</div>')
     return page(lang, "carte.html", t["cartas_title"].format(cities=cities_txt(lang)), t["cartas_desc"].format(cities=cities_txt(lang)),
                 f'<h1>{t["cartas_h1"]}</h1>{"".join(parts)}')
 
@@ -461,6 +463,147 @@ REDIRECTS = """# Home page language (Netlify): an explicit choice wins, then the
 
 
 # ---------------------------------------------------------------- build
+# ---------------------------------------------------------------- search-engine pages (wine x city)
+# One page per producer and per appellation in each city with enough venues, so that a search like
+# «Barolo Milano» or «Bartolo Mascarello Roma» can land on Dovino. Paths: cantine/<city>/<producer>.html,
+# vini/<city>/<appellation>.html, and a hub per city at vini/<city>.html.
+SEO_HUBS: set = set()   # cities with a hub page (linked from carte.html)
+SEO_MIN_VENUES = 3          # a page only when the wine is in at least this many venues of the city
+SEO_MAX_PER_VENUE = 8       # appellation pages: wines shown per venue (the carta has the rest)
+APPELLATIONS = [            # (name shown, regex on the accent-free lower-case text of wine + section)
+    ("Barolo", r"\bbarolo\b"), ("Barbaresco", r"\bbarbaresco\b"), ("Brunello di Montalcino", r"\bbrunello\b"),
+    ("Rosso di Montalcino", r"\brosso di montalcino\b"), ("Vino Nobile di Montepulciano", r"\bnobile di montepulciano\b"),
+    ("Chianti Classico", r"\bchianti classico\b"), ("Bolgheri", r"\bbolgheri\b"), ("Sassicaia", r"\bsassicaia\b"),
+    ("Tignanello", r"\btignanello\b"), ("Ornellaia", r"\bornellaia\b"), ("Amarone", r"\bamarone\b"),
+    ("Valpolicella Ripasso", r"\bripasso\b"), ("Soave", r"\bsoave\b"), ("Lugana", r"\blugana\b"),
+    ("Franciacorta", r"\bfranciacorta\b"), ("Trento DOC", r"\btrento ?doc\b|\btrentodoc\b"),
+    ("Prosecco", r"\bprosecco\b|\bvaldobbiadene\b"), ("Champagne", r"\bchampagne\b"), ("Etna", r"\betna\b"),
+    ("Taurasi", r"\btaurasi\b"), ("Fiano di Avellino", r"\bfiano di avellino\b"), ("Greco di Tufo", r"\bgreco di tufo\b"),
+    ("Aglianico del Vulture", r"\baglianico del vulture\b"), ("Montepulciano d'Abruzzo", r"\bmontepulciano d.?abruzzo\b"),
+    ("Trebbiano d'Abruzzo", r"\btrebbiano d.?abruzzo\b"), ("Verdicchio", r"\bverdicchio\b"),
+    ("Primitivo", r"\bprimitivo\b"), ("Langhe Nebbiolo", r"\blanghe nebbiolo\b|\bnebbiolo langhe\b"),
+    ("Barbera d'Alba", r"\bbarbera d.?alba\b"), ("Barbera d'Asti", r"\bbarbera d.?asti\b"), ("Dolcetto", r"\bdolcetto\b"),
+    ("Roero Arneis", r"\barneis\b"), ("Gavi", r"\bgavi\b"), ("Timorasso", r"\btimorasso\b"),
+    ("Valtellina", r"\bvaltellina\b|\bsforzato\b|\bsfursat\b"), ("Lambrusco", r"\blambrusco\b"),
+    ("Sagrantino", r"\bsagrantino\b"), ("Cannonau", r"\bcannonau\b"), ("Vermentino", r"\bvermentino\b"),
+    ("Riesling", r"\briesling\b"), ("Gewürztraminer", r"\bgewurztraminer\b"), ("Pinot Nero", r"\bpinot nero\b|\bpinot noir\b"),
+    ("Chablis", r"\bchablis\b"), ("Sancerre", r"\bsancerre\b"), ("Châteauneuf-du-Pape", r"\bchateauneuf\b"),
+    ("Rioja", r"\brioja\b"),
+]
+_APP_RX = [(n, re.compile(rx)) for n, rx in APPELLATIONS]
+SEO_T = {
+    "it": {"prod_title": "Vini di {x} a {city}: dove trovarli e prezzi | Dovino",
+           "app_title": "{x} a {city}: dove berlo e prezzi in carta | Dovino",
+           "desc": "{n} vini {of}{x} in {m} enoteche, wine bar e ristoranti di {city}, con il prezzo in carta. Aggiornato il {date}.",
+           "of_prod": "di ", "of_app": "", "h1": "{x} a {city}",
+           "lead": "{n} vini in {m} locali di {city}, con il prezzo in carta. Aggiornato il {date}.",
+           "search": "Cerca «{x}» su Dovino", "more": "altri {n} nella carta", "carta": "Vedi la carta",
+           "hub_title": "Vini a {city}: cantine e denominazioni nelle carte dei locali | Dovino",
+           "hub_desc": "Dove trovare i vini delle grandi cantine e denominazioni a {city}: enoteche, wine bar e ristoranti con il prezzo in carta.",
+           "hub_h1": "Vini a {city}", "hub_apps": "Denominazioni", "hub_prods": "Cantine", "hub_link": "Cantine e denominazioni a {city}",
+           "n_venues": "{m} locali"},
+    "en": {"prod_title": "{x} wines in {city}: where to find them and prices | Dovino",
+           "app_title": "{x} in {city}: where to drink it and wine-list prices | Dovino",
+           "desc": "{n} {x} wines in {m} wine shops, wine bars and restaurants in {city}, with the wine-list price. Updated {date}.",
+           "of_prod": "", "of_app": "", "h1": "{x} in {city}",
+           "lead": "{n} wines in {m} venues in {city}, with the wine-list price. Updated {date}.",
+           "search": "Search «{x}» on Dovino", "more": "{n} more on the wine list", "carta": "See the wine list",
+           "hub_title": "Wines in {city}: producers and appellations on local wine lists | Dovino",
+           "hub_desc": "Where to find the wines of great producers and appellations in {city}: wine shops, wine bars and restaurants with prices.",
+           "hub_h1": "Wines in {city}", "hub_apps": "Appellations", "hub_prods": "Producers", "hub_link": "Producers and appellations in {city}",
+           "n_venues": "{m} venues"},
+}
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", strip_accents(s).lower()).strip("-") or "x"
+
+
+def seo_groups(index: list[dict], venues: list[dict]) -> dict:
+    """{city: {"prod": {slug: (name, rows)}, "app": {slug: (name, rows)}}} for groups with enough venues."""
+    city_of = {v["id"]: v["city"] for v in venues}
+    prod: dict = collections.defaultdict(list)
+    app: dict = collections.defaultdict(list)
+    for r in index:
+        c = city_of.get(r["venue_id"])
+        if not c:
+            continue
+        if r.get("producer"):
+            prod[(c, slug(r["producer"]))].append(r)
+        txt = strip_accents(f'{r["wine"]} {r.get("section") or ""}').lower()
+        for n, rx in _APP_RX:
+            if rx.search(txt):
+                app[(c, slug(n))].append((n, r))
+    out: dict = collections.defaultdict(lambda: {"prod": {}, "app": {}})
+    for (c, s), rows in prod.items():
+        if len({r["venue_id"] for r in rows}) >= SEO_MIN_VENUES:
+            name = collections.Counter(nice(r["producer"]) for r in rows).most_common(1)[0][0]
+            out[c]["prod"][s] = (name, rows)
+    for (c, s), pairs in app.items():
+        rows = [r for _, r in pairs]
+        if len({r["venue_id"] for r in rows}) >= SEO_MIN_VENUES:
+            out[c]["app"][s] = (pairs[0][0], rows)
+    return out
+
+
+def build_seo_page(lang: str, city: str, kind: str, sl: str, name: str, rows: list[dict], vmap: dict) -> str:
+    t, st = T[lang], SEO_T[lang]
+    up = "../../"
+    cn = city_name(city, lang)
+    by_v: dict = collections.defaultdict(list)
+    for r in rows:
+        by_v[r["venue_id"]].append(r)
+    order = sorted(by_v, key=lambda vid: (-len(by_v[vid]), vmap[vid]["name"]))
+    date = date_fmt(max(vmap[vid]["checked"] or "" for vid in order), lang)
+    parts = []
+    for vid in order:
+        v, rs = vmap[vid], sorted(by_v[vid], key=lambda r: (nice(r["wine"]), r["vintage"] or 0, r["price_bottle"] or 0))
+        cur = v.get("currency", "EUR")
+        cap = SEO_MAX_PER_VENUE if kind == "app" else 40
+        wrs = []
+        for r in rs[:cap]:
+            sub = ", ".join(x for x in (nice(r["producer"]) if kind == "app" else "",
+                                        str(r["vintage"]) if r["vintage"] else t["nv"], fmt_name(r["format_ml"])) if x)
+            wn = nice(clean_name(r["wine"], r["producer"], r["vintage"]))
+            wrs.append(f'<div class="wr"><div class="wn"><b>{e(wn)}</b><span>{e(sub)}</span></div>{price_html(r, t, cur, lang)}</div>')
+        more = f'<p class="vh-meta"><a href="{up}carta/{vid}.html">{st["more"].format(n=len(rs) - cap)}</a></p>' if len(rs) > cap else ""
+        meta = venue_meta(v, lang)
+        parts.append(f'<h2 class="sec"><a href="{up}carta/{vid}.html">{e(v["name"])}</a></h2>'
+                     f'<p class="vh-meta">{meta}</p><div class="wl">{"".join(wrs)}</div>{more}')
+    n, m = len(rows), len(order)
+    q = urllib.parse.quote(name)
+    body = (f'<section class="venue-head"><h1>{e(st["h1"].format(x=name, city=cn))}</h1>'
+            f'<p class="vh-meta">{e(st["lead"].format(n=num(n, lang), m=num(m, lang), city=cn, date=date))}</p>'
+            f'<p class="source"><a href="{up}index.html?q={q}">{e(st["search"].format(x=name))}</a> · '
+            f'<a href="../{slug(CITY_SLUG_NAME(city))}.html">{e(st["hub_link"].format(city=cn))}</a></p></section>'
+            + "".join(parts))
+    title = st["prod_title" if kind == "prod" else "app_title"].format(x=name, city=cn)
+    desc = st["desc"].format(n=num(n, lang), m=num(m, lang), x=name, city=cn, date=date,
+                             of=st["of_prod" if kind == "prod" else "of_app"])
+    folder = "cantine" if kind == "prod" else "vini"
+    return page(lang, f"{folder}/{slug(CITY_SLUG_NAME(city))}/{sl}.html", title, desc, body)
+
+
+def CITY_SLUG_NAME(c: str) -> str:   # noqa: N802  (paths use the Italian city name)
+    return city_name(c, "it")
+
+
+def build_seo_hub(lang: str, city: str, groups: dict) -> str:
+    st = SEO_T[lang]
+    cn = city_name(city, lang)
+    cs = slug(CITY_SLUG_NAME(city))
+
+    def links(kind: str, folder: str) -> str:
+        items = sorted(groups[kind].items(), key=lambda kv: (-len({r["venue_id"] for r in kv[1][1]}), kv[1][0]))
+        return "".join(f'<a href="../{folder}/{cs}/{s}.html"><b>{e(nm)}</b> '
+                       f'<span>· {st["n_venues"].format(m=num(len({r["venue_id"] for r in rows}), lang))}</span></a>'
+                       for s, (nm, rows) in items)
+    body = (f'<h1>{e(st["hub_h1"].format(city=cn))}</h1>'
+            + (f'<h2>{st["hub_apps"]}</h2><div class="list">{links("app", "vini")}</div>' if groups["app"] else "")
+            + (f'<h2>{st["hub_prods"]}</h2><div class="list">{links("prod", "cantine")}</div>' if groups["prod"] else ""))
+    return page(lang, f"vini/{cs}.html", st["hub_title"].format(city=cn), st["hub_desc"].format(city=cn), body)
+
+
 def build(base_url: str = "", noindex: bool = False) -> dict:
     global NOINDEX, BASE, COMPANY
     NOINDEX, BASE = noindex, base_url.rstrip("/")
@@ -519,6 +662,9 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     (SITE / "data" / "index.json").write_text(json.dumps({"venues": venues, "rows": rows}, ensure_ascii=False, separators=(",", ":")))
 
     urls = []
+    seo = seo_groups(index, venues)
+    SEO_HUBS.clear()
+    SEO_HUBS.update(c for c, g in seo.items() if g["prod"] or g["app"])
     for lang in LANGS:
         p = SITE / prefix(lang)
         w = lambda rel, s: (p / rel).write_text(s)   # noqa: E731
@@ -531,6 +677,19 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
             w(f'carta/{v["id"]}.html', build_carta(lang, v, by_venue[v["id"]]))
         urls += [prefix(lang) + x for x in ["", "enoteche.html", "carte.html", *(f"{k}.html" for k in PAGES[lang]),
                                              *(f'carta/{v["id"]}.html' for v in venues)]]
+        vmap = {v["id"]: v for v in venues}
+        for c, g in seo.items():
+            cs = slug(CITY_SLUG_NAME(c))
+            for kind, folder in (("prod", "cantine"), ("app", "vini")):
+                if g[kind]:
+                    (p / folder / cs).mkdir(parents=True, exist_ok=True)
+                for s, (nm, rs) in g[kind].items():
+                    w(f"{folder}/{cs}/{s}.html", build_seo_page(lang, c, kind, s, nm, rs, vmap))
+                    urls.append(prefix(lang) + f"{folder}/{cs}/{s}.html")
+            if g["prod"] or g["app"]:
+                (p / "vini").mkdir(parents=True, exist_ok=True)
+                w(f"vini/{cs}.html", build_seo_hub(lang, c, g))
+                urls.append(prefix(lang) + f"vini/{cs}.html")
 
     # own domain: the old netlify.app address sends visitors (and Google) to it
     own = "" if not BASE or "netlify.app" in BASE else \
