@@ -243,6 +243,12 @@ def searchbar(lang: str, up: str, home: bool) -> str:
             f'placeholder="{t["try_with"]} Mascarello" aria-label="{e(t["search_label"])}">{filt}</form>')
 
 
+def shared_cfg(lang: str) -> str:
+    return "window.DVC=" + json.dumps({"lang": lang, "aroundKm": AROUND_KM, "radiusKm": RADIUS_KM, "everywhere": everywhere(lang),
+                                       "t": T[lang]["js"], "cities": {c: {"name": city_name(c, lang), "bounds": CITY_BOUNDS.get(c)}
+                                                                      for c in CITIES}}, ensure_ascii=False) + ";\n"
+
+
 def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool = False, head: str = "",
          scripts: str = "", alt: bool = True) -> str:
     """path: site-relative path of this page without language prefix, e.g. 'carta/x.html'."""
@@ -257,9 +263,8 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
             for l2 in LANGS:
                 links += f'<link rel="alternate" hreflang="{l2}" href="{e((BASE + "/" + prefix(l2) + path).replace("/index.html", "/"))}">'
             links += f'<link rel="alternate" hreflang="x-default" href="{e((BASE + "/en/" + path).replace("/index.html", "/"))}">'
-    cfg = json.dumps({"lang": lang, "root": up, "home": up + prefix(lang), "aroundKm": AROUND_KM, "radiusKm": RADIUS_KM,
-                      "everywhere": everywhere(lang), "t": t["js"],
-                      "cities": {c: {"name": city_name(c, lang), "bounds": CITY_BOUNDS.get(c)} for c in CITIES}}, ensure_ascii=False)
+    # the shared part of the settings (texts, cities) is one file per language (cfg.js), not repeated in every page
+    cfg = json.dumps({"root": up, "home": up + prefix(lang)}, ensure_ascii=False)
     if home:
         header = ""
     else:
@@ -283,7 +288,7 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
 {'<meta name="robots" content="noindex">' if NOINDEX else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}">{links}
 <link rel="icon" href="{up}logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{up}fonts.css"><link rel="stylesheet" href="{up}style.css">{head}
-<script>window.DV={cfg}</script></head>
+<script src="{up}{prefix(lang)}cfg.js"></script><script>window.DV=Object.assign({{}},window.DVC,{cfg})</script></head>
 <body class="{'is-home' if home else 'is-page'}">
 {header}
 <main class="wrap">{body}</main>
@@ -553,7 +558,8 @@ def build_seo_page(lang: str, city: str, kind: str, sl: str, name: str, rows: li
     by_v: dict = collections.defaultdict(list)
     for r in rows:
         by_v[r["venue_id"]].append(r)
-    order = sorted(by_v, key=lambda vid: (-len(by_v[vid]), vmap[vid]["name"]))
+    # venues that print prices first, then the ones with the most matching wines
+    order = sorted(by_v, key=lambda vid: (not any(r["price_bottle"] for r in by_v[vid]), -len(by_v[vid]), vmap[vid]["name"]))
     date = date_fmt(max(vmap[vid]["checked"] or "" for vid in order), lang)
     parts = []
     for vid in order:
@@ -668,6 +674,7 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     for lang in LANGS:
         p = SITE / prefix(lang)
         w = lambda rel, s: (p / rel).write_text(s)   # noqa: E731
+        w("cfg.js", shared_cfg(lang))
         w("index.html", build_home(lang, venues, len(rows)))
         w("enoteche.html", build_venues(lang, venues))
         w("carte.html", build_cartas(lang, venues))
