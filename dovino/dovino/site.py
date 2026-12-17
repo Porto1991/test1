@@ -479,6 +479,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     for f in ("style.css", "fonts.css", "app.js", "logo.svg"):
         shutil.copy(WEB / f, SITE / f)
     shutil.copytree(WEB / "fonts", SITE / "fonts")
+    for f in WEB.glob("google*.html"):      # Google Search Console ownership file (must stay online)
+        shutil.copy(f, SITE / f.name)
 
     by_venue: dict[str, list[dict]] = collections.defaultdict(list)
     for r in index:
