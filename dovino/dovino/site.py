@@ -44,10 +44,11 @@ CITY_BOUNDS = json.loads((Path(__file__).resolve().parent.parent / "cities.json"
 CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice",
            "Genova": "Genoa", "Mantova": "Mantua", "Padova": "Padua", "Siracusa": "Syracuse",
            "København": "Copenhagen", "Copenaghen": "Copenhagen"}
-CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen"}
+CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen", "Barcelona": "Barcellona"}
 # Cities outside Italy (a venue can also say "country": "DK" in sources.json)
-CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK"}
-COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca"}, "en": {"IT": "Italy", "DK": "Denmark"}}
+CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK",
+                "Madrid": "ES", "Barcelona": "ES"}
+COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna"}, "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain"}}
 CURRENCY_OF = {"DK": "DKK"}
 COUNTRIES: list[str] = []                   # countries on the site, Italy first
 EUR_PER = {"EUR": 1, "DKK": 0.134}          # rough rates, only to order mixed-currency prices
