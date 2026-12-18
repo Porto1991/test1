@@ -271,7 +271,7 @@
     onPos();
   }
   /* suggestions as on Google Maps: Photon (Komoot, OpenStreetMap data), biased towards where the user is,
-     Italy and Denmark only; Nominatim if Photon does not answer */
+     Italy, Denmark and Spain only; Nominatim if Photon does not answer */
   const photonLabel = (f) => {
     const p = f.properties || {};
     const street = p.street ? [p.street, p.housenumber].filter(Boolean).join(' ') : '';
@@ -325,7 +325,7 @@
         const seen = new Set(), res = [];
         for (const f of j.features || []) {
           const cc = (f.properties || {}).countrycode;
-          if (cc && cc !== 'IT' && cc !== 'DK') continue;
+          if (cc && cc !== 'IT' && cc !== 'DK' && cc !== 'ES') continue;
           const l = photonLabel(f), k = l.main + '|' + l.place;
           if (!l.main || seen.has(k)) continue;
           if (extra && !((f.properties || {}).housenumber && !(f.properties || {}).name)) continue;   // street numbers only
@@ -336,7 +336,7 @@
         cache.set(key, res); return res;
       });
     };
-    const nominatim = (q) => fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=it,dk&limit=1&accept-language='
+    const nominatim = (q) => fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=it,dk,es&limit=1&accept-language='
       + DV.lang + '&q=' + encodeURIComponent(q)).then((r) => r.json()).then((res) => res.map((x) => {
       const a = x.address || {};
       return { main: [a.road || a.pedestrian || a.square || x.name, a.house_number].filter(Boolean).join(' ') || x.display_name.split(',')[0],
@@ -572,7 +572,7 @@
     'an', 'bottiglia', 'bottiglie', 'bottle', 'bottles', 'per', 'for', 'con', 'with', 'and', 'or', 'o', 'vicino', 'near', 'me',
     'intorno', 'around', 'at', 'in', 'ad', 'to', 'some', 'qualche', 'un\'', 'buon', 'buono', 'buoni', 'good', 'prezzo', 'price']);
   const CITY_ALIAS = { Roma: ['rome'], Milano: ['milan'], Napoli: ['naples'], Firenze: ['florence'], Torino: ['turin'],
-    Venezia: ['venice'], Genova: ['genoa'], Copenhagen: ['copenaghen', 'københavn', 'kobenhavn'] };
+    Venezia: ['venice'], Genova: ['genoa'], Copenhagen: ['copenaghen', 'københavn', 'kobenhavn'], Barcelona: ['barcellona', 'barna'] };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let cityRx = null;
   const inWineNames = new Map();

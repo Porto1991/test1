@@ -16,13 +16,13 @@ def _n(s: str) -> str:
 
 SEC = [  # order matters: «rossi e rosati» → red, «champagne rosé» → sparkling, «bianchi dolci» → sweet
     ("s", r"bollicin|spumant|sparkl|bubbl|champagne|cremant|cava\b|franciacorta|trento ?doc|metodo classico|prosecco|"
-          r"blanc de (?:blancs|noirs)|\bbrut\b|mousserende|bobler|frizzant|petnat|pet nat|col fondo|ancestral"),
+          r"blanc de (?:blancs|noirs)|\bbrut\b|espumos|corpinnat|classic penedes|mousserende|bobler|frizzant|petnat|pet nat|col fondo|ancestral"),
     ("d", r"\bdolc|passit|dessert|sweet|vini da meditazione|meditazion|sauternes|muffat|vendemmia tardiva|fortified|"
-          r"liquoros|marsala|porto\b|\bport\b|sherry|madeira|tokaj|\bsød"),
-    ("o", r"\borange|macerat|maceration|ramato|skin contact|\bmacerazione"),
-    ("p", r"rosat|\brose\b|\brosé|\brosati|rosado|\brosa\b"),
-    ("r", r"\bross[oi]\b|\bred\b|\breds\b|rouge|\brod\b|\brød|tinto|\brotwein|\brot\b"),
-    ("w", r"\bbianch|\bbianco|\bwhite|\bblanc\b|\bblancs\b|\bhvid|\bweiss|\bblanco"),
+          r"liquoros|generos|jerez|sherry|\bdulces?\b|\bfino\b|manzanilla|amontillado|oloroso|palo cortado|marsala|porto\b|\bport\b|sherry|madeira|tokaj|\bsød"),
+    ("o", r"\borange|macerat|maceration|brisat|vinos? naranja|vins? taronja|ramato|skin contact|\bmacerazione"),
+    ("p", r"rosat|\brose\b|\brosé|\brosati|rosado|rosats?\b|\brosa\b"),
+    ("r", r"\bross[oi]\b|\bred\b|\breds\b|rouge|\brod\b|\brød|tinto|\bnegres?\b|vins? negres|\brotwein|\brot\b"),
+    ("w", r"\bbianch|\bbianco|\bwhite|\bblanc\b|\bblancs\b|\bhvid|\bweiss|\bblancos?\b|\bblancs?\b"),
 ]
 SEC = [(k, re.compile(p)) for k, p in SEC]
 
