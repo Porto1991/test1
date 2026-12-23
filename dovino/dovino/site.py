@@ -497,6 +497,12 @@ APPELLATIONS = [            # (name shown, regex on the accent-free lower-case t
     ("Riesling", r"\briesling\b"), ("Gewürztraminer", r"\bgewurztraminer\b"), ("Pinot Nero", r"\bpinot nero\b|\bpinot noir\b"),
     ("Chablis", r"\bchablis\b"), ("Sancerre", r"\bsancerre\b"), ("Châteauneuf-du-Pape", r"\bchateauneuf\b"),
     ("Rioja", r"\brioja\b"),
+    ("Ribera del Duero", r"\bribera del duero\b"),
+    ("Priorat", r"\bpriorat\b"),
+    ("Albariño", r"\balbarino\b|\brias baixas\b"),
+    ("Jerez", r"\bjerez\b|\bsherry\b|\bmanzanilla\b|\bamontillado\b|\boloroso\b"),
+    ("Cava", r"\bcava\b|\bcorpinnat\b"),
+    ("Bierzo", r"\bbierzo\b|\bmencia\b"),
 ]
 _APP_RX = [(n, re.compile(rx)) for n, rx in APPELLATIONS]
 SEO_T = {

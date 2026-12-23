@@ -231,7 +231,7 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
             for r in rows:
                 if not r.get("producer") and (p := guess_producer(r["wine"])):
                     r["producer"] = p
-                    r["flags"] = list(r.get("flags") or []) + ["producer_guess"]
+                    r["flags"] = [f for f in (r.get("flags") or []) if f != "producer_missing"] + ["producer_guess"]
         if src.get("fetcher"):
             # online shop catalogues mix wine with other goods: keep only rows with a producer
             # (Paolo's minimum: wine name + producer)
