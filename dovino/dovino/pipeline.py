@@ -331,7 +331,7 @@ def main() -> None:
         if v.get("fetch") == "not_checked":
             continue
         print({k: v.get(k) for k in ("id", "fetch", "rows", "change", "blocked", "grounded_pct",
-                                      "with_vintage_pct", "flags", "reason") if k in v})
+                                      "with_vintage_pct", "flags", "reason", "error") if k in v})
     c = rep["catalog"]
     print(f'\nlistings {c["listings"]} -> {c["canonical_wines"]} vini canonici; '
           f'{c["wines_in_2plus_venues"]} in 2+ locali; {c["review_queue"]} in revisione')
