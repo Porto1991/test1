@@ -708,7 +708,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
 
     # own domain: the old netlify.app address sends visitors (and Google) to it
     own = "" if not BASE or "netlify.app" in BASE else \
-        "".join(f"{s}://dovino-milano.netlify.app/*  {BASE}/:splat  301!\n" for s in ("https", "http"))
+        "".join(f"{s}://{h}/*  {BASE}/:splat  301!\n" for h in ("dovino-milano.netlify.app", "dovino.wine", "www.dovino.wine")
+                for s in ("https", "http"))
     (SITE / "_redirects").write_text(own + REDIRECTS)
     if BASE:
         (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

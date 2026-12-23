@@ -1,4 +1,4 @@
-# One-off: attach the custom domain to the Netlify site (run by hand from the Actions tab).
+# One-off: attach the custom domains (dovino.it, plus dovino.wine which redirects to it) to the Netlify site (run by hand from the Actions tab).
 name: dovino-domain
 on:
   workflow_dispatch:
@@ -14,6 +14,6 @@ jobs:
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID || '9ea4cbda-9b0c-44bb-a1d1-61fbc14acef4' }}
         run: |
           curl -sSf -X PATCH -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/json" \
-            -d '{"custom_domain":"dovino.it","domain_aliases":["www.dovino.it"]}' \
+            -d '{"custom_domain":"dovino.it","domain_aliases":["www.dovino.it","dovino.wine","www.dovino.wine"]}' \
             "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" \
             | python3 -c "import sys,json;d=json.load(sys.stdin);print({k:d.get(k) for k in ['custom_domain','domain_aliases','url','ssl_url','force_ssl']})"
