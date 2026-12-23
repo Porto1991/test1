@@ -1,0 +1,27 @@
+name: Dovino probe
+
+# Manual check: can the GitHub runner reach a list of venue URLs? (HTTP code, time, error)
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "source ids, comma separated"
+        required: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -s https://ipinfo.io/country || true
+          python3 - <<'PY'
+          import json, subprocess
+          ids = "${{ inputs.ids }}".split(",")
+          for s in json.load(open("dovino/sources.json")):
+              if s["id"] in ids:
+                  url = s["list_url"].split(" | ")[0]
+                  r = subprocess.run(["curl", "-sS", "-o", "/dev/null", "--max-time", "60", "-A", "DovinoBot/0.1 (prototype; daily wine-list check)",
+                                      "-w", "%{http_code} %{time_total}s", url], capture_output=True, text=True)
+                  print(s["id"], r.stdout, r.stderr.strip()[:200])
+          PY
