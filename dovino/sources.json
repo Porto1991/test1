@@ -10431,7 +10431,8 @@
     "notes": "HTML (Elementor): 'NAME YEAR' / [glass €] bottle € / 'Producer / DO / grapes'; two prices = glass + bottle; Grand Format (size not stated) skipped. Fetcher retries (max 3) when the host serves its short page without the listing.",
     "fetcher": "es_bcn_rest_maymanta_fetch",
     "lat": 41.38609,
-    "lon": 2.12316
+    "lon": 2.12316,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_hisop",
@@ -10502,7 +10503,8 @@
     "publish": true,
     "notes": "WooCommerce Store API, wine categories (tinto, blanco, espumoso, rosado, generosos); names in capitals with the producer inside, no producer field",
     "lat": 41.3831,
-    "lon": 2.13461
+    "lon": 2.13461,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_vinalium",
@@ -10519,7 +10521,8 @@
     "publish": true,
     "notes": "WooCommerce Store API, wine categories; producer from the Bodega attribute, style from Estilo, vintage from Añada",
     "lat": 41.39096,
-    "lon": 2.17285
+    "lon": 2.17285,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_garagestore",
@@ -10536,7 +10539,8 @@
     "publish": true,
     "notes": "WooCommerce Store API, natural-wine categories",
     "lat": 41.3805,
-    "lon": 2.15397
+    "lon": 2.15397,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_dvi",
@@ -10553,7 +10557,8 @@
     "publish": true,
     "notes": "WooCommerce Store API, wine categories; names as printed (producer and wine in no fixed order)",
     "lat": 41.40092,
-    "lon": 2.20371
+    "lon": 2.20371,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_lanatural",
@@ -10570,7 +10575,8 @@
     "publish": true,
     "notes": "Shopify products.json; vendor = producer (LA NATURAL = own label), product type = colour",
     "lat": 41.40065,
-    "lon": 2.15675
+    "lon": 2.15675,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_antihype",
@@ -10587,7 +10593,8 @@
     "publish": true,
     "notes": "Shopify products.json; vendor = producer, variants = vintage / size; tastings, bundles and gift card skipped; colour from the description",
     "lat": 41.39884,
-    "lon": 2.16354
+    "lon": 2.16354,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_cosmevins",
@@ -10605,7 +10612,8 @@
     "publish": true,
     "notes": "WooCommerce Store API, categories vino + espumosos",
     "lat": 41.3856,
-    "lon": 2.16302
+    "lon": 2.16302,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_idyllica",
@@ -10623,7 +10631,8 @@
     "notes": "WooCommerce Store API, categories vinos + espumosos + dulces y generosos (second shop at Bruc 172)",
     "lat": 41.4007,
     "lon": 2.1516,
-    "geo_approx": true
+    "geo_approx": true,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_bodegaslacatedral",
@@ -10640,7 +10649,8 @@
     "publish": true,
     "notes": "Shopify products.json; vendor = bodega, product type = Vino Tinto / Champagne / Fino; spirits skipped by type",
     "lat": 41.3844,
-    "lon": 2.17773
+    "lon": 2.17773,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_cellerdelcava",
@@ -10658,7 +10668,8 @@
     "publish": true,
     "notes": "PrestaShop categories Vinos + Espumosos (100 per page); colour from title, DO line or image alt",
     "lat": 41.40021,
-    "lon": 2.13872
+    "lon": 2.13872,
+    "producer_from_name": true
   },
   {
     "id": "es_bcn_vinusbrindis",
@@ -10676,7 +10687,8 @@
     "publish": true,
     "notes": "Shopify products.json; no producer field; grapes and DO from the first lines of the description",
     "lat": 41.39706,
-    "lon": 2.14364
+    "lon": 2.14364,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_tasqueria",
@@ -10788,7 +10800,8 @@
     "publish": true,
     "notes": "Argentine grill in Chamberí with a ~100-page list (Champagne + Argentina). The home page links old and new WEB-CARTA-LANA-VINOS PDFs: the fetcher takes the newest upload (/YYYY/MM/). 'BODEGA | WINEMAKER' headers, then 'Wine 2015  [disgorged MON | YEAR]  Region | Zone  Grapes  [1,5 L]  price'. Formatos especiales: producer read from the start of the name.",
     "lat": 40.44129,
-    "lon": -3.6992
+    "lon": -3.6992,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_castela",
@@ -10876,7 +10889,8 @@
     "address": "Calle de Blasco de Garay 74, 28015 Madrid",
     "notes": "WooCommerce Store API, Spanish 'Comprar Vinos' category only (the shop also lists EN/DE translations and spirits); producer from the 'Bodegas' category tree when present (~1/3), else left empty (title keeps it); out-of-stock skipped.",
     "lat": 40.43693,
-    "lon": -3.71119
+    "lon": -3.71119,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_enoteca_barolo",
@@ -10893,7 +10907,8 @@
     "address": "Calle del Príncipe de Vergara 211, 28002 Madrid",
     "notes": "WooCommerce Store API, 'Vinos' category (packs/colecciones and vermut skipped); producer from brand/attribute; out-of-stock skipped.",
     "lat": 40.45126,
-    "lon": -3.67789
+    "lon": -3.67789,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_mariano_madrueno",
@@ -10911,7 +10926,8 @@
     "phone": "+34 917 52 48 80",
     "notes": "WooCommerce Store API, 'Vino' category (vermut skipped); producer from the 'Bodega' attribute. Second shop at Calle de Calatrava 19 (same catalogue).",
     "lat": 40.41921,
-    "lon": -3.70607
+    "lon": -3.70607,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_reserva_y_cata",
@@ -10928,7 +10944,8 @@
     "address": "Calle del Conde de Xiquena 13, 28004 Madrid",
     "notes": "Shopify /products.json; vendor = producer, section from the tags (Tintos, Blancos, Generosos...); whisky, gifts and sold-out products skipped.",
     "lat": 40.42336,
-    "lon": -3.69421
+    "lon": -3.69421,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_cuvee_3000",
@@ -10946,7 +10963,8 @@
     "phone": "+34 911 59 16 69",
     "notes": "Shopify /products.json (one catalogue for the Barcelona and Madrid shops); vendor = producer, product type = colour, variants 'vintage / size'; sold-out variants skipped.",
     "lat": 40.42174,
-    "lon": -3.6985
+    "lon": -3.6985,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_coalla",
@@ -10963,7 +10981,8 @@
     "address": "Calle de Serrano 203, 28016 Madrid",
     "notes": "PrestaShop category 'Vinos', 100 per page (~16 pages); no producer field (title keeps it); section from the product URL path (/vino-tinto/...).",
     "lat": 40.43547,
-    "lon": -3.68651
+    "lon": -3.68651,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_la_tintoreria",
@@ -10981,7 +11000,8 @@
     "phone": "+34 912 09 25 50",
     "notes": "PrestaShop type categories walked by rel=next, 12 per page (~60 pages, the host answers 403 to ?resultsPerPage=); no producer field, abbreviated titles; 2-digit vintages ('… 23') read.",
     "lat": 40.4231,
-    "lon": -3.68497
+    "lon": -3.68497,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_bodegabierta",
@@ -10998,7 +11018,8 @@
     "address": "Calle del Espíritu Santo 36, 28004 Madrid",
     "notes": "WooCommerce Store API, whole shop (~340 products, vermut/packs skipped); producer from the 'marca' brand when set.",
     "lat": 40.42557,
-    "lon": -3.70471
+    "lon": -3.70471,
+    "producer_from_name": true
   },
   {
     "id": "es_mad_en_copa_de_balon",
@@ -11015,6 +11036,7 @@
     "address": "Calle de Núñez de Balboa 24, 28001 Madrid",
     "notes": "Shopify collections (tinto, blanco, rosado, espumosos, jerez) via products.json, collection = section; vendor = producer. Same catalogue as their other Madrid shops (Granada 44, Valdemarín 165, Arturo Soria 126).",
     "lat": 40.42413,
-    "lon": -3.6824
+    "lon": -3.6824,
+    "producer_from_name": true
   }
 ]
