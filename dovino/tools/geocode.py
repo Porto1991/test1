@@ -12,14 +12,14 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = {"User-Agent": "DovinoBot/0.1 (prototype; daily wine-list check)"}
-BIG = {"Milano", "Roma", "Torino", "Napoli", "Bologna", "Firenze", "Bari", "Verona", "Genova"}
+BIG = {"Milano", "Roma", "Torino", "Napoli", "Bologna", "Firenze", "Bari", "Verona", "Genova", "Madrid", "Barcelona"}
 URL = "https://nominatim.openstreetmap.org/search"
 
 
 def ask(**params):
     for wait in (1.2, 10, 60, 180):
         time.sleep(wait)
-        r = requests.get(URL, params={"format": "json", "limit": 1, "countrycodes": "it,dk", **params}, headers=UA, timeout=30)
+        r = requests.get(URL, params={"format": "json", "limit": 1, "countrycodes": "it,dk,es", **params}, headers=UA, timeout=30)
         if r.ok and r.text.lstrip().startswith("["):
             return r.json()
         print("  nominatim busy (HTTP", r.status_code, "), retrying")

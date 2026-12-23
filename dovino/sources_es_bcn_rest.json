@@ -80,5 +80,38 @@
   "phone": "+34 932 413 233",
   "publish": true,
   "notes": "HTML: tabs of TablePress tables, wine (bold) / producer / 'DO, grapes' / price; Jerez tab (by the glass) skipped; '3/8' and '1/2' = 375 ml."
+ },
+ {
+  "id": "es_bcn_berbena",
+  "name": "Berbena",
+  "page_url": "http://berbenabcn.com/",
+  "list_url": "http://berbenabcn.com/wp-content/uploads/2026/11/CARTA_DE_VINOS_Berbena__CAT__Noviembre_2026_7a.pdf",
+  "importer": "es_bcn_rest_berbena",
+  "is_pdf": true,
+  "pdf_link_pattern": "CARTA[-_]DE[-_]VINOS[^\"]*Berbena[^\"]*\\.pdf",
+  "city": "Barcelona",
+  "country": "ES",
+  "group": "barcelona",
+  "address": "Carrer de Minerva 6, 08006 Barcelona",
+  "type": "ristorante",
+  "publish": true,
+  "notes": "52-page text PDF (~600 labels, Catalan edition), renamed each season: 'Producer YEAR Wine – grapes – DO   price', producer only on its first wine; magnums with '150cl' in the line.",
+  "phone": "+34 938 015 987"
+ },
+ {
+  "id": "es_bcn_dospebrots",
+  "name": "Dos Pebrots",
+  "page_url": "https://www.dospebrots.com/",
+  "list_url": "https://www.dospebrots.com/wp-content/uploads/2026/08/carta-de-vins.pdf",
+  "importer": "es_bcn_rest_dospebrots",
+  "is_pdf": true,
+  "pdf_link_pattern": "carta-de-vins[^\"]*\\.pdf",
+  "city": "Barcelona",
+  "country": "ES",
+  "group": "barcelona",
+  "address": "Carrer del Doctor Dou 19, 08001 Barcelona",
+  "type": "ristorante",
+  "publish": true,
+  "notes": "31-page table PDF read with word positions (pdftotext -bbox): name/producer, DO, grapes, codes, vintage, price; several vintages per block = one row each; 'Magnum' = rest of that page 1500 ml; beers, aperitifs, 0% and glasses skipped."
  }
 ]

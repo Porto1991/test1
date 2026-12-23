@@ -34,7 +34,7 @@ import requests
 
 from .model import WineRow
 from .roma import _sleep_for
-from .shops import (Blocked, _get, _is_not_wine, _producer_from_text, _producer_lexicon, _row, _shopify_products,
+from .shops import (Blocked, _get, _is_not_wine, _row, _shopify_products,
                     _soup, _split_urls, _text, _format)
 from .textutil import clean_space, parse_price, strip_accents
 
@@ -52,7 +52,7 @@ SECTIONS = [  # order matters: "cava rosado" -> sparkling, "dulce blanco" -> swe
     ("Espumosos", r"espumos|escumos|\bcavas?\b|champagne|corpinnat|cremant|sparkling|ancestral|pet.?nat|"
                   r"classic penedes|bombolle|burbuja|bubbl|franciacorta|prosecco|spumant"),
     ("Generosos y dulces", r"generos|\bdulces?\b|\bdolc|\bjerez|sherry|fortificad|\boporto|\bporto\b|madeira|"
-                           r"\branci\b|rancio|sauternes|oxidativ|vino de licor|vi de licor|tokaj|\bpx\b|"
+                           r"\branci\b|rancio|\bport\b|sauternes|oxidativ|vino de licor|vi de licor|tokaj|\bpx\b|"
                            r"pedro ximenez|moscatel|\bmistela|\bfino\b|manzanilla|amontillado|oloroso|palo cortado|\bcream\b"),
     ("Rosados", r"rosad|rosat|\brose\b|\brosé|clarete"),
     ("Orange", r"orange|naranja|taronja|brisat|macerac|maceracio|pell\b|skin contact"),
@@ -118,9 +118,9 @@ def fmt_ml(*texts: str) -> int:
     return _format(t)
 
 
-PRODUCER_ATTR = re.compile(r"bodega|celler|productor|producer|elaborador|winery|marca|brand|cantina|domaine|"
+PRODUCER_ATTR = re.compile(r"bodega|celler|productor|prodcutor|porductor|producer|elaborador|winery|marca|brand|cantina|domaine|"
                            r"maison|viticultor|fabricante", re.I)
-FORMAT_ATTR = re.compile(r"volum|formato|format|capacidad|capacitat|tamano|tamaño|size|botella|ampolla|cl\b", re.I)
+FORMAT_ATTR = re.compile(r"volum|cantidad|formato|format|capacidad|capacitat|tamano|tamaño|size|botella|ampolla|cl\b", re.I)
 
 
 def _attr_format(attrs: dict) -> int | None:
@@ -149,7 +149,9 @@ def _smart_case(s: str) -> str:
 def _remove_producer(name: str, producer: str) -> str:
     w = re.sub(r"(?i)(?<!\w)" + re.escape(producer) + r"(?!\w)", " ", name)
     w = clean_space(re.sub(r"^[\s,\-–|·]+|[\s,\-–|·]+$", "", clean_space(w)))
-    return w if len(w) >= 3 else name
+    if len(re.sub(r"[^\w]|\d", "", w)) < 2:          # only a year or a size was left ('Petrus 2018')
+        return name
+    return w
 
 
 # ==========================================================================
@@ -209,13 +211,13 @@ def es_bcn_shop_woo_fetch(list_url: str) -> bytes:
     return json.dumps({"source": list_url, "products": out}, ensure_ascii=False).encode()
 
 
-def es_bcn_shop_woo(venue_id: str, raw: bytes, guess: bool = True) -> list[WineRow]:
+def es_bcn_shop_woo(venue_id: str, raw: bytes) -> list[WineRow]:
     """WooCommerce Store API blob -> wine rows (Spanish/Catalan categories and attributes).
 
-    guess: without a producer attribute, take the producer from title prefixes/suffixes shared by
-    several products (shops._producer_from_text)."""
+    Producer from the shop's brand, else from an attribute named Bodega / Productor / Celler ...; without
+    either it stays empty (guessing it from shared title words picked grapes and wine names in these shops).
+    Vintage from the name, else from an Añada / Año attribute."""
     prods = json.loads(raw)["products"]
-    lex = _producer_lexicon([strip_format(p["name"]) for p in prods])
     rows: list[WineRow] = []
     for p in prods:
         name = clean_space(re.sub(r"\s*<br\s*/?>\s*", " - ", p["name"]))
@@ -231,20 +233,16 @@ def es_bcn_shop_woo(venue_id: str, raw: bytes, guess: bool = True) -> list[WineR
         attrs = p.get("attributes") or {}
         fmt = _attr_format(attrs) or fmt_ml(name)
         wine = strip_format(name)
-        producer, guessed = None, False
-        for k, v in attrs.items():
-            if PRODUCER_ATTR.search(k) and v and v[0].strip():
-                producer = v[0].strip()
-                break
-        if not producer and p.get("brands"):
-            producer = p["brands"][0]
+        wine = re.sub(r"(?i)^vin[oi]\s+(?=\S)", "", wine)          # 'VINO NUALA SAUVIGNON BLANC'
+        producer = p["brands"][0] if p.get("brands") else None
+        if not producer:
+            for k, v in attrs.items():
+                if PRODUCER_ATTR.search(k) and v and v[0].strip() and not re.search(r"\d{5}", v[0]):
+                    producer = v[0].strip()
+                    break
         if producer:
             wine = _remove_producer(wine, producer)
             producer = _smart_case(producer)
-        elif guess:
-            w, prod = _producer_from_text(wine, p.get("short", "") + " " + p.get("desc", ""), lex)
-            if prod:
-                wine, producer, guessed = w, prod, True
         price = None
         if p.get("price"):
             price = int(p["price"]) / (10 ** int(p.get("minor") or 2)) or None
@@ -252,23 +250,17 @@ def es_bcn_shop_woo(venue_id: str, raw: bytes, guess: bool = True) -> list[WineR
         section = section_es(style + " " + cat_txt) or section_es(name)
         grapes = None
         for k, v in attrs.items():
-            if re.search(r"variedad|varietat|uva|raim|grape|cepa", _n(k)) and v:
+            if re.search(r"variedad|varietat|uva|raim|grape|cepa|composici", _n(k)) and v:
                 grapes = ", ".join(v)
         region = None
         for k, v in attrs.items():
             if re.search(r"\bd\.?o\b|denomina|region|regio|zona", _n(k)) and v:
                 region = v[0]
+        year = next((v[0] for k, v in attrs.items() if re.search(r"anada|any\b|ano\b|vintage|cosecha", _n(k)) and v), "")
         r = _row(venue_id, section, wine, producer, f"{name} | {', '.join(cats)} | {p.get('price')}",
-                 price=price, vintage_src=name, fmt=fmt, region=region, grapes=grapes)
-        if guessed:
-            r.flags.append("producer_guessed")
+                 price=price, vintage_src=f"{name} {year}", fmt=fmt, region=region, grapes=grapes)
         rows.append(r)
     return rows
-
-
-def es_bcn_shop_woo_plain(venue_id: str, raw: bytes) -> list[WineRow]:
-    """Same as es_bcn_shop_woo without the producer guess (names with no fixed producer position)."""
-    return es_bcn_shop_woo(venue_id, raw, guess=False)
 
 
 # ==========================================================================
@@ -313,11 +305,6 @@ def _shopify_es(venue_id: str, raw: bytes, shop_vendors: tuple[str, ...] = (), s
                              f"{title} | {vendor} | {ptype} | {vt} | {v.get('price')}",
                              price=price, vintage_src=title, fmt=fmt_ml(title, extra)))
     return rows
-
-
-def es_bcn_shop_shopify(venue_id: str, raw: bytes) -> list[WineRow]:
-    """Generic Barcelona Shopify shop: vendor = producer, section from product type / tags."""
-    return _shopify_es(venue_id, raw)
 
 
 def es_bcn_shop_lanatural(venue_id: str, raw: bytes) -> list[WineRow]:
@@ -409,13 +396,38 @@ def es_bcn_shop_antihype(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+def es_bcn_shop_vinusbrindis(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Vinus & Brindis (Calaf 46): Shopify, vendor is the shop, no type or tags. The description starts
+    'Name [vintage] Grapes Zone/DO 12,5% vol. ...': grapes and zone go to `grapes` so the colour can be read."""
+    rows: list[WineRow] = []
+    for p in _shopify_products(raw):
+        title = clean_space(p.get("title") or "")
+        body = clean_space(p.get("body") or "")
+        if not_wine_es(title):
+            continue
+        m = re.search(r"\d{1,2}(?:[.,]\d{1,2})?\s*%\s*vol", body, re.I)
+        if not m:
+            continue                       # every bottle states its alcohol: no '% vol', not a bottle
+        head = body[:m.start()]
+        head = clean_space(re.sub(r"^" + re.escape(title) + r"\s*(?:(?:19|20)\d{2})?", "", head, flags=re.I))
+        for v in p.get("variants") or []:
+            vt = clean_space(v.get("title") or "")
+            if re.search(r"caja|capsa|pack|\bx\s?\d", _n(vt)):
+                continue
+            price = parse_price(str(v.get("price") or "")) or None
+            rows.append(_row(venue_id, section_es(title), strip_format(title), None,
+                             f"{title} | {head[:120]} | {vt} | {v.get('price')}", price=price,
+                             vintage_src=title + " " + body[:len(title) + 6], fmt=fmt_ml(title, vt),
+                             grapes=head[:120] or None))
+    return rows
+
+
 REGION_IMPORTERS = {
+    "es_bcn_shop_vinusbrindis": es_bcn_shop_vinusbrindis,
     "es_bcn_shop_antihype": es_bcn_shop_antihype,
     "es_bcn_shop_catedral": es_bcn_shop_catedral,
     "es_bcn_shop_presta": es_bcn_shop_presta,
     "es_bcn_shop_woo": es_bcn_shop_woo,
-    "es_bcn_shop_woo_plain": es_bcn_shop_woo_plain,
-    "es_bcn_shop_shopify": es_bcn_shop_shopify,
     "es_bcn_shop_lanatural": es_bcn_shop_lanatural,
 }
 

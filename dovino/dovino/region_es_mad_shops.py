@@ -104,7 +104,7 @@ def _cat_rank(c: str) -> int:
 # Casing and producer helpers
 # --------------------------------------------------------------------------
 LOWER_WORDS = {"de", "del", "la", "las", "los", "el", "y", "en", "di", "da", "du", "des", "le", "et", "i", "a", "al", "o"}
-KEEP_UPPER = re.compile(r"^(?:DO|DOC|DOCG|DOP|DOCa|AOC|AOP|IGP|IGT|VT|VdT|PX|VORS|VOS|II|III|IV|VI|VII|VIII|IX|XI|XII|"
+KEEP_UPPER = re.compile(r"^(?:DOC|DOCG|DOP|DOCa|AOC|AOP|IGP|IGT|VT|VdT|PX|VORS|VOS|II|III|IV|VI|VII|VIII|IX|XI|XII|"
                         r"XO|NV|BdB|1ER|MG|CB|USA|AC|TT|IG|RS|GR|LCH|KK)$", re.I)
 
 
@@ -311,7 +311,7 @@ def _es_format(s: str) -> int:
     ml = _format(s)
     if ml != 750:
         return ml
-    if re.search(r"\bmagnum\b", s, re.I):
+    if re.search(r"\bmagnum\b|\bmg\b", s, re.I):
         return 1500
     if re.search(r"media botella|\bbenjam[ií]n\b", s, re.I):
         return 375
@@ -319,7 +319,7 @@ def _es_format(s: str) -> int:
 
 
 SIZE_WORDS = re.compile(r"\(?\b\d{1,3}(?:[.,]\d{1,2})?\s*(?:cl|cls|l|lt|lts|litros?|ml)\b\.?\)?|"
-                        r"\b(?:doble |double )?magnum\b|\bjeroboam\b|\bmedia botella\b", re.I)
+                        r"\b(?:doble |double )?magnum\b|\bmg\b|\bjeroboam\b|\bmedia botella\b", re.I)
 
 
 def wine_name(s: str) -> str:
@@ -390,7 +390,8 @@ def _shopify_es(venue_id: str, raw: bytes, shop_names: tuple[str, ...] = (), nee
 
 
 def es_mad_shop_shopify(venue_id: str, raw: bytes) -> list[WineRow]:
-    return _shopify_es(venue_id, raw, shop_names=("reserva y cata", "cuvee 3000", "cuvée 3000"))
+    return _shopify_es(venue_id, raw, shop_names=("reserva y cata", "cuvee 3000", "cuvée 3000", "en copa de balon", "en copa de balón",
+                                                      "vinum enoteca", "vinum"))
 
 
 # --------------------------------------------------------------------------
@@ -401,6 +402,9 @@ def es_mad_shop_shopify(venue_id: str, raw: bytes) -> list[WineRow]:
 #    shows it, else none (the title keeps it). Section from the category
 #    name, the product URL path ('/vino-tinto/123-...') or the title.
 # --------------------------------------------------------------------------
+SHORT_VINTAGE = re.compile(r"(?:\s|\.)(\d{2})$")   # 'Cvt Valtuille Cepas Centenar.23', 'Joblot Givry ... 24'
+
+
 def es_mad_shop_presta(venue_id: str, raw: bytes) -> list[WineRow]:
     soup = _soup(raw)
     rows, seen = [], set()
@@ -430,9 +434,14 @@ def es_mad_shop_presta(venue_id: str, raw: bytes) -> list[WineRow]:
                 continue
             sec = es_section(cat) or es_section(path_cat) or es_section(title) or "Vinos"
             wine = smart_case(wine_name(strip_producer(title, producer)))
-            rows.append(_row(venue_id, sec, wine, smart_case(producer) if producer else None,
-                             f"{title} | {producer} | {cat} | {path_cat} | {price}",
-                             price=price, vintage_src=title, fmt=_es_format(title)))
+            r = _row(venue_id, sec, wine, smart_case(producer) if producer else None,
+                     f"{title} | {producer} | {cat} | {path_cat} | {price}",
+                     price=price, vintage_src=title, fmt=_es_format(title))
+            if r.vintage is None:
+                m = SHORT_VINTAGE.search(title)
+                if m and int(m.group(1)) <= 30:
+                    r.vintage = 2000 + int(m.group(1))
+            rows.append(r)
     return rows
 
 
@@ -463,6 +472,30 @@ def es_mad_shop_presta_fetch(list_url: str) -> bytes:
     return ("<html><body>" + "".join(out) + "</body></html>").encode()
 
 
+def es_mad_shop_shopify_cols_fetch(list_url: str) -> bytes:
+    """Shopify collections ('…/collections/vino-tinto | …/collections/rosados'):
+    every collection through shops.shopify_fetch, each product tagged with
+    its collection handle ('col:vino-tinto') so the importer knows the type."""
+    from .shops import shopify_fetch
+    out, seen = [], {}
+    for i, u in enumerate(x.strip() for x in list_url.split("|") if x.strip()):
+        if i:
+            _sleep_for(u)
+        handle = urlparse(u).path.rstrip("/").split("/")[-1]
+        for p in json.loads(shopify_fetch(u))["products"]:
+            key = p.get("handle") or p.get("title")
+            tags = p.get("tags") or []
+            if isinstance(tags, str):
+                tags = [t.strip() for t in tags.split(",")]
+            if key in seen:
+                seen[key]["tags"].append("col:" + handle)
+                continue
+            p["tags"] = tags + ["col:" + handle]
+            seen[key] = p
+            out.append(p)
+    return json.dumps({"source": list_url, "products": out}, ensure_ascii=False).encode()
+
+
 REGION_IMPORTERS = {
     "es_mad_shop_woo": es_mad_shop_woo,
     "es_mad_shop_shopify": es_mad_shop_shopify,
@@ -471,4 +504,5 @@ REGION_IMPORTERS = {
 REGION_FETCHERS = {
     "es_mad_shop_woo": es_mad_shop_woo_fetch,
     "es_mad_shop_presta": es_mad_shop_presta_fetch,
+    "es_mad_shop_shopify_cols": es_mad_shop_shopify_cols_fetch,
 }

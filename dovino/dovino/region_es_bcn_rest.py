@@ -444,12 +444,146 @@ def es_bcn_rest_hisop(venue_id: str, raw: bytes) -> list[WineRow]:
     return rows
 
 
+# ==========================================================================
+# Berbena: '[Producer] YEAR|NV Wine – grapes – DO   price' (producer only on its first wine)
+# ==========================================================================
+BERBENA_LINE = re.compile(r"^\s*(?P<prod>.*?)\s*(?P<year>(?:19|20)\d{2}|NV|MV|SA)\s+(?P<body>\S.+?)\s{2,}"
+                          r"(?P<price>\d{1,4}(?:[.,]\d{1,2})?)\s*$")
+BERBENA_HEAD = re.compile(r"^\s{20,}(?P<sec>[A-ZÀ-Ú][A-ZÀ-Ú ,–'-]+?)\s+/\s+\d{1,3}\s*$")
+CAT_TYPES = [(re.compile(r"(?i)bombolles"), "Espumosos"), (re.compile(r"(?i)brisat"), "Vinos naranja"),
+             (re.compile(r"(?i)fortificats|dol[çc]os"), "Dulces / Generosos"), (re.compile(r"(?i)vin jaune"), "Blancs")]
+
+
+def es_bcn_rest_berbena(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Berbena (Gràcia, ~600 labels): page header 'BOMBOLLES – MÈTODE TRADICIONAL / 5' gives the section;
+    country / region headings; each wine 'Producer 2022 Wine – grapes – D.O. …   price', the producer printed
+    only on its first wine (kept for the next ones). Magnums: 'Wine – Negre, 150cl – grapes – DO'. Lines
+    without a vintage (a few sherries) are skipped because producer and wine cannot be told apart."""
+    rows: list[WineRow] = []
+    section, producer, region = "?", None, None
+    started = False
+    for line in _pdf_lines(raw):
+        s = line.strip()
+        if not s:
+            continue
+        h = BERBENA_HEAD.match(line)
+        if h:
+            started = True
+            section = h.group("sec").title()
+            for rx, es in CAT_TYPES:
+                if rx.search(section):
+                    section = f"{section} / {es}"
+            continue
+        if not started:
+            continue
+        m = BERBENA_LINE.match(line)
+        if not m:
+            if len(s) < 40 and not re.search(r"\d", s):
+                region = s.title() if s.isupper() else region
+                producer = None if not s.isupper() else producer
+            continue
+        if m.group("prod"):
+            producer = _tidy(m.group("prod"))
+        parts = [p.strip() for p in re.split(r"\s+–\s+", m.group("body"))]
+        wine, rest = parts[0], parts[1:]
+        fmt, sec = None, section
+        if rest and re.search(r"\d{2,3}\s*cl\b", rest[0]):
+            fm = re.search(r"(\d{2,3}(?:,\d)?)\s*cl", rest[0])
+            fmt = int(round(float(fm.group(1).replace(",", ".")) * 10))
+            kind = re.sub(r",?\s*\d{2,3}(?:,\d)?\s*cl", "", rest[0]).strip(" ,")
+            if kind:
+                sec = f"{section} · {kind}"
+            rest = rest[1:]
+        fm = re.search(r"\s(\d{2,3}(?:,\d)?)\s*cl$", wine)
+        if fm:
+            fmt = int(round(float(fm.group(1).replace(",", ".")) * 10))
+            wine = wine[:fm.start()]
+        grapes = rest[0] if rest else None
+        do = " – ".join(rest[1:]) or region
+        year = m.group("year")
+        rows.append(_mk(venue_id, sec, wine, producer, s, _eur(m.group("price")),
+                        year=year if year[0].isdigit() else "", region=do, grapes=grapes, fmt=fmt))
+    return rows
+
+
+# ==========================================================================
+# Dos Pebrots: table PDF read with word positions (pdftotext -bbox)
+# ==========================================================================
+DP_SKIP = re.compile(r"(?i)cerves|aperitiu|a copes|alcohol|sense alcohol|sin alcohol|refresc|destil|licor|caf[eè]")
+DP_YEAR = re.compile(r"^(?:(?:19|20)\d{2}|NV|-)$")
+DP_PRICE = re.compile(r"^(\d{1,4}(?:[.,]\d{1,2})?)€$")
+
+
+def es_bcn_rest_dospebrots(venue_id: str, raw: bytes) -> list[WineRow]:
+    """Dos Pebrots (Albert Raurich): 31-page table, columns name/producer (two lines), DO/country,
+    grapes, farming codes, vintage, price. Each wine is a block of close lines; a block may hold several
+    vintages, each with its price (one row per vintage); two prices with one vintage are glass + bottle
+    (sherries). 'Magnum' closes each type (the rest of that page is 1500 ml). Beers, aperitifs,
+    alcohol-free drinks and the by-the-glass pages are skipped."""
+    from .region_n26_north import _pdf_words, _rows_by_y
+    rows: list[WineRow] = []
+    title, sub = "?", None
+    for words in _pdf_words(raw):
+        top = " ".join(t for _, t in _rows_by_y([w for w in words if w[1] < 42]))
+        if top.strip():
+            title, sub = clean_space(top), None
+        magnum, plain_head = False, None
+        body = sorted([w for w in words if w[1] > 85], key=lambda w: w[1])
+        blocks: list[list] = []
+        for w in body:
+            if blocks and w[1] - blocks[-1][-1][1] <= 20:
+                blocks[-1].append(w)
+            else:
+                blocks.append([w])
+        for b in blocks:
+            name_rows = [t for _, t in _rows_by_y([w for w in b if w[0] < 165])]
+            prices = [(w[1], w[3]) for w in b if w[0] > 430 and DP_PRICE.match(w[3])]
+            if not prices:
+                head = " ".join(name_rows)
+                if re.fullmatch(r"(?i)magnums?", head.strip()):
+                    magnum = True
+                elif "/" in head:
+                    sub, plain_head = clean_space(head), None
+                elif head.strip() and len(name_rows) == 1:
+                    plain_head = clean_space(head)        # 'Vin Jaune': the lines below are its producers
+                continue
+            if DP_SKIP.search(title) or (sub and DP_SKIP.search(sub)) or not name_rows:
+                continue
+            wine = name_rows[0]
+            producer = name_rows[1] if len(name_rows) > 1 else None
+            if producer is None and plain_head:
+                wine, producer = plain_head, name_rows[0]
+            do_rows = [t for _, t in _rows_by_y([w for w in b if 165 <= w[0] < 265])]
+            grapes = ", ".join(t for _, t in _rows_by_y([w for w in b if 265 <= w[0] < 365])) or None
+            text = " ".join(t for _, t in _rows_by_y(b))
+            fm = re.search(r"(\d{2,3})\s?cl\b", text)
+            fmt = 1500 if magnum else (int(fm.group(1)) * 10 if fm else None)
+            region = next((r for r in do_rows if not re.search(r"\d+\s?cl", r)), None)
+            years = sorted([(w[1], w[3]) for w in b if w[0] > 430 and DP_YEAR.match(w[3])])
+            prices.sort()
+            pairs: list[tuple[str, float | None, float | None]]
+            if len(years) == len(prices) and len(prices) > 1:
+                pairs = [(y, None, _eur(DP_PRICE.match(p).group(1))) for (_, y), (_, p) in zip(years, prices)]
+            else:
+                vals = [_eur(DP_PRICE.match(p).group(1)) for _, p in prices]
+                y = years[0][1] if years else ""
+                pairs = [(y, min(vals) if len(vals) == 2 else None, max(vals))]
+            sec = _sec(f"{title} · {sub}" if sub else title)
+            for y, glass, price in pairs:
+                rows.append(_mk(venue_id, sec, wine, producer, text, price, glass=glass,
+                                year=y if DP_YEAR.match(y or "") and y[:1].isdigit() else "",
+                                region=region, grapes=grapes, fmt=fmt))
+    return rows
+
+
 REGION_IMPORTERS = {
     "es_bcn_rest_windsor": es_bcn_rest_windsor,
     "es_bcn_rest_7portes": es_bcn_rest_7portes,
     "es_bcn_rest_amar": es_bcn_rest_amar,
     "es_bcn_rest_maymanta": es_bcn_rest_maymanta,
     "es_bcn_rest_hisop": es_bcn_rest_hisop,
+    "es_bcn_rest_berbena": es_bcn_rest_berbena,
+    "es_bcn_rest_dospebrots": es_bcn_rest_dospebrots,
 }
 REGION_FETCHERS = {
     "es_bcn_rest_maymanta_fetch": es_bcn_rest_maymanta_fetch,
