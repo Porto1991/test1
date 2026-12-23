@@ -44,10 +44,11 @@ CITY_BOUNDS = json.loads((Path(__file__).resolve().parent.parent / "cities.json"
 CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice",
            "Genova": "Genoa", "Mantova": "Mantua", "Padova": "Padua", "Siracusa": "Syracuse",
            "København": "Copenhagen", "Copenaghen": "Copenhagen"}
-CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen"}
+CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen", "Barcelona": "Barcellona"}
 # Cities outside Italy (a venue can also say "country": "DK" in sources.json)
-CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK"}
-COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca"}, "en": {"IT": "Italy", "DK": "Denmark"}}
+CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK",
+                "Madrid": "ES", "Barcelona": "ES"}
+COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna"}, "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain"}}
 CURRENCY_OF = {"DK": "DKK"}
 COUNTRIES: list[str] = []                   # countries on the site, Italy first
 EUR_PER = {"EUR": 1, "DKK": 0.134}          # rough rates, only to order mixed-currency prices
@@ -496,6 +497,12 @@ APPELLATIONS = [            # (name shown, regex on the accent-free lower-case t
     ("Riesling", r"\briesling\b"), ("Gewürztraminer", r"\bgewurztraminer\b"), ("Pinot Nero", r"\bpinot nero\b|\bpinot noir\b"),
     ("Chablis", r"\bchablis\b"), ("Sancerre", r"\bsancerre\b"), ("Châteauneuf-du-Pape", r"\bchateauneuf\b"),
     ("Rioja", r"\brioja\b"),
+    ("Ribera del Duero", r"\bribera del duero\b"),
+    ("Priorat", r"\bpriorat\b"),
+    ("Albariño", r"\balbarino\b|\brias baixas\b"),
+    ("Jerez", r"\bjerez\b|\bsherry\b|\bmanzanilla\b|\bamontillado\b|\boloroso\b"),
+    ("Cava", r"\bcava\b|\bcorpinnat\b"),
+    ("Bierzo", r"\bbierzo\b|\bmencia\b"),
 ]
 _APP_RX = [(n, re.compile(rx)) for n, rx in APPELLATIONS]
 SEO_T = {
@@ -707,7 +714,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
 
     # own domain: the old netlify.app address sends visitors (and Google) to it
     own = "" if not BASE or "netlify.app" in BASE else \
-        "".join(f"{s}://dovino-milano.netlify.app/*  {BASE}/:splat  301!\n" for s in ("https", "http"))
+        "".join(f"{s}://{h}/*  {BASE}/:splat  301!\n" for h in ("dovino-milano.netlify.app", "dovino.wine", "www.dovino.wine")
+                for s in ("https", "http"))
     (SITE / "_redirects").write_text(own + REDIRECTS)
     if BASE:
         (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

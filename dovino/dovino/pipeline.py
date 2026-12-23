@@ -30,6 +30,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .producers import guess as guess_producer
 from .audit import coverage, grounding, source_text
 from .diffguard import diff_rows, suspicious
 import hashlib
@@ -225,6 +226,12 @@ def run(offline: Path | None = None, only_city: str | None = None, only_group: s
             v["error"] = f"importer: {type(e).__name__}: {e}"
             all_rows += [dict(r, checked_at=prev_state.get("checked_at")) for r in prev_rows]
             continue
+        if src.get("producer_from_name"):
+            # shops that print the producer only inside the title: a producer known from other lists (producers.py)
+            for r in rows:
+                if not r.get("producer") and (p := guess_producer(r["wine"])):
+                    r["producer"] = p
+                    r["flags"] = [f for f in (r.get("flags") or []) if f != "producer_missing"] + ["producer_guess"]
         if src.get("fetcher"):
             # online shop catalogues mix wine with other goods: keep only rows with a producer
             # (Paolo's minimum: wine name + producer)
