@@ -1,4 +1,4 @@
-"""Static portal generator: out/index.json + sources.json -> site/ (Italian at /, English at /en/)
+"""Static portal generator: out/index.json + sources.json -> site/ (Italian at /, English at /en/, Spanish at /es/)
 
   index.html            search (client-side, web/app.js)
   enoteche.html         venues ordered by distance
@@ -44,11 +44,15 @@ CITY_BOUNDS = json.loads((Path(__file__).resolve().parent.parent / "cities.json"
 CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice",
            "Genova": "Genoa", "Mantova": "Mantua", "Padova": "Padua", "Siracusa": "Syracuse",
            "København": "Copenhagen", "Copenaghen": "Copenhagen"}
+CITY_ES = {"Milano": "Milán", "Torino": "Turín", "Firenze": "Florencia", "Napoli": "Nápoles", "Venezia": "Venecia",
+           "Genova": "Génova", "Mantova": "Mantua", "Padova": "Padua", "Bologna": "Bolonia", "Siracusa": "Siracusa",
+           "København": "Copenhague", "Copenaghen": "Copenhague", "Copenhagen": "Copenhague"}
 CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen", "Barcelona": "Barcellona"}
 # Cities outside Italy (a venue can also say "country": "DK" in sources.json)
 CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK",
                 "Madrid": "ES", "Barcelona": "ES"}
-COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna"}, "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain"}}
+COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna"}, "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain"},
+                "es": {"IT": "Italia", "DK": "Dinamarca", "ES": "España"}}
 CURRENCY_OF = {"DK": "DKK"}
 COUNTRIES: list[str] = []                   # countries on the site, Italy first
 EUR_PER = {"EUR": 1, "DKK": 0.134}          # rough rates, only to order mixed-currency prices
@@ -56,6 +60,8 @@ HOURS_FILE = ROOT / "hours.json"            # {venue_id: OSM opening_hours}, fil
 
 
 def city_name(c: str, lang: str) -> str:
+    if lang == "es":
+        return CITY_ES.get(c, c)
     return CITY_EN.get(c, c) if lang == "en" else CITY_IT.get(c, c)
 
 
@@ -102,10 +108,10 @@ def euro(n: float | None, cur: str = "EUR", lang: str = "it") -> str:
     if n is None:
         return ""
     v = str(int(n)) if n == int(n) else f"{n:.2f}"
-    if lang == "it":
+    if lang != "en":
         v = v.replace(".", ",")
     if cur == "EUR":
-        return v + "\u00a0€" if lang == "it" else "€" + v
+        return v + "\u00a0€" if lang != "en" else "€" + v
     if cur in ("DKK", "SEK", "NOK"):
         return v + "\u00a0kr"
     return f"{cur}\u00a0{v}"
@@ -183,7 +189,7 @@ def venue_meta(v: dict, lang: str, with_phone: bool = False) -> str:
 
 
 def num(n: int, lang: str) -> str:
-    return f"{n:,}".replace(",", "." if lang == "it" else ",")
+    return f"{n:,}".replace(",", "." if lang != "en" else ",")
 
 
 def radius_options(lang: str, selected=RADIUS_KM) -> str:
@@ -464,8 +470,10 @@ def build_cartas(lang: str, venues: list[dict]) -> str:
 
 REDIRECTS = """# Home page language (Netlify): an explicit choice wins, then the IP country.
 /  /en/  302!  Cookie=dv_en
+/  /es/  302!  Cookie=dv_es
 /  /index.html  200!  Cookie=dv_it
 /  /index.html  200!  Country=it,sm,va
+/  /es/  302!  Country=es,mx,ar,co,cl,pe,ve,ec,gt,cu,bo,do,hn,py,sv,ni,cr,pa,uy,pr,ad
 /  /en/  302!
 """
 
@@ -526,6 +534,16 @@ SEO_T = {
            "hub_desc": "Where to find the wines of great producers and appellations in {city}: wine shops, wine bars and restaurants with prices.",
            "hub_h1": "Wines in {city}", "hub_apps": "Appellations", "hub_prods": "Producers", "hub_link": "Producers and appellations in {city}",
            "n_venues": "{m} venues"},
+    "es": {"prod_title": "Vinos de {x} en {city}: dónde encontrarlos y precios | Dovino",
+           "app_title": "{x} en {city}: dónde beberlo y precios en carta | Dovino",
+           "desc": "{n} vinos {of}{x} en {m} vinotecas, bares de vinos y restaurantes de {city}, con el precio en carta. Actualizado el {date}.",
+           "of_prod": "de ", "of_app": "", "h1": "{x} en {city}",
+           "lead": "{n} vinos en {m} locales de {city}, con el precio en carta. Actualizado el {date}.",
+           "search": "Buscar «{x}» en Dovino", "more": "{n} más en la carta", "carta": "Ver la carta",
+           "hub_title": "Vinos en {city}: bodegas y denominaciones en las cartas de los locales | Dovino",
+           "hub_desc": "Dónde encontrar los vinos de las grandes bodegas y denominaciones en {city}: vinotecas, bares de vinos y restaurantes con el precio en carta.",
+           "hub_h1": "Vinos en {city}", "hub_apps": "Denominaciones", "hub_prods": "Bodegas", "hub_link": "Bodegas y denominaciones en {city}",
+           "n_venues": "{m} locales"},
 }
 
 

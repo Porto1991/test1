@@ -415,3 +415,11 @@ def _typo(x):
 T["it"] = _typo(T["it"])
 PAGES["it"] = _typo(PAGES["it"])
 DRAFT["it"] = _typo(DRAFT["it"])
+
+# Spanish (Madrid, Barcelona): strings in i18n_es.py
+from .i18n_es import DRAFT_ES, PAGES_ES, T_ES  # noqa: E402
+
+LANGS = ("it", "en", "es")
+T["es"] = T_ES
+PAGES["es"] = PAGES_ES
+DRAFT["es"] = DRAFT_ES
