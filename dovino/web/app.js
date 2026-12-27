@@ -449,18 +449,24 @@
   /* ---------- enoteche.html «Locali vicino a te»: by distance, city, type of venue, list or map ---------- */
   function initVenues() {
     const box = $('#venues'), items = [...box.children], vsel = $('#vcity'), chips = $('#vtypes'), hint = $('#vhint');
+    const vrad = $('#vradius'), vradRow = $('#vradRow');
+    /* «Tutte le città» (Paolo 27/12): every venue, a distance filter, the map opens on Europe */
+    const allMode = () => !vsel || vsel.value === '';
     const types = new Set(ALL_TYPES);                  // all on at the start, at least one stays on (Paolo, second round, 1)
     let vmap = null;
     const isMap = () => !$('#vmapBox').hidden;
     onPos = () => {
       const p = state.pos, count = {};
       if (vsel) vsel.value = shownCity();
+      const all = allMode(), lim = all && p && vrad && vrad.value !== 'all' ? +vrad.value : null;
+      if (vradRow) vradRow.hidden = !all;
+      if (vrad) vrad.disabled = !p;
       items.forEach((a) => {
         const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
         const pt = !isNaN(lat) ? [lat, lon] : venuePoint({ city: a.dataset.city });
         a._d = p && pt ? km(p.lat, p.lon, pt[0], pt[1]) : null;
         a.querySelector('.dist').textContent = a._d == null ? '' : kmTxt(a._d);
-        const here = inArea({ city: a.dataset.city }, a._d);
+        const here = all ? (lim == null || (a._d != null && a._d <= lim)) : a.dataset.city === vsel.value;
         if (here) count[a.dataset.type] = (count[a.dataset.type] || 0) + 1;
         a.hidden = !here || !types.has(a.dataset.type);
       });
@@ -484,15 +490,16 @@
       state.cityAuto = !!auto; state.city = auto ? '' : vsel.value;
       saveArea(); onPos();
     };
+    if (vrad) vrad.onchange = () => onPos();
     function drawVenuesMap() {
       if (!window.L) return;
       if (!vmap) vmap = cityMap('vmap');
-      const city = cityFilter() || userCity(), pts = [];
+      const all = allMode(), city = all ? null : vsel.value, pts = [];
       vmap._layer.clearLayers();
-      if (state.pos && inBounds(city, state.pos.lat, state.pos.lon)) meMarker(state.pos.lat, state.pos.lon).addTo(vmap._layer);
+      if (state.pos && (all || inBounds(city, state.pos.lat, state.pos.lon))) meMarker(state.pos.lat, state.pos.lon).addTo(vmap._layer);
       items.forEach((a) => {
         const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
-        if (isNaN(lat) || a.dataset.city !== city || !types.has(a.dataset.type)) return;
+        if (isNaN(lat) || a.hidden) return;
         const name = a.querySelector('.vn b').textContent, link = a.querySelector('.vn a').getAttribute('href');
         const addr = a.querySelector('.maplink');
         L.marker([lat, lon], { icon: L.divIcon({ className: '', html: `<span class="vpin ${tcls(a.dataset.type)}"></span>`, iconSize: [18, 18] }), title: name })
@@ -500,7 +507,12 @@
           .addTo(vmap._layer);
         pts.push([lat, lon]);
       });
-      lockToCity(vmap, city, pts, pts.length);
+      if (!all) { vmap.setMinZoom(11); lockToCity(vmap, city, pts, pts.length); return; }
+      vmap.setMaxBounds(null); vmap.setMinZoom(3);
+      vmap._badge.textContent = fmt(pts.length === 1 ? T.inAll1 : T.inAll, { n: pts.length });
+      if (vrad && vrad.value !== 'all' && state.pos && pts.length) vmap.fitBounds(pts.concat([[state.pos.lat, state.pos.lon]]), { padding: [30, 30], maxZoom: 14 });
+      else vmap.fitBounds([[36, -10], [60, 25]]);                // Europe, from Lisbon to Copenhagen
+      setTimeout(() => vmap.invalidateSize(), 50);
     }
     document.querySelectorAll('#vtabs button').forEach((b) => b.onclick = () => {
       const m = b.dataset.view === 'map';

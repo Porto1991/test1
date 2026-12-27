@@ -195,7 +195,7 @@ def num(n: int, lang: str) -> str:
 def radius_options(lang: str, selected=RADIUS_KM) -> str:
     t = T[lang]
     return ("".join(f'<option value="{k}"{" selected" if k == selected else ""}>{t["within_km"].format(n=k)}</option>' for k in RADII)
-            + f'<option value="all">{e(everywhere(lang))}</option>')
+            + f'<option value="all"{" selected" if selected == "all" else ""}>{e(everywhere(lang))}</option>')
 
 
 def sheet_head(title: str, sub: str, lang: str) -> str:
@@ -387,6 +387,7 @@ def build_venues(lang: str, venues: list[dict]) -> str:
     body = f"""<h1>{t["venues_h1"]}</h1>
 <p class="lead">{t["venues_sub"]}</p>
 <p class="cityrow"><label for="vcity">{t["city_label"]}</label><select id="vcity"><option value="">{t["all_cities"]}</option>{cities}</select></p>
+<p class="cityrow" id="vradRow" hidden><label for="vradius">{t["distance"]}</label><select id="vradius">{radius_options(lang, "all")}</select></p>
 <div class="typerow"><span id="vtypesLbl">{t["venue_types"]}</span><div class="typechips" id="vtypes" role="group" aria-labelledby="vtypesLbl">{type_chips(lang, {})}</div><p class="hint" id="vhint" aria-live="polite"></p></div>
 {view_tabs(lang, "vtabs", True)}
 <div class="venues" id="venues">{items}</div><div id="vmapBox" hidden><div id="vmap" class="vmap"></div>{legend(lang)}<p class="note">{t["map_note"]}</p></div>"""
