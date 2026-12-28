@@ -16,7 +16,7 @@
   const ALL_TYPES = ['enoteca', 'wine bar', 'ristorante'];
   const RADII = [5, 10, 25, 50, 100];
   const DEF_RADIUS = String(DV.radiusKm || 50);
-  const EUR_PER = { EUR: 1, DKK: 0.134 };          // rough rates: only to order prices in different currencies
+  const EUR_PER = { EUR: 1, DKK: 0.134, GBP: 1.17 };          // rough rates: only to order prices in different currencies
   const CITIES = DV.cities || {};
   const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
 
@@ -69,6 +69,7 @@
     if (IT) v = v.replace('.', ',');
     cur = cur || 'EUR';
     if (cur === 'EUR') return IT ? v + ' €' : '€' + v;
+    if (cur === 'GBP') return '£' + v;
     return (cur === 'DKK' || cur === 'SEK' || cur === 'NOK') ? v + ' kr' : cur + ' ' + v;
   };
   const fmtName = (ml) => !ml ? '' : ml < 1000 ? String(ml / 10).replace('.', ',') + ' cl' : (ml === 1500 ? 'Magnum ' : '') + String(ml / 1000).replace('.', ',') + ' l';
@@ -586,7 +587,7 @@
     'donde', 'dónde', 'beber', 'encontrar', 'busco', 'quiero', 'botella', 'botellas', 'con', 'y', 'cerca', 'de', 'mí', 'en', 'unos', 'unas', 'buen', 'bueno', 'precio']);
   const CITY_ALIAS = { Roma: ['rome'], Copenhagen: ['copenaghen', 'københavn', 'kobenhavn', 'copenhague'], Barcelona: ['barcellona', 'barna'],
     Napoli: ['naples', 'nápoles', 'napoles'], Milano: ['milan', 'milán'], Firenze: ['florence', 'florencia'], Torino: ['turin', 'turín'],
-    Venezia: ['venice', 'venecia'], Genova: ['genoa', 'génova'], Bologna: ['bolonia'] };
+    Venezia: ['venice', 'venecia'], Genova: ['genoa', 'génova'], Bologna: ['bolonia'], London: ['londra', 'londres'], Paris: ['parigi', 'parís'] };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let cityRx = null;
   const inWineNames = new Map();
