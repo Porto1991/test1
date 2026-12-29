@@ -137,7 +137,7 @@ jobs:
         run: |
           rm -rf functions site/_routes.json
           # file-by-file (digest) deploy: only changed files are uploaded; a single big zip stalls on Netlify
-          npx --yes netlify-cli@17 deploy --prod --no-build --dir=site --site="$NETLIFY_SITE_ID" --message "dovino $GITHUB_RUN_ID"
+          npx --yes netlify-cli@17 deploy --prod --dir=site --site="$NETLIFY_SITE_ID" --message "dovino $GITHUB_RUN_ID"
 
       - name: Publish on Cloudflare Pages
         if: vars.HOST == 'cloudflare'
