@@ -112,6 +112,7 @@ T_ES = {
     "hours_label": "Horario",
     "hours_nd": "Horario no disponible: consúltalo con el local",
     "service_line": "Dovino es un servicio de {name}, {place}",
+    "tm_line": "Dovino™, marca en trámite de registro",
     "js": {
         "posNotSet": "Ubicación no indicada", "near": "Cerca de {x}", "nearMe": "Cerca de ti", "change": "Cambiar", "set": "Indicar",
         "tryWith": "Prueba con", "cats": {"r": "Tinto", "w": "Blanco", "s": "Espumoso", "p": "Rosado", "d": "Dulce", "o": "Naranja"},

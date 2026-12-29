@@ -115,6 +115,7 @@ T = {
         "hours_label": "Orari di apertura",
         "hours_nd": "Orari non disponibili – verifica con il locale",
         "service_line": "Dovino è un servizio di {name}, {place}",
+        "tm_line": "Dovino™, marchio depositato",
         "js": {
             "posNotSet": "Posizione non impostata", "near": "Vicino a {x}", "nearMe": "Vicino a te", "change": "Cambia", "set": "Imposta",
             "tryWith": "Prova con", "cats": {"r": "Rossi", "w": "Bianchi", "s": "Bollicine", "p": "Rosati", "d": "Dolci", "o": "Orange"}, "understood": "Ho capito", "exPhrase": ["“bollicine sotto 50 €”", "“rosso a Roma sotto 40 €”"], "results": "{n} {q} in {v} locali", "result1": "{n} {q} in 1 locale", "noResults": "Nessun risultato",
@@ -263,6 +264,7 @@ T = {
         "hours_label": "Opening hours",
         "hours_nd": "Hours not available – check with the venue",
         "service_line": "Dovino is a service of {name}, {place}",
+        "tm_line": "Dovino™, trademark application pending",
         "js": {
             "posNotSet": "Location not set", "near": "Near {x}", "nearMe": "Near you", "change": "Change", "set": "Set",
             "tryWith": "Try", "cats": {"r": "Red", "w": "White", "s": "Sparkling", "p": "Rosé", "d": "Sweet", "o": "Orange"}, "understood": "Understood", "exPhrase": ["“sparkling under €50”", "“red in Rome under €40”"], "results": "{n} {q} in {v} venues", "result1": "{n} {q} in 1 venue", "noResults": "No results",
