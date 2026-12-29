@@ -326,7 +326,7 @@
         const seen = new Set(), res = [];
         for (const f of j.features || []) {
           const cc = (f.properties || {}).countrycode;
-          if (cc && cc !== 'IT' && cc !== 'DK' && cc !== 'ES') continue;
+          if (cc && !['IT', 'DK', 'ES', 'GB', 'FR'].includes(cc)) continue;
           const l = photonLabel(f), k = l.main + '|' + l.place;
           if (!l.main || seen.has(k)) continue;
           if (extra && !((f.properties || {}).housenumber && !(f.properties || {}).name)) continue;   // street numbers only
@@ -337,7 +337,7 @@
         cache.set(key, res); return res;
       });
     };
-    const nominatim = (q) => fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=it,dk,es&limit=1&accept-language='
+    const nominatim = (q) => fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=it,dk,es,gb,fr&limit=1&accept-language='
       + DV.lang + '&q=' + encodeURIComponent(q)).then((r) => r.json()).then((res) => res.map((x) => {
       const a = x.address || {};
       return { main: [a.road || a.pedestrian || a.square || x.name, a.house_number].filter(Boolean).join(' ') || x.display_name.split(',')[0],
