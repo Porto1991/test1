@@ -13710,7 +13710,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Ristorante. Carta PDF; esclusi calici, Coravin, mezze, magnum e formati grandi, fortificati.",
-    "group": "londra-3"
+    "group": "londra-3",
+    "lat": 51.5055,
+    "lon": -0.091,
+    "geo_approx": true
   },
   {
     "id": "n1341_hawksmoor_airstreet",
@@ -13727,7 +13730,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Ristorante di carne, due sedi con la stessa carta. Carta PDF; esclusi calici, Coravin, mezze, magnum e formati grandi, fortificati.",
-    "group": "londra-3"
+    "group": "londra-3",
+    "lat": 51.51,
+    "lon": -0.1365,
+    "geo_approx": true
   },
   {
     "id": "n1342_cafemurano_coventgarden",
@@ -14576,7 +14582,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "One undated PDF for all Gazette brasseries (Battersea address used; also Putney, South Kensington, Clerkenwell, Trinity, Chancery). Glass/carafe prices dropped; rosés and reds printed twice are deduplicated (Paolo).",
-    "group": "londra-4"
+    "group": "londra-4",
+    "lat": 51.4655,
+    "lon": -0.183,
+    "geo_approx": true
   },
   {
     "id": "n1417_norma",
@@ -14748,7 +14757,10 @@
     "producer_from_name": true,
     "publish": true,
     "notes": "HTML wine list, 'Wine • Region • YEAR' + 'Bottle (750ml): £x'. Glass prices, sweet wines and port skipped (Paolo); producer is in the name, so producer_from_name.",
-    "group": "londra-4"
+    "group": "londra-4",
+    "lat": 51.4905,
+    "lon": -0.2295,
+    "geo_approx": true
   },
   {
     "id": "n1402_st_john_marylebone",
@@ -14892,7 +14904,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML wine page (cvlr/cvap panels); glass, magnum, beer, cider, spirits panels left out. Same list for the Bistrot and the Comptoir.",
-    "group": "parigi-1"
+    "group": "parigi-1",
+    "lat": 48.8712,
+    "lon": 2.3591,
+    "geo_approx": true
   },
   {
     "id": "n1231_la_table_des_resistants",
@@ -15797,7 +15812,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "one text PDF for the four restaurants (Voltaire, Suffren, Maine, Murat), no date, latest vintage 2010 (may be old); A3 four columns «Appellation · Producer  glass carafe btle»; apéritifs/spirits column skipped; brand-only lines dropped (Paolo)",
-    "group": "parigi-2"
+    "group": "parigi-2",
+    "lat": 48.8509,
+    "lon": 2.3916,
+    "geo_approx": true
   },
   {
     "id": "n1459_gaston",
@@ -20259,8 +20277,9 @@
     "publish": true,
     "notes": "PDF 2025-2026.",
     "group": "altoadige",
-    "lat": 48.05064,
-    "lon": 3.84714
+    "lat": 46.88,
+    "lon": 11.38,
+    "geo_approx": true
   },
   {
     "id": "n861_ansitz_steinbock",
@@ -20441,8 +20460,8 @@
     "notes": "PDF winter 2026 (URL carries a hash: may change with the next list).",
     "group": "altoadige",
     "geo_approx": true,
-    "lat": 42.71165,
-    "lon": -2.23575
+    "lat": 46.613,
+    "lon": 11.157
   },
   {
     "id": "n874_hanswirt",
@@ -22299,8 +22318,8 @@
     "notes": "Text PDF (October 2025) \"Wine Producer  price\" with the producer at the end; entries with no producer and half bottles left out, as Paolo asks.",
     "group": "piemonte-vda",
     "geo_approx": true,
-    "lat": 43.1604,
-    "lon": -0.15855
+    "lat": 45.7505,
+    "lon": 7.646
   },
   {
     "id": "n918_brasserie_du_casino",
@@ -22318,8 +22337,8 @@
     "notes": "Text PDF (December 2025), same layout as Grand Hotel Billia; glasses and spirits left out.",
     "group": "piemonte-vda",
     "geo_approx": true,
-    "lat": 43.1604,
-    "lon": -0.15855
+    "lat": 45.75,
+    "lon": 7.645
   },
   {
     "id": "n921_babaiaga",
@@ -23097,7 +23116,10 @@
     "type": "enoteca",
     "publish": true,
     "notes": "WooCommerce Store API; only wine categories in stock (spirits, food, gifts, sold-out dropped, Paolo); producer from 'Cantina-Marca'.",
-    "group": "lombardia-2"
+    "group": "lombardia-2",
+    "lat": 44.404,
+    "lon": 8.949,
+    "geo_approx": true
   },
   {
     "id": "n642_la_formica",
@@ -23258,7 +23280,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Undated PDF (vintages up to 2020, may be old): 'Name glass | bottle [| magnum]', 'Producer | Region'; bottle price kept, magnums as 1500 ml rows; index page, beers and spirits skipped (Paolo).",
-    "group": "toscana-2"
+    "group": "toscana-2",
+    "lat": 43.7703,
+    "lon": 11.2544,
+    "geo_approx": true
   },
   {
     "id": "n1584_crudi_e_bollicine",
@@ -23522,7 +23547,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML list 'Wine' / 'D.O.C.G. grapes - Producer' / € price; half bottles as 375 ml; cocktails and drinks skipped.",
-    "group": "toscana-2"
+    "group": "toscana-2",
+    "lat": 43.7685,
+    "lon": 11.262,
+    "geo_approx": true
   },
   {
     "id": "n1575_osteria_toscanella",
@@ -23554,7 +23582,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML list 'Wine Producer € 30,00', producer where known or from the estate heading; magnums 1500 ml.",
-    "group": "toscana-2"
+    "group": "toscana-2",
+    "lat": 43.7748,
+    "lon": 11.2532,
+    "geo_approx": true
   },
   {
     "id": "n1577_frescobaldi_firenze",
@@ -26377,7 +26408,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Four PDFs (red IT, white, red abroad, sparkling) joined; wines 'In affinamento' and the aperitif/glass PDF left out.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43565,
+    "lon": 12.3391
   },
   {
     "id": "n584_vini_da_gigio",
@@ -26393,7 +26426,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF: producer headings, magnum blocks; half bottles (1/2, 0,375) skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.47172,
+    "lon": 12.21255
   },
   {
     "id": "n585_ai_mercanti",
@@ -26409,7 +26444,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF, October 2026.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43483,
+    "lon": 12.33402
   },
   {
     "id": "n586_ostaria_da_rioba",
@@ -26425,7 +26462,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF without date.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.4447,
+    "lon": 12.33174
   },
   {
     "id": "n587_ristorante_wildner",
@@ -26441,7 +26480,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF; capital producer names title-cased, kombucha dropped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43411,
+    "lon": 12.34385
   },
   {
     "id": "n588_corte_sconta",
@@ -26458,7 +26499,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF updated 22.12; glass block skipped. File renamed at each update: rediscovered from the home page.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.4347,
+    "lon": 12.35091
   },
   {
     "id": "n589_cips_club",
@@ -26473,7 +26516,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Belmond HTML menu; glasses, half bottles, water, beer and aperitifs skipped; magnum/jeroboam sections give 1500/3000 ml.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.48412,
+    "lon": 12.41685
   },
   {
     "id": "n590_osteria_enoteca_san_marco",
@@ -26488,7 +26533,9 @@
     "type": "enoteca",
     "publish": true,
     "notes": "HTML list without prices; grappa and 375/500 ml skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43483,
+    "lon": 12.33402
   },
   {
     "id": "n591_venice_mart_e_francys",
@@ -26504,7 +26551,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF of The Venice Venice Hotel.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43992,
+    "lon": 12.33614
   },
   {
     "id": "n592_gios_restaurant_terrace",
@@ -26519,7 +26568,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "SafeTable (WordPress) pages read in one request from wp-json; glasses, soft drinks and cross-cutting pages (organic, sommelier) skipped; duplicates kept once.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43209,
+    "lon": 12.33545
   },
   {
     "id": "n593_adriatica",
@@ -26535,7 +26586,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF 04 Dec 2026 (Il Palazzo Experimental).",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43313,
+    "lon": 12.31903
   },
   {
     "id": "n594_vineria_allamarone",
@@ -26550,7 +26603,9 @@
     "type": "wine bar",
     "publish": true,
     "notes": "HTML wine list; glasses are on a separate page, not read.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.4376,
+    "lon": 12.33267
   },
   {
     "id": "n595_osteria_ai_assassini",
@@ -26566,7 +26621,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF without date.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43483,
+    "lon": 12.33402
   },
   {
     "id": "n596_ab_il_lusso_della_semplicita",
@@ -26582,7 +26639,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF of two-column spreads read with pdftotext -raw; glass page skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.47172,
+    "lon": 12.21255
   },
   {
     "id": "n597_osteria_bancogiro",
@@ -26597,7 +26656,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Home-page modals (wpDataTables); kitchen menu, beers and the repeated regional table skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43885,
+    "lon": 12.33532
   },
   {
     "id": "n598_antinoos_lounge_restaurant",
@@ -26613,7 +26674,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF summer 2026; stops at 'al bicchiere'.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43095,
+    "lon": 12.33362
   },
   {
     "id": "n600_algiubagio",
@@ -26628,7 +26691,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML, no prices (latest vintage 2017: possibly an old list); 'consigliati' repeats, gin, cocktails skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.44314,
+    "lon": 12.34028
   },
   {
     "id": "n601_osteria_alle_testiere",
@@ -26644,7 +26709,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF November 2026.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43712,
+    "lon": 12.34033
   },
   {
     "id": "n602_ristorante_alle_corone",
@@ -26660,7 +26727,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF; glass page dropped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.4347,
+    "lon": 12.35091
   },
   {
     "id": "n603_ristorante_grand_canal",
@@ -26676,7 +26745,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF December 2026.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43262,
+    "lon": 12.3368
   },
   {
     "id": "n604_ai_gondolieri",
@@ -26692,7 +26763,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF November 2026.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43029,
+    "lon": 12.33077
   },
   {
     "id": "n605_aromi",
@@ -26707,7 +26780,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML tabs without prices; by-the-glass, beer, grappa and sake tabs not read. Closed for winter, reopens spring 2027.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.42824,
+    "lon": 12.32028
   },
   {
     "id": "n606_il_porticciolo",
@@ -26722,7 +26797,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Belmond HTML menu (seasonal); beers and water skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.48412,
+    "lon": 12.41685
   },
   {
     "id": "n607_el_magazen",
@@ -26738,7 +26815,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF without date.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.47172,
+    "lon": 12.21255
   },
   {
     "id": "n608_ristorante_da_raffaele",
@@ -26754,7 +26833,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF without date.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43483,
+    "lon": 12.33402
   },
   {
     "id": "n609_osteria_da_carla",
@@ -26771,7 +26852,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF; file name changes: rediscovered from the menu page.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43367,
+    "lon": 12.33624
   },
   {
     "id": "n610_bistrot_de_venise",
@@ -26786,7 +26869,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43483,
+    "lon": 12.33402
   },
   {
     "id": "n611_il_ridotto",
@@ -26801,7 +26886,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43512,
+    "lon": 12.34175
   },
   {
     "id": "n612_osteria_anice_stellato",
@@ -26816,7 +26903,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.44636,
+    "lon": 12.32865
   },
   {
     "id": "n613_palazzina_grassi",
@@ -26831,7 +26920,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "EnoWeb list (Italian version).",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43483,
+    "lon": 12.33402
   },
   {
     "id": "n614_losteria_di_santa_marina",
@@ -26846,7 +26937,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "LaudatoVino list (Inertia JSON); main bottle price only.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43833,
+    "lon": 12.33905
   },
   {
     "id": "n615_pietra_rossa",
@@ -26861,7 +26954,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "LaudatoVino list (Inertia JSON); main bottle price only.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.4347,
+    "lon": 12.35091
   },
   {
     "id": "n618_ristorante_la_tavernetta",
@@ -26877,7 +26972,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF April 2026; headings in a font read only in part, mapped by name.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.40488,
+    "lon": 12.36628
   },
   {
     "id": "n619_dining_room_marghera",
@@ -26893,7 +26990,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF January 2025; vertical tastings skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.47918,
+    "lon": 12.23326
   },
   {
     "id": "n620_pepenero_vineria",
@@ -26909,7 +27008,9 @@
     "type": "wine bar",
     "publish": true,
     "notes": "PDF; glasses, beers and soft drinks skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.50559,
+    "lon": 12.26084
   },
   {
     "id": "n621_ristorante_ai_pini",
@@ -26924,7 +27025,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "schema.org Menu (JSON-LD) on the page (the PDF has no text); beers skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.48656,
+    "lon": 12.21772
   },
   {
     "id": "n682_la_taverna_bottega_del_vino",
@@ -26940,7 +27043,9 @@
     "type": "enoteca",
     "publish": true,
     "notes": "Shopify products.json; gastronomy, vermouth, gift packs and magnums repeating a 75 cl wine skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.68337,
+    "lon": 12.2449
   },
   {
     "id": "n683_cantinetta_venegazzu",
@@ -26956,7 +27061,9 @@
     "type": "wine bar",
     "publish": true,
     "notes": "PDF; tasting flights and Coravin glasses skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.66632,
+    "lon": 12.24633
   },
   {
     "id": "n684_ponte_ottavi",
@@ -26971,7 +27078,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML menu page; kitchen, beers and the entries without producer skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.65979,
+    "lon": 12.22689
   },
   {
     "id": "n685_busatto",
@@ -26987,7 +27096,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF read with pdftotext -raw (layout mode letter-spaces the producers).",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.65026,
+    "lon": 12.18709
   },
   {
     "id": "n686_bon_enobottega_veneta",
@@ -27003,7 +27114,9 @@
     "type": "enoteca",
     "publish": true,
     "notes": "WooCommerce category followed page by page (~14 requests); sold-out products skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.6675,
+    "lon": 12.23927
   },
   {
     "id": "n687_alfredo",
@@ -27019,7 +27132,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF April 2025; cocktails, glasses and spirits skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.66416,
+    "lon": 12.24403
   },
   {
     "id": "n688_trattoria_due_mori",
@@ -27034,7 +27149,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML without prices or sections (one vintage, 2007: possibly an old list).",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.66721,
+    "lon": 12.24484
   },
   {
     "id": "n689_magazzini_del_grano",
@@ -27050,7 +27167,10 @@
     "type": "wine bar",
     "publish": true,
     "notes": "PDF; glasses and 5 cl dessert wines skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.69995,
+    "lon": 12.1523,
+    "geo_approx": true
   },
   {
     "id": "n690_trattoria_da_sergio",
@@ -27065,7 +27185,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "HTML without prices (latest vintage 2018: possibly an old list).",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.7211,
+    "lon": 12.20403
   },
   {
     "id": "n691_vero_venetian_roots",
@@ -27081,7 +27203,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF; glasses, Coravin, half bottles, magnums and the hotel-group selection skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.43298,
+    "lon": 12.34924
   },
   {
     "id": "n1619_plenus_bistro",
@@ -27097,7 +27221,9 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF 25 March 2026; '*' sold-out lines skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.66583,
+    "lon": 12.24714
   },
   {
     "id": "n1620_fuorimodena",
@@ -27113,7 +27239,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF of two-page spreads read half by half; Mezzine and beers skipped, Grandi formati as magnums.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.54625,
+    "lon": 11.5503,
+    "geo_approx": true
   },
   {
     "id": "n1621_da_biasio",
@@ -27129,7 +27258,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "Wines at the end of the menu PDF; food and glasses skipped, half bottles skipped.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.54625,
+    "lon": 11.5503,
+    "geo_approx": true
   },
   {
     "id": "n1637_al_vecio_portal",
@@ -27145,7 +27277,10 @@
     "type": "ristorante",
     "publish": true,
     "notes": "PDF July 2026 (served at /carta-vini_ok/); glasses skipped; producer and wine share a column, so producer left empty.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.4046,
+    "lon": 12.3817,
+    "geo_approx": true
   },
   {
     "id": "n1692_osteria_enoteca_ai_artisti",
@@ -27161,6 +27296,9 @@
     "type": "enoteca",
     "publish": true,
     "notes": "PDF; glasses, aperitifs, soft drinks and beers skipped; grandi formati as magnums.",
-    "group": "venezia"
+    "group": "venezia",
+    "lat": 45.4046,
+    "lon": 12.3817,
+    "geo_approx": true
   }
 ]
