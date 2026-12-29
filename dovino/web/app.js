@@ -25,7 +25,7 @@
   function saveTypes(t) { try { localStorage.setItem('dovino.types', JSON.stringify([...t])); } catch (e) { /* ignore */ } }
   function loadArea() { try { return JSON.parse(sessionStorage.getItem('dovino.area')) || {}; } catch (e) { return {}; } }
   function saveArea() {
-    try { sessionStorage.setItem('dovino.area', JSON.stringify({ radius: state.radius, city: state.city, cityAuto: state.cityAuto, annata: state.annata, maxPrice: state.maxPrice })); } catch (e) { /* ignore */ }
+    try { sessionStorage.setItem('dovino.area', JSON.stringify({ radius: state.radius, city: state.city, cityAuto: state.cityAuto, country: state.country, annata: state.annata, maxPrice: state.maxPrice })); } catch (e) { /* ignore */ }
   }
   const area = loadArea();
   const state = {
@@ -34,6 +34,7 @@
     radius: area.radius || DEF_RADIUS,                       // km, or 'all' (Paolo 22/11, 11)
     city: area.city && CITIES[area.city] ? area.city : '',    // city chosen in the filters (Paolo 22/11, 13)
     cityAuto: area.cityAuto !== false,                       // true: the city shown is the user's, and the radius decides
+    country: area.country == null || (area.country !== '' && !(DV.countries || {})[area.country]) ? null : area.country,   // null: the user's
   };
   let DATA = null, ROWS = [], BY_WINE = new Map(), map = null, onPos = () => {};
   /* the rows come one city at a time (data/c/<city>.json): ROWS[i] by global row number, LIVE = the rows loaded */
@@ -65,9 +66,10 @@
   function needCities() {
     const c = (state.q && phrase(state.q).city) || cityFilter();
     if (c) return [c];
-    const rad = radiusKm();
-    if (rad != null) { const s = new Set(); DATA.venues.forEach((v, k) => { if (VD[k] != null && VD[k] <= rad + 2) s.add(v.city); }); return [...s]; }
-    return [...SHARD.keys()];
+    const rad = radiusKm(), co = countryFilter();
+    const s = new Set();
+    DATA.venues.forEach((v, k) => { if ((!co || ccOf(v.city) === co) && (rad == null || (VD[k] != null && VD[k] <= rad + 2))) s.add(v.city); });
+    return [...s];
   }
   /* true when the rows needed are there; else loads them (a few files at a time, each small) and renders again */
   function ensure() {
@@ -282,6 +284,27 @@
   const cityFilter = () => (state.cityAuto ? '' : state.city);
   /* the city shown in the selectors */
   const shownCity = () => (state.cityAuto ? (state.pos && detectCity(state.pos)) || '' : state.city);
+  /* «Stato» before «Città» (Paolo 29/12): null follows the user's position, '' is every country */
+  const ccOf = (c) => (CITIES[c] && CITIES[c].cc) || 'IT';
+  const autoCountry = () => { const c = shownCity() || (state.pos ? userCity() : ''); return c ? ccOf(c) : ''; };
+  const shownCountry = () => (state.country == null ? autoCountry() : state.country);
+  const countryFilter = shownCountry;       // the country shown is the one in force
+  /* the city menu shows only the cities of the country chosen (rebuilt: iPhones ignore hidden options) */
+  function fillCities(sel, cc) {
+    if (!sel) return;
+    if (!sel._all) sel._all = [...sel.options].slice(1).map((o) => [o.value, o.textContent, o.dataset.cc]);
+    const key = cc || '*'; if (sel._cc === key) return; sel._cc = key;
+    const cur = sel.value;
+    sel.innerHTML = sel.options[0].outerHTML + sel._all.filter((x) => !cc || x[2] === cc)
+      .map((x) => `<option value="${esc(x[0])}" data-cc="${x[2]}">${esc(x[1])}</option>`).join('');
+    sel.value = cur;
+  }
+  /* a new country: the city goes back to «Tutte le città» unless it is in that country */
+  function pickCountry(v) {
+    state.country = v === autoCountry() && state.cityAuto ? null : v;
+    if (v && shownCity() && ccOf(shownCity()) !== v) { state.city = ''; state.cityAuto = false; }
+    if (v === '') { state.city = ''; state.cityAuto = false; }
+  }
   /* city the maps open on: the chosen one, else where the user is, else the nearest */
   function userCity() {
     if (cityFilter()) return cityFilter();
@@ -301,6 +324,8 @@
   const radiusKm = () => (state.pos && state.radius !== 'all' ? +state.radius : null);
   /* a venue is in the area: the city picked in the filters, else within the radius of the position */
   function inArea(v, d) {
+    const co = countryFilter();
+    if (co && ccOf(v.city) !== co) return false;
     const cf = cityFilter();
     if (cf) return v.city === cf;
     const rad = radiusKm();
@@ -506,24 +531,37 @@
   /* ---------- enoteche.html «Locali vicino a te»: by distance, city, type of venue, list or map ---------- */
   function initVenues() {
     const box = $('#venues'), items = [...box.children], vsel = $('#vcity'), chips = $('#vtypes'), hint = $('#vhint');
-    const vrad = $('#vradius'), vradRow = $('#vradRow');
-    /* «Tutte le città» (Paolo 27/12): every venue, a distance filter, the map opens on Europe */
+    const vrad = $('#vradius'), vco = $('#vcountry');
+    /* Paolo 29/12: «Stato», «Città» and «Distanza» (50 km from the city chosen, «Ovunque» with «Tutte le città») */
     const allMode = () => !vsel || vsel.value === '';
     const types = new Set(ALL_TYPES);                  // all on at the start, at least one stays on (Paolo, second round, 1)
-    let vmap = null;
+    let vmap = null, radTouched = false, lastCity = null;
     const isMap = () => !$('#vmapBox').hidden;
+    /* distances are measured from the city chosen (from the user when inside it), else from the user */
+    const origin = () => {
+      const p = state.pos;
+      if (allMode()) return p ? [p.lat, p.lon] : null;
+      if (p && inBounds(vsel.value, p.lat, p.lon)) return [p.lat, p.lon];
+      return venuePoint({ city: vsel.value });
+    };
     onPos = () => {
-      const p = state.pos, count = {};
+      const count = {};
+      if (vco) { vco.value = shownCountry(); fillCities(vsel, shownCountry()); }
       if (vsel) vsel.value = shownCity();
-      const all = allMode(), lim = all && p && vrad && vrad.value !== 'all' ? +vrad.value : null;
-      if (vradRow) vradRow.hidden = !all;
-      if (vrad) vrad.disabled = !p;
+      const all = allMode();
+      if (vrad && !radTouched && lastCity !== vsel.value) vrad.value = all ? 'all' : DEF_RADIUS;   // a new city: back to 50 km
+      lastCity = vsel.value;
+      const o = origin(), co = countryFilter() || (all ? '' : ccOf(vsel.value));
+      if (vrad) vrad.disabled = !o;
+      const lim = o && vrad && vrad.value !== 'all' ? +vrad.value : null;
       items.forEach((a) => {
         const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
         const pt = !isNaN(lat) ? [lat, lon] : venuePoint({ city: a.dataset.city });
-        a._d = p && pt ? km(p.lat, p.lon, pt[0], pt[1]) : null;
+        a._d = o && pt ? km(o[0], o[1], pt[0], pt[1]) : null;
         a.querySelector('.dist').textContent = a._d == null ? '' : kmTxt(a._d);
-        const here = all ? (lim == null || (a._d != null && a._d <= lim)) : a.dataset.city === vsel.value;
+        let here = !co || ccOf(a.dataset.city) === co;
+        if (here && lim != null) here = a._d != null && a._d <= lim;
+        else if (here && !all && !o) here = a.dataset.city === vsel.value;
         if (here) count[a.dataset.type] = (count[a.dataset.type] || 0) + 1;
         a.hidden = !here || !types.has(a.dataset.type);
       });
@@ -531,7 +569,7 @@
         c.setAttribute('aria-pressed', types.has(c.dataset.type));
         const n = c.querySelector('[data-n]'); if (n) n.textContent = count[c.dataset.type] || 0;
       });
-      if (p) items.slice().sort((a, b) => (a._d == null) - (b._d == null) || (a._d - b._d) || 0).forEach((a) => box.appendChild(a));
+      if (o) items.slice().sort((a, b) => (a._d == null) - (b._d == null) || (a._d - b._d) || 0).forEach((a) => box.appendChild(a));
       if (vmap && isMap()) drawVenuesMap();
     };
     chips.onclick = (e) => {
@@ -542,18 +580,19 @@
       hint.textContent = '';
       onPos();
     };
+    if (vco) vco.onchange = () => { pickCountry(vco.value); radTouched = false; saveArea(); onPos(); };
     if (vsel) vsel.onchange = () => {
       const auto = state.pos && vsel.value === ((detectCity(state.pos)) || '');
       state.cityAuto = !!auto; state.city = auto ? '' : vsel.value;
-      saveArea(); onPos();
+      radTouched = false; saveArea(); onPos();
     };
-    if (vrad) vrad.onchange = () => onPos();
+    if (vrad) vrad.onchange = () => { radTouched = true; onPos(); };
     function drawVenuesMap() {
       if (!window.L) return;
       if (!vmap) vmap = cityMap('vmap');
-      const all = allMode(), city = all ? null : vsel.value, pts = [];
+      const all = allMode(), pts = [];
       vmap._layer.clearLayers();
-      if (state.pos && (all || inBounds(city, state.pos.lat, state.pos.lon))) meMarker(state.pos.lat, state.pos.lon).addTo(vmap._layer);
+      if (state.pos) meMarker(state.pos.lat, state.pos.lon).addTo(vmap._layer);
       items.forEach((a) => {
         const lat = parseFloat(a.dataset.lat), lon = parseFloat(a.dataset.lon);
         if (isNaN(lat) || a.hidden) return;
@@ -564,10 +603,10 @@
           .addTo(vmap._layer);
         pts.push([lat, lon]);
       });
-      if (!all) { vmap.setMinZoom(11); lockToCity(vmap, city, pts, pts.length); return; }
       vmap.setMaxBounds(null); vmap.setMinZoom(3);
       vmap._badge.textContent = fmt(pts.length === 1 ? T.inAll1 : T.inAll, { n: pts.length });
-      if (vrad && vrad.value !== 'all' && state.pos && pts.length) vmap.fitBounds(pts.concat([[state.pos.lat, state.pos.lon]]), { padding: [30, 30], maxZoom: 14 });
+      const o = origin();
+      if (pts.length && (!all || (vrad && vrad.value !== 'all') || countryFilter())) vmap.fitBounds(o ? pts.concat([o]) : pts, { padding: [30, 30], maxZoom: 14 });
       else vmap.fitBounds([[36, -10], [60, 25]]);                // Europe, from Lisbon to Copenhagen
       setTimeout(() => vmap.invalidateSize(), 50);
     }
@@ -713,7 +752,7 @@
     // the vintage alone is a filter, not a search: wait for the user to type a wine (Paolo 22/11, 14)
     if (!toks.length && !ph) return { list: [], n: 0, nv: 0, empty: true };
     const maxPs = [state.maxPrice ? +state.maxPrice : null, P.maxP].filter((x) => x != null);
-    const maxP = maxPs.length ? Math.min(...maxPs) : null, cf = P.city || cityFilter(), rad = cf ? null : radiusKm();
+    const maxP = maxPs.length ? Math.min(...maxPs) : null, cf = P.city || cityFilter(), co = countryFilter(), rad = cf ? null : radiusKm();
     const cat = P.cat;
     const seen = new Set();
     let hits = [];
@@ -738,6 +777,7 @@
       if (typo && anyExact) continue;
       if (!typo && !anyExact) { anyExact = true; hits = hits.filter((h) => !h.typo); }
       if (cf && v.city !== cf) { missed.city++; continue; }
+      if (!cf && co && ccOf(v.city) !== co) { missed.city++; continue; }
       if (rad != null && (r.d == null || r.d > rad)) {
         missed.radius++;
         if (r.d != null && (!missed.nearest || r.d < missed.nearest.d)) missed.nearest = { d: r.d, city: v.city };
@@ -760,7 +800,7 @@
     }
     hits.sort(state.sort === 'dist' && state.pos ? byDistance : byPrice);
     // the other cities are not loaded: no count of the wines there, but still the offer to look elsewhere (-1)
-    if (!hits.length && !allLoaded()) { if (cf) missed.city = missed.city || -1; else if (rad != null) missed.radius = missed.radius || -1; }
+    if (!hits.length && !allLoaded()) { if (cf || co) missed.city = missed.city || -1; else if (rad != null) missed.radius = missed.radius || -1; }
     const nv = new Set(hits.map((h) => h.r.v)).size;
     return { list: hits, n: hits.length, nv, missed, noVintage, wantYear, empty: false, P };
   }
@@ -831,6 +871,7 @@
   /* active filters stay visible on the home as labels (only those the user changed); one tap removes them */
   function renderActive() {
     const labels = [];
+    if (state.country && !cityFilter()) labels.push(['country', DV.countries[countryFilter()] || countryFilter()]);
     if (cityFilter()) labels.push(['city', cityName(cityFilter())]);
     if (state.pos && !cityFilter() && state.radius !== DEF_RADIUS) labels.push(['radius', state.radius === 'all' ? DV.everywhere : fmt(T.radiusChip, { n: state.radius })]);
     if (state.annata) labels.push(['annata', T.vintage + ' ' + state.annata]);
@@ -887,7 +928,7 @@
   function missedHTML(m) {
     let h = '';
     if (m.city) {
-      h += `<p class="empty">${esc(fmt(T.noneInCity, { c: cityName(phrase(state.q).city || cityFilter()) }))}${m.city > 0 ? ' ' + esc(fmt(T.elsewhere, { n: m.city.toLocaleString(NUM) })) : ''}</p>`
+      h += `<p class="empty">${esc(fmt(T.noneInCity, { c: phrase(state.q).city || cityFilter() ? cityName(phrase(state.q).city || cityFilter()) : (DV.countries || {})[countryFilter()] || '' }))}${m.city > 0 ? ' ' + esc(fmt(T.elsewhere, { n: m.city.toLocaleString(NUM) })) : ''}</p>`
         + `<p><button type="button" class="ghost small" data-widen="city">${esc(T.allCitiesBtn)}</button></p>`;
     } else if (m.radius) {
       const r = radiusKm();
@@ -1008,7 +1049,7 @@
     $('#filterBtn').onclick = $('#filterBtn2').onclick = openFilters;
     document.addEventListener('click', (e) => { if (e.target.closest('[data-filters]')) openFilters(); });
     for (const id of ['annata', 'maxPrice']) $('#' + id).onchange = (e) => { state[id] = e.target.value; saveArea(); state.shown = 50; render(); };
-    const syncArea = () => { $('#city').value = shownCity(); $('#radius').value = state.radius; $('#annata').value = state.annata; $('#maxPrice').value = state.maxPrice; saveArea(); };
+    const syncArea = () => { $('#country').value = shownCountry(); fillCities($('#city'), shownCountry()); $('#city').value = shownCity(); $('#radius').value = state.radius; $('#annata').value = state.annata; $('#maxPrice').value = state.maxPrice; saveArea(); };
     // city and radius are one "where" choice: the last one touched wins
     $('#city').onchange = (e) => {
       const v = e.target.value, auto = state.pos && v === (detectCity(state.pos) || '');
@@ -1016,14 +1057,20 @@
       syncArea(); state.shown = 50; render();
     };
     $('#radius').onchange = (e) => { state.radius = e.target.value; state.city = ''; state.cityAuto = true; syncArea(); state.shown = 50; render(); };
+    $('#country').onchange = (e) => {
+      const v = e.target.value;
+      pickCountry(v);
+      if (v !== autoCountry()) state.radius = 'all';            // another country: the distance from here would leave nothing
+      syncArea(); state.shown = 50; render();
+    };
     $('#sort').onchange = (e) => { state.sort = e.target.value; state.shown = 50; render(); };
     $('#reset').onclick = () => {
       state.annata = ''; state.maxPrice = '';
-      state.radius = DEF_RADIUS; state.cityAuto = true; state.city = '';
+      state.radius = DEF_RADIUS; state.cityAuto = true; state.city = ''; state.country = null;
       state.types = new Set(ALL_TYPES); saveTypes(state.types); syncTypeChips(); syncArea(); render();
     };
     const widen = (w) => {
-      if (w === 'city') { state.city = ''; state.cityAuto = true; state.radius = 'all'; } else { state.radius = w; }
+      if (w === 'city') { state.city = ''; state.cityAuto = true; state.country = null; state.radius = 'all'; } else { state.radius = w; }
       syncArea(); state.shown = 50; render();
     };
     $('#results').addEventListener('click', (e) => { const b = e.target.closest('[data-widen]'); if (b) widen(b.dataset.widen); });
@@ -1052,6 +1099,7 @@
       const k = b.dataset.k;
       if (k === 'types') { state.types = new Set(ALL_TYPES); saveTypes(state.types); syncTypeChips(); }
       else if (k === 'city') { state.city = ''; state.cityAuto = true; }
+      else if (k === 'country') { state.country = null; state.city = ''; state.cityAuto = true; }
       else if (k === 'radius') { state.radius = DEF_RADIUS; }
       else { state[k] = ''; }
       syncArea(); render();

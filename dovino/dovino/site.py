@@ -58,6 +58,7 @@ COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna", "GB": 
                 "es": {"IT": "Italia", "DK": "Dinamarca", "ES": "España", "GB": "Reino Unido", "FR": "Francia"}}
 CURRENCY_OF = {"DK": "DKK", "GB": "GBP"}
 COUNTRIES: list[str] = []                   # countries on the site, Italy first
+CITY_CC: dict = {}                          # city -> country code, from its venues
 EUR_PER = {"EUR": 1, "DKK": 0.134, "GBP": 1.17}          # rough rates, only to order mixed-currency prices
 HOURS_FILE = ROOT / "hours.json"            # {venue_id: OSM opening_hours}, filled by tools/hours.py
 
@@ -237,6 +238,14 @@ def legend(lang: str) -> str:
             + f'<span><i class="tdot t-me" aria-hidden="true"></i>{e(t["you"])}</span></div>')
 
 
+def country_select(lang: str, sel_id: str) -> str:
+    """«Stato» before «Città» (Paolo 29/12): it narrows the city menu; the script picks the user's country."""
+    t = T[lang]
+    opts = "".join(f'<option value="{c}">{e(COUNTRY_NAME[lang].get(c, c))}</option>'
+                   for c in sorted(COUNTRIES, key=lambda c: strip_accents(COUNTRY_NAME[lang].get(c, c))))
+    return f'<label for="{sel_id}">{t["country_label"]}</label><select id="{sel_id}"><option value="">{t["all_countries"]}</option>{opts}</select>'
+
+
 def CITIES_SORTED(lang: str) -> list[str]:   # noqa: N802
     return sorted(CITIES, key=lambda c: strip_accents(city_name(c, lang)).lower())
 
@@ -258,7 +267,8 @@ def searchbar(lang: str, up: str, home: bool) -> str:
 
 def shared_cfg(lang: str) -> str:
     return "window.DVC=" + json.dumps({"lang": lang, "aroundKm": AROUND_KM, "radiusKm": RADIUS_KM, "everywhere": everywhere(lang),
-                                       "t": T[lang]["js"], "cities": {c: {"name": city_name(c, lang), "bounds": CITY_BOUNDS.get(c)}
+                                       "t": T[lang]["js"], "countries": {cc: COUNTRY_NAME[lang].get(cc, cc) for cc in COUNTRIES},
+                                       "cities": {c: {"name": city_name(c, lang), "bounds": CITY_BOUNDS.get(c), "cc": CITY_CC.get(c, "IT")}
                                                                       for c in CITIES}}, ensure_ascii=False) + ";\n"
 
 
@@ -297,7 +307,7 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
         (t["rea"], c.get("rea")), (t["capital"], c.get("share_capital")), (t["pec"], c.get("pec"))))
     return f"""<!doctype html>
 <html lang="{t["html_lang"]}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="format-detection" content="telephone=no">
 {'<meta name="robots" content="noindex">' if NOINDEX else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}">{links}
 <link rel="icon" href="{up}favicon.ico" sizes="48x48"><link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="icon" href="{up}icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 <link rel="stylesheet" href="{up}fonts.css"><link rel="stylesheet" href="{up}style.css">{head}
@@ -329,7 +339,7 @@ def view_tabs(lang: str, tid: str, icons: bool) -> str:
 def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
     t = T[lang]
     prices = "".join(f'<option value="{p}">{t["up_to"].format(p=p)}</option>' for p in (30, 50, 80, 120, 200, 350))
-    cities = "".join(f'<option value="{e(c)}">{e(city_name(c, lang))}</option>' for c in CITIES_SORTED(lang))
+    cities = "".join(f'<option value="{e(c)}" data-cc="{CITY_CC.get(c, "IT")}">{e(city_name(c, lang))}</option>' for c in CITIES_SORTED(lang))
     body = f"""
 <div class="home" id="home">
 <a class="biglogo" href="index.html" aria-label="Dovino"><img src="{"../" if lang != "it" else ""}logo.svg" alt="Dovino™"></a>
@@ -351,6 +361,7 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
 <section id="wine" class="wine" hidden aria-live="polite"></section>
 <dialog id="filterSheet" class="sheet">{sheet_head(t["filters"], t["filters_note"], lang)}
 <div class="sh-body"><label>{t["venue_types"]}</label><div class="typechips" id="typeChips">{type_chips(lang)}</div>
+{country_select(lang, "country")}
 <label for="city">{t["city_label"]}</label><select id="city"><option value="">{t["all_cities"]}</option>{cities}</select>
 <label for="annata">{t["vintage"]}</label><select id="annata"><option value="">{t["any_vintage"]}</option></select>
 <label for="maxPrice">{t["max_price"]}</label><select id="maxPrice"><option value="">{t["any_price"]}</option>{prices}</select>
@@ -388,11 +399,12 @@ def build_venues(lang: str, venues: list[dict]) -> str:
         f'{hours_box(v, lang)}<span class="vt">{venue_meta(v, lang)}</span>{tel_link(v)}'
         f'<span class="vaddr">{maps_link(v)} · {t["n_wines"].format(n=num(v["n"], lang))}{" · " + t["no_prices"] if v["labels_only"] else ""}</span></div>'
         f'<em class="dist"></em></div>' for v in venues)
-    cities = "".join(f'<option value="{e(c)}">{e(city_name(c, lang))}</option>' for c in CITIES_SORTED(lang))
+    cities = "".join(f'<option value="{e(c)}" data-cc="{CITY_CC.get(c, "IT")}">{e(city_name(c, lang))}</option>' for c in CITIES_SORTED(lang))
     body = f"""<h1>{t["venues_h1"]}</h1>
 <p class="lead">{t["venues_sub"]}</p>
+<p class="cityrow">{country_select(lang, "vcountry")}</p>
 <p class="cityrow"><label for="vcity">{t["city_label"]}</label><select id="vcity"><option value="">{t["all_cities"]}</option>{cities}</select></p>
-<p class="cityrow" id="vradRow" hidden><label for="vradius">{t["distance"]}</label><select id="vradius">{radius_options(lang, "all")}</select></p>
+<p class="cityrow" id="vradRow"><label for="vradius">{t["distance"]}</label><select id="vradius">{radius_options(lang)}</select></p>
 <div class="typerow"><span id="vtypesLbl">{t["venue_types"]}</span><div class="typechips" id="vtypes" role="group" aria-labelledby="vtypesLbl">{type_chips(lang, {})}</div><p class="hint" id="vhint" aria-live="polite"></p></div>
 {view_tabs(lang, "vtabs", True)}
 <div class="venues" id="venues">{items}</div><div id="vmapBox" hidden><div id="vmap" class="vmap"></div>{legend(lang)}<p class="note">{t["map_note"]}</p></div>"""
@@ -690,6 +702,8 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     global CITIES, COUNTRIES
     CITIES = sorted({v["city"] for v in venues}, key=lambda c: (c != "Milano", c))
     COUNTRIES = sorted({country_of(sources[v["id"]]) for v in venues}, key=lambda c: (c != "IT", c))
+    CITY_CC.clear()
+    CITY_CC.update({v["city"]: country_of(sources[v["id"]]) for v in venues})
     venues.sort(key=lambda v: (CITIES.index(v["city"]), v["labels_only"], -v["n"]))
     vidx = {v["id"]: i for i, v in enumerate(venues)}
 

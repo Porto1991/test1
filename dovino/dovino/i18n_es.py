@@ -101,6 +101,8 @@ T_ES = {
     "email_tbd": "la dirección de correo se publicará en breve",
     "lang_label": "Idioma",
     "and": "y",
+    "country_label": "País",
+    "all_countries": "Todos los países",
     "city_label": "Ciudad",
     "all_cities": "Todas las ciudades",
     "radius": "Distancia máxima",

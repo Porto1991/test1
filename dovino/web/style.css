@@ -319,7 +319,7 @@ dialog.sheet select{width:100%;font:inherit;font-size:16px;padding:13px 14px;bor
 .addr-msg{margin:6px 0 0;min-height:0}
 /* venues «Locali vicino a te» */
 .cityrow{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
-.cityrow label{font-weight:600}
+.cityrow label{font-weight:600;min-width:5.5em}
 .cityrow select{font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid var(--filo-forte);border-radius:10px;background:var(--carta);color:inherit;max-width:70%}
 .venues .ven{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;padding:16px 0;border-top:0;border-bottom:1px solid var(--filo)}
 .venues .ven .vmain>*{display:block}
