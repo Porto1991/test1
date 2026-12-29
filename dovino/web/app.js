@@ -36,6 +36,62 @@
     cityAuto: area.cityAuto !== false,                       // true: the city shown is the user's, and the radius decides
   };
   let DATA = null, ROWS = [], BY_WINE = new Map(), map = null, onPos = () => {};
+  /* the rows come one city at a time (data/c/<city>.json): ROWS[i] by global row number, LIVE = the rows loaded */
+  let LIVE = [], VD = [], WN = new Set(), LOADING = null;
+  const SHARD = new Map(), YEARS = new Set();
+  const allLoaded = () => { for (const s of SHARD.values()) if (!s.done) return false; return true; };
+  function addRows(d) {
+    const ven = DATA.venues;
+    d.rows.forEach((a, k) => {
+      const i = d.o + k;
+      const r = { i, v: a[0], w: a[1], p: a[2], y: a[3], f: a[4], pb: a[5], pg: a[6], x: a[7], wid: a[8], pt: a[9] == null ? null : a[9], o: a[10] || null, c: d.cat[k], d: null };
+      if (!(r.pb > 0)) r.pb = null;                                  // a price of 0 € counts as missing (Paolo, second round, 10)
+      if (!(r.pt > 0)) r.pt = null;
+      const ps = [r.pb, r.pt].filter((x) => x != null);
+      r.low = ps.length ? Math.min(...ps) : null;                    // in the venue's currency
+      r.eur = r.low == null ? null : r.low * (EUR_PER[ven[r.v].currency || 'EUR'] || 1);
+      if (!BY_WINE.has(r.wid)) BY_WINE.set(r.wid, []);
+      BY_WINE.get(r.wid).push(r);
+      // searched as printed: a producer moved out of the wine name still counts as part of the name
+      r.wstr = norm((r.o ? r.o[0] + ' ' : '') + r.w + ' ' + (r.x || '')); r.wwords = r.wstr.split(' ');
+      r.str = r.wstr + ' ' + norm(r.p + (r.o && r.o[1] ? ' ' + r.o[1] : '')); r.words = r.str.split(' ');
+      if (r.y) YEARS.add(r.y);
+      r.d = VD[r.v] != null ? VD[r.v] : null;
+      ROWS[i] = r; LIVE.push(r);
+    });
+    PH.q = null;                                                     // «… di Montalcino» is read again with the new wines
+  }
+  /* the cities the search needs: the one named or picked, else those within the radius, else all */
+  function needCities() {
+    const c = (state.q && phrase(state.q).city) || cityFilter();
+    if (c) return [c];
+    const rad = radiusKm();
+    if (rad != null) { const s = new Set(); DATA.venues.forEach((v, k) => { if (VD[k] != null && VD[k] <= rad + 2) s.add(v.city); }); return [...s]; }
+    return [...SHARD.keys()];
+  }
+  /* true when the rows needed are there; else loads them (a few files at a time, each small) and renders again */
+  function ensure() {
+    const need = needCities().map((c) => SHARD.get(c)).filter((s) => s && !s.done);
+    if (state.wine != null && !ROWS[state.wine]) {
+      for (const s of SHARD.values()) if (!s.done && state.wine >= s.o && state.wine < s.o + s.n) need.push(s);
+    }
+    if (!need.length) return true;
+    if (!LOADING) {
+      const queue = need.slice();
+      const one = () => {
+        const s = queue.shift(); if (!s) return Promise.resolve();
+        if (!s.p) s.p = fetch(DV.root + 'data/c/' + s.f + '.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then((d) => { addRows(d); s.done = true; }).catch((e) => { s.p = null; throw e; });
+        return s.p.then(one);
+      };
+      LOADING = Promise.all([one(), one(), one(), one()]).then(() => {
+        LOADING = null;
+        const sel = $('#annata'); if (sel) { const cur = sel.value; sel.innerHTML = sel.options[0].outerHTML + [...YEARS].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join(''); sel.value = cur; }
+        render();
+      }, () => { LOADING = null; $('#results').innerHTML = `<p class="empty">${T.loadErr}</p>`; });
+    }
+    return false;
+  }
 
   const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   /* the wine name shown next to its vintage and producer: without the year when it is the vintage, and without the
@@ -592,11 +648,8 @@
   let cityRx = null;
   const inWineNames = new Map();
   function cityInWines(a) {            // «Barolo», «Montalcino»: towns that are also wine names need «a» / «in» before them
-    if (!inWineNames.has(a)) {        // «Napoli» in a few producer names is still a city; «Barolo» in thousands of wines is not
-      const n = ' ' + norm(a) + ' '; let k = 0;
-      for (const r of ROWS) if ((' ' + r.wstr + ' ').includes(n) && ++k >= 40) break;
-      inWineNames.set(a, k >= 40);
-    }
+    // «Napoli» in a few producer names is still a city; «Barolo» in thousands of wines is not (counted at build time)
+    if (!inWineNames.has(a)) inWineNames.set(a, WN.has(norm(a)));
     return inWineNames.get(a);
   }
   let BIG = null;                      // cities with at least 8 venues: «Madrid» next to a type is the city, «Barolo» stays the wine
@@ -649,7 +702,7 @@
     const { toks } = parseQuery(q);
     if (!toks.length) return false;
     let k = 0;                            // a few stray matches («… Giacomo Milano») do not make a wine name
-    for (const r of ROWS) if (toks.every((t) => (' ' + r.wstr).includes(' ' + t)) && ++k >= 3) return true;
+    for (const r of LIVE) if (toks.every((t) => (' ' + r.wstr).includes(' ' + t)) && ++k >= 3) return true;
     return false;
   }
 
@@ -661,18 +714,18 @@
     if (!toks.length && !ph) return { list: [], n: 0, nv: 0, empty: true };
     const maxPs = [state.maxPrice ? +state.maxPrice : null, P.maxP].filter((x) => x != null);
     const maxP = maxPs.length ? Math.min(...maxPs) : null, cf = P.city || cityFilter(), rad = cf ? null : radiusKm();
-    const cat = P.cat, cats = DATA.cat || '';
+    const cat = P.cat;
     const seen = new Set();
     let hits = [];
     const allTypes = state.types.size === ALL_TYPES.length;
     const missed = { city: 0, radius: 0, nearest: null };
     // typos are forgiven only when nothing matches as typed: "Barolo" does not bring "Brolo di Campofiorin"
     let anyExact = false;
-    for (const r of ROWS) {
+    for (const r of LIVE) {
       const v = DATA.venues[r.v];
       if (!allTypes && !state.types.has(v.type || 'enoteca')) continue;
       if (P.vtype && (v.type || 'enoteca') !== P.vtype) continue;
-      if (cat && cats[r.i] !== cat) continue;
+      if (cat && r.c !== cat) continue;
       let ok = true, inWine = true, typo = false;
       for (const t of toks) {
         const m = tokMatch(t, r.words, r.str);
@@ -706,6 +759,8 @@
       if (exact.length) hits = exact; else noVintage = hits.length > 0;
     }
     hits.sort(state.sort === 'dist' && state.pos ? byDistance : byPrice);
+    // the other cities are not loaded: no count of the wines there, but still the offer to look elsewhere (-1)
+    if (!hits.length && !allLoaded()) { if (cf) missed.city = missed.city || -1; else if (rad != null) missed.radius = missed.radius || -1; }
     const nv = new Set(hits.map((h) => h.r.v)).size;
     return { list: hits, n: hits.length, nv, missed, noVintage, wantYear, empty: false, P };
   }
@@ -798,19 +853,13 @@
   let aroundTimer = null, aroundKey = '';
   function renderAround(hasQuery) {
     const el = $('#around');
-    if (hasQuery || !ROWS.length) { el.hidden = true; return; }
-    let n = 0; const vs = new Set(), okV = new Map();
+    if (hasQuery || !DATA) { el.hidden = true; return; }
+    let n = 0, nv = 0;                    // from the venues alone (v.n = its wines): no rows needed
     const allTypes = state.types.size === ALL_TYPES.length;
-    for (const r of ROWS) {
-      let ok = okV.get(r.v);
-      if (ok === undefined) {
-        const v = DATA.venues[r.v];
-        ok = (allTypes || state.types.has(v.type || 'enoteca')) && inArea(v, r.d);
-        okV.set(r.v, ok);
-      }
-      if (ok) { n++; vs.add(r.v); }
-    }
-    const nv = vs.size, tpl = state.pos ? (n === 1 ? T.around1 : T.around) : T.aroundAll;
+    DATA.venues.forEach((v, k) => {
+      if ((allTypes || state.types.has(v.type || 'enoteca')) && inArea(v, VD[k])) { n += v.n; nv++; }
+    });
+    const tpl = state.pos ? (n === 1 ? T.around1 : T.around) : T.aroundAll;
     el.hidden = false;
     const key = nv + '|' + n + '|' + tpl;
     if (key === aroundKey) return;
@@ -838,7 +887,7 @@
   function missedHTML(m) {
     let h = '';
     if (m.city) {
-      h += `<p class="empty">${esc(fmt(T.noneInCity, { c: cityName(phrase(state.q).city || cityFilter()) }))} ${esc(fmt(T.elsewhere, { n: m.city.toLocaleString(NUM) }))}</p>`
+      h += `<p class="empty">${esc(fmt(T.noneInCity, { c: cityName(phrase(state.q).city || cityFilter()) }))}${m.city > 0 ? ' ' + esc(fmt(T.elsewhere, { n: m.city.toLocaleString(NUM) })) : ''}</p>`
         + `<p><button type="button" class="ghost small" data-widen="city">${esc(T.allCitiesBtn)}</button></p>`;
     } else if (m.radius) {
       const r = radiusKm();
@@ -855,6 +904,11 @@
   let LAST = null;
   function render() {
     if (!DATA) return;
+    if (!ensure() && (state.q || state.wine != null)) {
+      renderAround(true); $('#bar').hidden = true; $('#wine').hidden = true; $('#mapBox').hidden = true;
+      const out = $('#results'); out.hidden = false; out.innerHTML = `<p class="empty">${T.loading}</p>`;
+      return;
+    }
     const res = search();
     LAST = res;
     const out = $('#results');
@@ -983,7 +1037,7 @@
     });
     window.addEventListener('popstate', () => {
       const w = new URL(location.href).searchParams.get('w');
-      state.wine = w != null && ROWS[+w] ? +w : null;
+      state.wine = w != null && +w >= 0 && +w < DATA.nrows ? +w : null;
       render();
     });
     $('#understood').onclick = (e) => {
@@ -1013,38 +1067,20 @@
     };
     document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { state.view = b.dataset.view; render(); });
     onPos = () => {
-      for (const r of ROWS) r.d = null;
-      if (state.pos && DATA) {
-        const dv = DATA.venues.map((v) => { const pt = venuePoint(v); return pt ? km(state.pos.lat, state.pos.lon, pt[0], pt[1]) : null; });
-        for (const r of ROWS) r.d = dv[r.v];
-      }
+      VD = DATA && state.pos ? DATA.venues.map((v) => { const pt = venuePoint(v); return pt ? km(state.pos.lat, state.pos.lon, pt[0], pt[1]) : null; }) : [];
+      for (const r of LIVE) r.d = VD[r.v] != null ? VD[r.v] : null;
       if (DATA) syncArea();
       render();
     };
     initPos(true);
-    fetch(DV.root + 'data/index.json').then((r) => r.json()).then((d) => {
+    fetch(DV.root + 'data/venues.json').then((r) => r.json()).then((d) => {
       DATA = d;
-      const years = new Set();
-      ROWS = d.rows.map((a, i) => {
-        const r = { i, v: a[0], w: a[1], p: a[2], y: a[3], f: a[4], pb: a[5], pg: a[6], x: a[7], wid: a[8], pt: a[9] == null ? null : a[9], o: a[10] || null, d: null };
-        if (!(r.pb > 0)) r.pb = null;                                  // a price of 0 € counts as missing (Paolo, second round, 10)
-        if (!(r.pt > 0)) r.pt = null;
-        const ps = [r.pb, r.pt].filter((x) => x != null);
-        r.low = ps.length ? Math.min(...ps) : null;                    // in the venue's currency
-        r.eur = r.low == null ? null : r.low * (EUR_PER[d.venues[r.v].currency || 'EUR'] || 1);
-        if (!BY_WINE.has(r.wid)) BY_WINE.set(r.wid, []);
-        BY_WINE.get(r.wid).push(r);
-        // searched as printed: a producer moved out of the wine name still counts as part of the name
-        r.wstr = norm((r.o ? r.o[0] + ' ' : '') + r.w + ' ' + (r.x || '')); r.wwords = r.wstr.split(' ');
-        r.str = r.wstr + ' ' + norm(r.p + (r.o && r.o[1] ? ' ' + r.o[1] : '')); r.words = r.str.split(' ');
-        if (r.y) years.add(r.y);
-        return r;
-      });
-      $('#annata').innerHTML = $('#annata').options[0].outerHTML + [...years].sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
+      WN = new Set(d.wn || []);
+      for (const [c, f, o, n] of d.shards) SHARD.set(c, { c, f, o, n, p: null, done: false });
       const u = new URL(location.href);
       state.q = u.searchParams.get('q') || '';
       const w = u.searchParams.get('w');
-      state.wine = w != null && ROWS[+w] ? +w : null;
+      state.wine = w != null && +w >= 0 && +w < d.nrows ? +w : null;
       inp.value = state.q;
       onPos();
     }).catch(() => { $('#results').innerHTML = `<p class="empty">${T.loadErr}</p>`; });
