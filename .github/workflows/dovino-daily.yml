@@ -5,7 +5,12 @@ name: Dovino daily update
 on:
   schedule:
     - cron: "17 4 */2 * *"    # every 2 days at 04:17 UTC: Netlify free plan = 300 credits/month, 15 per deploy
-  workflow_dispatch: {}       # "Run workflow" button for a manual run
+  workflow_dispatch:          # "Run workflow" button for a manual run
+    inputs:
+      publish_only:
+        description: "Only rebuild and publish the site from the saved data (no wine-list checks)"
+        type: boolean
+        default: false
 
 concurrency:
   group: dovino-daily
@@ -31,6 +36,7 @@ jobs:
 
   check:
     needs: groups
+    if: ${{ !inputs.publish_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
@@ -102,6 +108,7 @@ jobs:
           restore-keys: dovino-data-
 
       - name: Collect the groups' new state
+        if: ${{ !inputs.publish_only }}
         uses: actions/download-artifact@v4
         with:
           pattern: state-*

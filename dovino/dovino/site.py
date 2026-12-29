@@ -489,6 +489,7 @@ REDIRECTS = """# Home page language (Netlify): an explicit choice wins, then the
 # vini/<city>/<appellation>.html, and a hub per city at vini/<city>.html.
 SEO_HUBS: set = set()   # cities with a hub page (linked from carte.html)
 SEO_MIN_VENUES = 3          # a page only when the wine is in at least this many venues of the city
+PAGES_PER_LANG = 7800        # pages per language: 3 languages plus data and assets stay under Netlify's 25,000 files
 SEO_MAX_PER_VENUE = 8       # appellation pages: wines shown per venue (the carta has the rest)
 APPELLATIONS = [            # (name shown, regex on the accent-free lower-case text of wine + section)
     ("Barolo", r"\bbarolo\b"), ("Barbaresco", r"\bbarbaresco\b"), ("Brunello di Montalcino", r"\bbrunello\b"),
@@ -571,14 +572,19 @@ def seo_groups(index: list[dict], venues: list[dict]) -> dict:
             if rx.search(txt):
                 app[(c, slug(n))].append((n, r))
     out: dict = collections.defaultdict(lambda: {"prod": {}, "app": {}})
-    for (c, s), rows in prod.items():
-        if len({r["venue_id"] for r in rows}) >= SEO_MIN_VENUES:
-            name = collections.Counter(nice(r["producer"]) for r in rows).most_common(1)[0][0]
-            out[c]["prod"][s] = (name, rows)
     for (c, s), pairs in app.items():
         rows = [r for _, r in pairs]
         if len({r["venue_id"] for r in rows}) >= SEO_MIN_VENUES:
             out[c]["app"][s] = (pairs[0][0], rows)
+    # Netlify takes at most 25,000 files per deploy: producer pages fill what is left of the budget, the producers
+    # found in the most venues first
+    n_app = sum(len(g["app"]) for g in out.values())
+    budget = max(0, PAGES_PER_LANG - len(venues) - n_app - 2 * len(out) - 40)
+    cand = [(len({r["venue_id"] for r in rows}), c, s, rows) for (c, s), rows in prod.items()]
+    cand = sorted((x for x in cand if x[0] >= SEO_MIN_VENUES), key=lambda x: (-x[0], x[1], x[2]))[:budget]
+    for _, c, s, rows in cand:
+        name = collections.Counter(nice(r["producer"]) for r in rows).most_common(1)[0][0]
+        out[c]["prod"][s] = (name, rows)
     return out
 
 
