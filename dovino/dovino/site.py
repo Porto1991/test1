@@ -4,7 +4,8 @@
   enoteche.html         venues ordered by distance
   carta/<venue>.html    every carta in the same format, with source and check date
   carte.html, about.html, for-venues.html, report.html, privacy.html, cookies.html, terms.html, contact.html
-  data/index.json       compact index the search runs on (shared by both languages)
+  data/venues.json      venues, the per-city files and town names that are wine names (shared by the languages)
+  data/c/<city>.json    compact rows of one city: the search loads only the cities it needs
   _redirects            Netlify: "/" goes to /en/ for visitors outside Italy (IP country), unless they chose a language
   sitemap.xml, robots.txt
 
@@ -19,6 +20,7 @@ import json
 import re
 import urllib.parse
 import shutil
+import unicodedata
 from pathlib import Path
 
 from .i18n import DRAFT, LANGS, PAGES, T
@@ -489,7 +491,7 @@ REDIRECTS = """# Home page language (Netlify): an explicit choice wins, then the
 # vini/<city>/<appellation>.html, and a hub per city at vini/<city>.html.
 SEO_HUBS: set = set()   # cities with a hub page (linked from carte.html)
 SEO_MIN_VENUES = 3          # a page only when the wine is in at least this many venues of the city
-PAGES_PER_LANG = 7800        # pages per language: 3 languages plus data and assets stay under Netlify's 25,000 files
+PAGES_PER_LANG = 7650        # pages per language: 3 languages plus data and assets stay under Netlify's 25,000 files
 SEO_MAX_PER_VENUE = 8       # appellation pages: wines shown per venue (the carta has the rest)
 APPELLATIONS = [            # (name shown, regex on the accent-free lower-case text of wine + section)
     ("Barolo", r"\bbarolo\b"), ("Barbaresco", r"\bbarbaresco\b"), ("Brunello di Montalcino", r"\bbrunello\b"),
@@ -702,12 +704,38 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
         while a[-1] is None:
             a.pop()
         return a
+    # one file per city (the phone loads only the cities around it, Paolo 29/12 «da mobile molto lento»), rows grouped
+    # by venue so a city is one run of global row numbers: data/c/<city>.json = {"o": first row number, "rows", "cat"}
+    # one letter per row in cat: r red, w white, s sparkling, p rosé, d sweet, o orange, - unknown (phrase search)
+    index = sorted(index, key=lambda r: vidx[r["venue_id"]])
     rows = [compact(r) for r in index]
-    # one letter per row, same order: r red, w white, s sparkling, p rosé, d sweet, o orange, - unknown (phrase search)
     cat = "".join(wine_cat(r.get("section"), r["wine"], " ".join(x for x in (r.get("grapes"), r.get("region")) if x)) or "-"
                   for r in index)
-    (SITE / "data" / "index.json").write_text(json.dumps({"venues": venues, "rows": rows, "cat": cat},
-                                                         ensure_ascii=False, separators=(",", ":")))
+    (SITE / "data" / "c").mkdir(parents=True)
+    shards, i = [], 0
+    for c in CITIES:
+        j = i
+        while j < len(rows) and venues[rows[j][0]]["city"] == c:
+            j += 1
+        f = slug(c)
+        while any(x[1] == f for x in shards):   # two cities with the same slug
+            f += "-2"
+        (SITE / "data" / "c" / f"{f}.json").write_text(json.dumps({"o": i, "rows": rows[i:j], "cat": cat[i:j]},
+                                                                  ensure_ascii=False, separators=(",", ":")))
+        shards.append([c, f, i, j - i])
+        i = j
+    # town names found in at least 40 wine names («Barolo», «Montalcino»): a city only with «a» / «in» before it
+    nw = lambda x: " " + " ".join(re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", x.lower())
+                                                .encode("ascii", "ignore").decode()).split()) + " "   # noqa: E731
+    names = {nw(n) for c in CITIES for n in (c, city_name(c, "it"), city_name(c, "en"), city_name(c, "es"))}
+    wstrs = [nw((r.get("wine_orig") + " " if r.get("wine_orig") else "") + r["wine"] + " "
+                + " ".join(x for x in (r.get("grapes"), r.get("region")) if x)[:80]) for r in index]
+    one = collections.Counter(t for w in wstrs for t in set(w.split()))
+    blob = "\n".join(wstrs)
+    wn = sorted(n.strip() for n in names if n.strip()
+                and (one[n.strip()] if " " not in n.strip() else blob.count(n)) >= 40)
+    (SITE / "data" / "venues.json").write_text(json.dumps({"venues": venues, "shards": shards, "wn": wn, "nrows": len(rows)},
+                                                          ensure_ascii=False, separators=(",", ":")))
 
     urls = []
     seo = seo_groups(index, venues)

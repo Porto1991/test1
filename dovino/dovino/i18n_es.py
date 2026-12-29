@@ -127,7 +127,7 @@ T_ES = {
         "useMine": "Usar mi ubicación", "addrNotFound": "Dirección no encontrada. Prueba a añadir el número o la ciudad.",
         "searching": "Buscando…", "around": "{v} locales y {n} vinos cerca de ti", "around1": "{v} locales y 1 vino cerca de ti",
         "inCity": "{n} locales en {c}", "inAll": "{n} locales", "inAll1": "1 local", "inCity1": "1 local en {c}", "allTypes": "Todos los locales", "you": "Tú", "nWines": "{n} vinos",
-        "nResults": "{n} resultados", "from": "desde {p}", "loadErr": "No se han podido cargar los datos. Inténtalo de nuevo en un momento.",
+        "nResults": "{n} resultados", "from": "desde {p}", "loading": "Cargando los vinos de la zona…", "loadErr": "No se han podido cargar los datos. Inténtalo de nuevo en un momento.",
         "types": {"enoteca": "Vinoteca", "wine bar": "Bar de vinos", "ristorante": "Restaurante"},
         "prodOnly": "Otros vinos de bodegas que coinciden con tu búsqueda", "inSala": "en el local", "takeawayPrice": "para llevar",
         "allCities": "Todas las ciudades", "allItaly": "Toda Italia",
