@@ -282,7 +282,7 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
         header = ""
     else:
         header = (f'<header class="top"><div class="wrap"><a class="logo" href="{up}{prefix(lang)}index.html" aria-label="Dovino">'
-                  f'<img src="{up}logo.svg" alt="Dovino" width="104" height="32"></a>{searchbar(lang, up, False)}</div>'
+                  f'<img src="{up}logo.svg" alt="Dovino™" width="111" height="32"></a>{searchbar(lang, up, False)}</div>'
                   f'<div class="wrap">{posline(lang)}</div></header>')
     foot_links = "".join(f'<a href="{up}{prefix(lang)}{k}.html">{e(lbl)}</a>' for k, lbl in t["footer"])
     office = COMPANY.get("registered_office") or ""
@@ -309,7 +309,7 @@ def page(lang: str, path: str, title: str, desc: str, body: str, *, home: bool =
 <footer><div class="wrap">
 <nav class="flinks">{foot_links}</nav>
 <p class="langs" aria-label="{t["lang_label"]}">{switch}</p>
-<p class="legal">{e(t["service_line"].format(name=c.get("name", ""), place=place))}<br>
+<p class="legal">{e(t["service_line"].format(name=c.get("name", ""), place=place))} · {e(t["tm_line"])}<br>
 {t["vat"]} <button type="button" class="link small" id="coBtn" aria-label="{e(t["company_data"])}">{e(c.get("vat", ""))}</button> · <a href="{up}{prefix(lang)}cookies.html">{e(t["cookie_link"])}</a></p>
 </div></footer>
 <dialog id="coSheet" class="sheet"><h2>{t["company_data"]}</h2><p>{e(t["service_of"].format(name=c.get("name", "")))}</p><dl class="co">{company_rows}</dl>
@@ -332,7 +332,7 @@ def build_home(lang: str, venues: list[dict], n_rows: int) -> str:
     cities = "".join(f'<option value="{e(c)}">{e(city_name(c, lang))}</option>' for c in CITIES_SORTED(lang))
     body = f"""
 <div class="home" id="home">
-<a class="biglogo" href="index.html" aria-label="Dovino"><img src="{"../" if lang != "it" else ""}logo.svg" alt="Dovino"></a>
+<a class="biglogo" href="index.html" aria-label="Dovino"><img src="{"../" if lang != "it" else ""}logo.svg" alt="Dovino™"></a>
 <p class="tagline">{t["tagline"]}</p>
 {searchbar(lang, "", True)}
 <div class="understood" id="understood" hidden></div>
