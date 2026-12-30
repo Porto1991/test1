@@ -41,7 +41,7 @@ NAME = [
           r"sassella|gattinara|ghemme|lessona|bramaterra|\bboca\b|carema|roero(?! arneis)|langhe nebbiolo|teroldego|"
           r"lagrein|schiava|refosco|schioppettino|pignolo|tignanello|sassicaia|ornellaia|bolgheri(?! bianco| vermentino)|"
           r"morellino|carmignano|montecucco|sangiovese|merlot|cabernet|syrah|shiraz|pinot noir|pinot nero|"
-          r"\bgamay|beaujolais|bourgogne rouge|pommard|volnay|gevrey|chambolle|vosne|nuits|morey|chambertin|clos de vougeot|"
+          r"\bgamay|beaujolais|bourgogne rouge|pommard|volnay|gevrey|chambolle|vosne|nuits|morey.saint.denis|chambertin|clos de vougeot|"
           r"corton(?!-charlemagne| charlemagne)|bordeaux|pauillac|margaux|saint.julien|saint.estephe|pomerol|"
           r"saint.emilion|haut.medan|cote rotie|hermitage(?! blanc)|cornas|crozes|chateauneuf(?!.*blanc)|gigondas|"
           r"rioja|ribera del duero|priorat|malbec|zinfandel|tempranillo|grenache|garnacha|mencia|etna rosso|"
@@ -64,6 +64,11 @@ def wine_cat(section: str | None, wine: str | None, extra: str | None = "") -> s
     s = _n(section or "")
     for k, rx in SEC:
         if rx.search(s):
+            # «Rossi e rosati», «Bianchi e rosati»: the other colour, unless the wine itself is a rosé
+            if k == "p":
+                other = next((k2 for k2, rx2 in SEC if k2 in "rw" and rx2.search(s)), "")
+                if other:
+                    return "p" if name_cat(wine) == "p" else other
             # a red/white section that names sparkling or sweet wines inside the name keeps the name's verdict
             if k in "rw":
                 nm = _n(wine or "")
@@ -76,3 +81,35 @@ def wine_cat(section: str | None, wine: str | None, extra: str | None = "") -> s
         if rx.search(t):
             return k
     return ""
+
+
+def name_cat(wine: str | None, extra: str | None = "") -> str:
+    t = _n(" ".join(x for x in (wine, extra) if x))
+    for k, rx in NAME:
+        if rx.search(t):
+            return k
+    return ""
+
+
+# a section label contradicted by the wine's own name (orange wines are white grapes, so white names fit «orange»)
+CONFLICT = {"o": "rs", "w": "r", "r": "w"}     # rosé and sparkling sections hold every grape: not checked
+
+
+def venue_cats(rows: list[dict]) -> list[tuple[str, bool]]:
+    """wine_cat for every row of one list, with a check on the import (Paolo 30/12, Quo Vadis: Barbaresco and Chablis
+    under «Orange»): when a quarter of a section's wines (a tenth for «orange») are named as another colour (5 or more), that
+    section title was carried over wrongly, and its wines take the category from their names instead."""
+    extra = [" ".join(x for x in (r.get("grapes"), r.get("region")) if x) for r in rows]
+    cats = [wine_cat(r.get("section"), r["wine"], e) for r, e in zip(rows, extra)]
+    names = [name_cat(r["wine"]) for r in rows]   # the name alone: grape lists say «pinot noir» for champagne too
+    size, bad = {}, {}
+    rose = dict(SEC)["p"]
+    for c, nm, r in zip(cats, names, rows):
+        if rose.search(_n(r.get("section") or "")):  # «Rosé - Orange», «Bianchi e rosati»: red grapes belong there
+            continue
+        size[c] = size.get(c, 0) + 1
+        if nm and nm in CONFLICT.get(c, ""):
+            bad[c] = bad.get(c, 0) + 1
+    wrong = {c for c, n in bad.items() if n >= 5 and n >= (0.1 if c == "o" else 0.25) * size[c]}   # orange: never red
+    return [(nm or name_cat(r["wine"], e), True) if c in wrong and not rose.search(_n(r.get("section") or "")) else (c, False)
+            for c, nm, r, e in zip(cats, names, rows, extra)]
