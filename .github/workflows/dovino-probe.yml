@@ -7,6 +7,10 @@ on:
       ids:
         description: "source ids, comma separated"
         required: true
+      import:
+        description: "also fetch and import them (tools/try_sources.py), as the daily run does"
+        type: boolean
+        default: false
 
 jobs:
   probe:
@@ -25,3 +29,11 @@ jobs:
                                       "-w", "%{http_code} %{time_total}s", url], capture_output=True, text=True)
                   print(s["id"], r.stdout, r.stderr.strip()[:200])
           PY
+      - name: Fetch and import (as the daily run)
+        if: ${{ inputs.import }}
+        working-directory: dovino
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+          pdftotext -v 2>&1 | head -1
+          pip install -q -r requirements.txt pdfplumber
+          python tools/try_sources.py sources.json $(echo "${{ inputs.ids }}" | tr ',' ' ')
