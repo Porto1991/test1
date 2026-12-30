@@ -23151,8 +23151,8 @@
     "country": "IT",
     "address": "Via Santa Maria Valle 5, Milano",
     "type": "ristorante",
-    "publish": true,
-    "notes": "PDF of 06/2026: 'Wine  year  region  price', producer under the wine (wrapped lines joined); glasses, beers and spirits not imported, 'Grandi formati' as 1500 ml (Paolo).",
+    "publish": false,
+    "notes": "CLOSED (Paolo 30/12/2026): not published. PDF of 06/2026: 'Wine  year  region  price', producer under the wine (wrapped lines joined); glasses, beers and spirits not imported, 'Grandi formati' as 1500 ml (Paolo).",
     "group": "toscana-2",
     "lat": 45.45982,
     "lon": 9.18423
