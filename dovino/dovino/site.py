@@ -48,18 +48,18 @@ CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Flo
            "København": "Copenhagen", "Copenaghen": "Copenhagen"}
 CITY_ES = {"Milano": "Milán", "Torino": "Turín", "Firenze": "Florencia", "Napoli": "Nápoles", "Venezia": "Venecia",
            "Genova": "Génova", "Mantova": "Mantua", "Padova": "Padua", "Bologna": "Bolonia", "Siracusa": "Siracusa",
-           "København": "Copenhague", "Copenaghen": "Copenhague", "Copenhagen": "Copenhague", "London": "Londres", "Paris": "París"}
+           "København": "Copenhague", "Copenaghen": "Copenhague", "Copenhagen": "Copenhague", "London": "Londres", "Paris": "París", "New York": "Nueva York"}
 CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen", "Barcelona": "Barcellona", "London": "Londra", "Paris": "Parigi"}
 # Cities outside Italy (a venue can also say "country": "DK" in sources.json)
 CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK",
-                "Madrid": "ES", "Barcelona": "ES", "London": "GB", "Paris": "FR"}
-COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna", "GB": "Regno Unito", "FR": "Francia"},
-                "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain", "GB": "United Kingdom", "FR": "France"},
-                "es": {"IT": "Italia", "DK": "Dinamarca", "ES": "España", "GB": "Reino Unido", "FR": "Francia"}}
-CURRENCY_OF = {"DK": "DKK", "GB": "GBP"}
+                "Madrid": "ES", "Barcelona": "ES", "London": "GB", "Paris": "FR", "New York": "US"}
+COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna", "GB": "Regno Unito", "FR": "Francia", "US": "Stati Uniti"},
+                "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain", "GB": "United Kingdom", "FR": "France", "US": "United States"},
+                "es": {"IT": "Italia", "DK": "Dinamarca", "ES": "España", "GB": "Reino Unido", "FR": "Francia", "US": "Estados Unidos"}}
+CURRENCY_OF = {"DK": "DKK", "GB": "GBP", "US": "USD"}
 COUNTRIES: list[str] = []                   # countries on the site, Italy first
 CITY_CC: dict = {}                          # city -> country code, from its venues
-EUR_PER = {"EUR": 1, "DKK": 0.134, "GBP": 1.17}          # rough rates, only to order mixed-currency prices
+EUR_PER = {"EUR": 1, "DKK": 0.134, "GBP": 1.17, "USD": 0.92}          # rough rates, only to order mixed-currency prices
 HOURS_FILE = ROOT / "hours.json"            # {venue_id: OSM opening_hours}, filled by tools/hours.py
 
 
@@ -120,6 +120,8 @@ def euro(n: float | None, cur: str = "EUR", lang: str = "it") -> str:
         return v + "\u00a0kr"
     if cur == "GBP":
         return "£" + v
+    if cur == "USD":
+        return "$" + v
     return f"{cur}\u00a0{v}"
 
 

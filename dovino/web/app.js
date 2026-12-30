@@ -16,7 +16,7 @@
   const ALL_TYPES = ['enoteca', 'wine bar', 'ristorante'];
   const RADII = [5, 10, 25, 50, 100];
   const DEF_RADIUS = String(DV.radiusKm || 50);
-  const EUR_PER = { EUR: 1, DKK: 0.134, GBP: 1.17 };          // rough rates: only to order prices in different currencies
+  const EUR_PER = { EUR: 1, DKK: 0.134, GBP: 1.17, USD: 0.92 };          // rough rates: only to order prices in different currencies
   const CITIES = DV.cities || {};
   const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
 
@@ -128,6 +128,7 @@
     cur = cur || 'EUR';
     if (cur === 'EUR') return IT ? v + ' €' : '€' + v;
     if (cur === 'GBP') return '£' + v;
+    if (cur === 'USD') return '$' + v;
     return (cur === 'DKK' || cur === 'SEK' || cur === 'NOK') ? v + ' kr' : cur + ' ' + v;
   };
   const fmtName = (ml) => !ml ? '' : ml < 1000 ? String(ml / 10).replace('.', ',') + ' cl' : (ml === 1500 ? 'Magnum ' : '') + String(ml / 1000).replace('.', ',') + ' l';
@@ -407,7 +408,7 @@
         const seen = new Set(), res = [];
         for (const f of j.features || []) {
           const cc = (f.properties || {}).countrycode;
-          if (cc && !['IT', 'DK', 'ES', 'GB', 'FR'].includes(cc)) continue;
+          if (cc && !['IT', 'DK', 'ES', 'GB', 'FR', 'US'].includes(cc)) continue;
           const l = photonLabel(f), k = l.main + '|' + l.place;
           if (!l.main || seen.has(k)) continue;
           if (extra && !((f.properties || {}).housenumber && !(f.properties || {}).name)) continue;   // street numbers only
@@ -418,7 +419,7 @@
         cache.set(key, res); return res;
       });
     };
-    const nominatim = (q) => fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=it,dk,es,gb,fr&limit=1&accept-language='
+    const nominatim = (q) => fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&countrycodes=it,dk,es,gb,fr,us&limit=1&accept-language='
       + DV.lang + '&q=' + encodeURIComponent(q)).then((r) => r.json()).then((res) => res.map((x) => {
       const a = x.address || {};
       return { main: [a.road || a.pedestrian || a.square || x.name, a.house_number].filter(Boolean).join(' ') || x.display_name.split(',')[0],
@@ -673,8 +674,8 @@
   ];
   const VT_RX = [['enoteca', W('enotec(?:a|he)|wine ?shops?|vinotecas?|tiendas? de vinos?|bodegas? de vinos?')], ['wine bar', W('wine ?bars?|bar(?:es)? de vinos?')], ['ristorante', W('ristorant[ei]|restaurants?|restaurantes?')]];
   const PRICE_RX = [
-    W('(?:sotto|meno di|massimo|max\\.?|fino a|entro|non oltre|under|below|less than|up to|at most|max of|por menos de|menos de|hasta|como mucho|máximo)\\s*(?:i|the)?\\s*(?:€|eur|euro)?\\s*(\\d{1,4})\\s*(?:€|euro|eur)?'),
-    W('€\\s*(\\d{1,4})|(\\d{1,4})\\s*(?:€|euro|eur)'),
+    W('(?:sotto|meno di|massimo|max\\.?|fino a|entro|non oltre|under|below|less than|up to|at most|max of|por menos de|menos de|hasta|como mucho|máximo)\\s*(?:i|the)?\\s*(?:€|eur|euro|\\$)?\\s*(\\d{1,4})\\s*(?:€|euro|eur|dollars?|dollari|dólares)?'),
+    W('[€$]\\s*(\\d{1,4})|(\\d{1,4})\\s*(?:€|euro|eur|dollars?|dollari|dólares)'),
   ];
   const FILLER = new Set(['dove', 'where', 'bere', 'drink', 'trovo', 'trovare', 'find', 'cerco', 'voglio', 'want', 'un', 'una', 'uno',
     'an', 'bottiglia', 'bottiglie', 'bottle', 'bottles', 'per', 'for', 'con', 'with', 'and', 'or', 'o', 'vicino', 'near', 'me',
@@ -682,7 +683,7 @@
     'donde', 'dónde', 'beber', 'encontrar', 'busco', 'quiero', 'botella', 'botellas', 'con', 'y', 'cerca', 'de', 'mí', 'en', 'unos', 'unas', 'buen', 'bueno', 'precio']);
   const CITY_ALIAS = { Roma: ['rome'], Copenhagen: ['copenaghen', 'københavn', 'kobenhavn', 'copenhague'], Barcelona: ['barcellona', 'barna'],
     Napoli: ['naples', 'nápoles', 'napoles'], Milano: ['milan', 'milán'], Firenze: ['florence', 'florencia'], Torino: ['turin', 'turín'],
-    Venezia: ['venice', 'venecia'], Genova: ['genoa', 'génova'], Bologna: ['bolonia'], London: ['londra', 'londres'], Paris: ['parigi', 'parís'] };
+    Venezia: ['venice', 'venecia'], Genova: ['genoa', 'génova'], Bologna: ['bolonia'], London: ['londra', 'londres'], Paris: ['parigi', 'parís'], 'New York': ['nueva york', 'nyc', 'manhattan'] };
   const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let cityRx = null;
   const inWineNames = new Map();
@@ -715,7 +716,7 @@
     const parts = [], P = { cat: '', city: '', maxP: null, vtype: '', parts, rest: '' };
     for (const rx of PRICE_RX) {
       const m = rx.exec(s);
-      if (m) { const n = +(m[2] || m[3] || m[1].replace(/\D/g, '')); if (n > 0) { P.maxP = n; parts.push({ k: 'maxP', label: fmt(T.upTo, { p: n }), raw: rawOf(q, m) }); s = blank(s, m); } break; }
+      if (m) { const n = +(m[2] || m[3] || m[1].replace(/\D/g, '')); if (n > 0) { P.maxP = n; parts.push({ k: 'maxP', label: fmt(T.upTo, { p: n }), raw: rawOf(q, m) }); s = blank(s, m); break; } }
     }
     for (const [k, rx] of VT_RX) {
       const m = rx.exec(s);
