@@ -17,3 +17,12 @@ jobs:
             -d '{"custom_domain":"dovino.it","domain_aliases":["www.dovino.it","dovino.wine","www.dovino.wine"]}' \
             "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" \
             | python3 -c "import sys,json;d=json.load(sys.stdin);print({k:d.get(k) for k in ['custom_domain','domain_aliases','url','ssl_url','force_ssl']})"
+      - name: Ask Netlify for the HTTPS certificate (once the DNS points to Netlify)
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID || '9ea4cbda-9b0c-44bb-a1d1-61fbc14acef4' }}
+        run: |
+          curl -sS -X POST -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/ssl" | head -c 600; echo
+          sleep 60
+          curl -sS -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/ssl" \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);print({k:d.get(k) for k in ['state','domains','expires_at','updated_at']})"
