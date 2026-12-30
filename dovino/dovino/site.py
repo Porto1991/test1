@@ -24,7 +24,7 @@ import unicodedata
 from pathlib import Path
 
 from .i18n import DRAFT, LANGS, PAGES, T
-from .winecat import wine_cat
+from .winecat import venue_cats
 from .normalize import apostrophes, clean_name, normalize_rows
 from .textutil import strip_accents
 
@@ -439,7 +439,11 @@ def build_carta(lang: str, v: dict, rows: list[dict]) -> str:
     cur = v.get("currency", "EUR")
     sections: dict[str, list[dict]] = collections.OrderedDict()
     for r in rows:
-        sections.setdefault(nice(r["section"]) or t["wines_word"].capitalize(), []).append(r)
+        if "_secfix" in r:                          # section title carried over by the import: the wine's colour
+            sec = t["js"]["cats"].get(r["_secfix"], "").capitalize() if r["_secfix"] else t["wines_word"].capitalize()
+        else:
+            sec = nice(r["section"]) or t["wines_word"].capitalize()
+        sections.setdefault(sec, []).append(r)
     parts = []
     for i, (sec, rs) in enumerate(sections.items()):
         wrs = []
@@ -723,8 +727,18 @@ def build(base_url: str = "", noindex: bool = False) -> dict:
     # one letter per row in cat: r red, w white, s sparkling, p rosé, d sweet, o orange, - unknown (phrase search)
     index = sorted(index, key=lambda r: vidx[r["venue_id"]])
     rows = [compact(r) for r in index]
-    cat = "".join(wine_cat(r.get("section"), r["wine"], " ".join(x for x in (r.get("grapes"), r.get("region")) if x)) or "-"
-                  for r in index)
+    cat_of = {}
+    for i0 in range(len(index)):                    # rows are grouped by venue: one check per list (venue_cats)
+        if i0 and index[i0]["venue_id"] == index[i0 - 1]["venue_id"]:
+            continue
+        i1 = i0
+        while i1 < len(index) and index[i1]["venue_id"] == index[i0]["venue_id"]:
+            i1 += 1
+        for k, (c, wrong) in enumerate(venue_cats(index[i0:i1])):
+            cat_of[i0 + k] = c
+            if wrong:                               # the carta shows these under their colour, not the wrong title
+                index[i0 + k]["_secfix"] = c
+    cat = "".join(cat_of[i] or "-" for i in range(len(index)))
     (SITE / "data" / "c").mkdir(parents=True)
     shards, i = [], 0
     for c in CITIES:
