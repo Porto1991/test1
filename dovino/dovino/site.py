@@ -43,19 +43,20 @@ CITIES: list[str] = []                      # cities on the site, from sources.j
 # Map limits per city (municipality bounding box): the map never leaves the user's city.
 CITY_BOUNDS = json.loads((Path(__file__).resolve().parent.parent / "cities.json").read_text()) \
     if (Path(__file__).resolve().parent.parent / "cities.json").exists() else {}
-CITY_EN = {"Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice",
+CITY_EN = {"Den Haag": "The Hague", "Milano": "Milan", "Roma": "Rome", "Torino": "Turin", "Firenze": "Florence", "Napoli": "Naples", "Venezia": "Venice",
            "Genova": "Genoa", "Mantova": "Mantua", "Padova": "Padua", "Siracusa": "Syracuse",
            "København": "Copenhagen", "Copenaghen": "Copenhagen"}
 CITY_ES = {"Milano": "Milán", "Torino": "Turín", "Firenze": "Florencia", "Napoli": "Nápoles", "Venezia": "Venecia",
            "Genova": "Génova", "Mantova": "Mantua", "Padova": "Padua", "Bologna": "Bolonia", "Siracusa": "Siracusa",
-           "København": "Copenhague", "Copenaghen": "Copenhague", "Copenhagen": "Copenhague", "London": "Londres", "Paris": "París", "New York": "Nueva York"}
-CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen", "Barcelona": "Barcellona", "London": "Londra", "Paris": "Parigi"}
+           "København": "Copenhague", "Copenaghen": "Copenhague", "Copenhagen": "Copenhague", "London": "Londres", "Paris": "París", "New York": "Nueva York", "Vienna": "Viena", "Den Haag": "La Haya"}
+CITY_IT = {"Copenhagen": "Copenaghen", "København": "Copenaghen", "Barcelona": "Barcellona", "London": "Londra", "Paris": "Parigi", "Den Haag": "L'Aia"}
 # Cities outside Italy (a venue can also say "country": "DK" in sources.json)
 CITY_COUNTRY = {"Copenhagen": "DK", "København": "DK", "Copenaghen": "DK", "Frederiksberg": "DK", "Aarhus": "DK",
-                "Madrid": "ES", "Barcelona": "ES", "London": "GB", "Paris": "FR", "New York": "US"}
-COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna", "GB": "Regno Unito", "FR": "Francia", "US": "Stati Uniti"},
-                "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain", "GB": "United Kingdom", "FR": "France", "US": "United States"},
-                "es": {"IT": "Italia", "DK": "Dinamarca", "ES": "España", "GB": "Reino Unido", "FR": "Francia", "US": "Estados Unidos"}}
+                "Madrid": "ES", "Barcelona": "ES", "London": "GB", "Paris": "FR", "New York": "US",
+                "Amsterdam": "NL", "Vienna": "AT", "San Francisco": "US"}
+COUNTRY_NAME = {"it": {"IT": "Italia", "DK": "Danimarca", "ES": "Spagna", "GB": "Regno Unito", "FR": "Francia", "US": "Stati Uniti", "NL": "Paesi Bassi", "AT": "Austria"},
+                "en": {"IT": "Italy", "DK": "Denmark", "ES": "Spain", "GB": "United Kingdom", "FR": "France", "US": "United States", "NL": "Netherlands", "AT": "Austria"},
+                "es": {"IT": "Italia", "DK": "Dinamarca", "ES": "España", "GB": "Reino Unido", "FR": "Francia", "US": "Estados Unidos", "NL": "Países Bajos", "AT": "Austria"}}
 CURRENCY_OF = {"DK": "DKK", "GB": "GBP", "US": "USD"}
 COUNTRIES: list[str] = []                   # countries on the site, Italy first
 CITY_CC: dict = {}                          # city -> country code, from its venues
